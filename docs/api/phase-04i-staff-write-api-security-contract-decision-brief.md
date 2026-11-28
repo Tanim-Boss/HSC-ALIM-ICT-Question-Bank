@@ -49,12 +49,30 @@ endpoint is built.
      already precedes it (that stage is Stage F as §4 now numbers it; it was Stage E in the revision this
      entry describes). §4.1 tabulates reading vs parsing vs validating; the section now numbered §4.3
      fixes C's position after the limiter and before identity and states the provisioning protection that
-     follows; §4.5 now states what is disclosed pre-identity; §4.6 now carries request-bytes consumption
+     follows; §4.6 now states what is disclosed pre-identity; §4.7 now carries request-bytes consumption
      in the persistence table; SW-5.3 records that the limiter and the ceiling are complementary.
      P1/P4a/P4b, SW-7, §6, §8.1, T5–T7, T14, T16b, T17b, T20 and §11 follow.
   2. **Route Handler approval prerequisites.** §1 now states one prerequisite set — SW-1, SW-2, SW-3,
      SW-4, SW-5, SW-6.4, SW-7, SW-8, SW-9 — identical to §6, §8.1, §8.3 and §11. The previous list
      silently omitted SW-4, SW-5 and SW-6.4; all three are named as local blockers.
+- **2026-11-28 — architecture consistency correction, round four** (same PR #28): one finding. **No owner
+  decision answered, no threshold, window, exemption, topology or environment value invented, no control
+  weakened, P5b not authorized, no migration created, and no new API claimed to exist.**
+  1. **Stage E had no unambiguous owner.** §4 placed the actor limiter after `requireActor()` but never said
+     which component calls it, how the port reaches it, or where the action component comes from. New
+     **§4.5** is the authoritative statement: Stage B is owned by the **transport guard**, Stage E by
+     **`staff-write-boundary`**, and the route handler calls neither. §4.5.1 specifies two server-side
+     injection points sharing one port contract, and forbids request-controlled selection, global mutable
+     singletons, in-memory production fallbacks and duplicate identity resolution. §4.5.2 states, from the
+     verified code, that the boundary **cannot** enforce Stage E today — all eight entry points take
+     `(input)` and call `requireActor()` inline with no seam — and defines **P11** as the smallest change
+     plus **P12** (`RATE_LIMITED` absent from `DomainErrorCode`, so a denial would surface as a sanitized
+     `500`). §4.5.3 fixes the key's provenance and records that **granularity is SW-6.1's decision, not
+     SW-6.6's**, which concerns exemptions.
+  2. **Propagated** to §4.4 (owner and injection rows), §4.8 (ownership plus "does not exist today"), SW-5,
+     SW-5.1 (sixth property), SW-5.2, SW-6.1/SW-6.6 classification, §6, P5a/P11/P12, §7 sequencing, §8.1,
+     §10 (T15b–T15g, T16c/T16d, T20 and an eight-point evidence table) and §11 (acceptance criteria,
+     five things 04J must not claim, sequencing).
 - **2026-11-28 — security contract review corrections, round three** (same PR #28): three findings. **No
   owner decision answered, no threshold, ceiling value, window or environment value invented, no control
   weakened, P5b not authorized, no migration created.**
@@ -64,7 +82,7 @@ endpoint is built.
      domain service (F). New §4.4 tabulates both layers — key, source of the identity component,
      position, failure, store — and states that both use one port with two keyspaces, that `actorId`
      comes only from `requireActor()`, and that a denial or outage leaves the domain service uninvoked.
-     §4.6 gains a separate **Actor counters** column. SW-5's layer table, SW-5.1 (a fifth port
+     §4.7 gains a separate **Actor counters** column. SW-5's layer table, SW-5.1 (a fifth port
      property), the "Placement (revised)" paragraph and SW-5.2 (a keyspace comparison plus the
      no-in-memory rule) follow, as do P5a, §8.1, T15b–T15e, T16c, T20 and §11.
   2. **P5b authorization contradicted the handler prerequisite.** §1 said handlers need all nine *plus*
@@ -178,7 +196,9 @@ in §7, §8.2, §8.3 and §11:**
 
 > **Gate 1.** No write Route Handler may be created until **SW-1, SW-2, SW-3, SW-4, SW-5, SW-6.4, SW-7,
 > SW-8 and SW-9** each have an owner answer. SW-6.4 is the code half of SW-6; its values
-> (SW-6.1/2/3/5/6/7) gate release, not creation.
+> (SW-6.1/2/3/5/6/7) gate release, not creation — with one named exception, **SW-6.1's granularity**
+> choice, which the Stage E key format depends on (§4.5.3) and which may be deferred only by writing the
+> mapping so either policy is a one-line change.
 >
 > **Gate 2/3.** Handlers may be written and unit-tested against the port **without** P5b, and that is the
 > whole point of the injection seam. But **P5b is not authorized by this brief, and no production
@@ -382,12 +402,14 @@ three now.
 
 | | **Stage B — pre-auth IP limiter** | **Stage E — post-auth actor limiter** |
 |---|---|---|
+| **Owner** | **transport guard** (P1) | **`staff-write-boundary`** (§4.5) — never the route handler or the guard |
 | **Question answered** | how much may *this address* spend before we know who it is? | how much may *this identified person* spend on *this action*? |
 | **Key** | trusted-proxy-derived client IP (SW-3.5) | **`actorId` from `requireActor()` + action** — never a caller-supplied id, header, body field or query parameter |
 | **Where the key comes from** | request metadata, before identity | the resolved actor, after identity — the *only* acceptable source |
 | **Position** | Stage B, before the body read | Stage E, after identity and **before the domain service** |
 | **Protects against** | anonymous floods, and profile provisioning by forged requests | legitimate-user damage and mistake amplification (a loop-editor re-publishing) |
 | **Counter store** | IP counters | actor counters — **separate keyspace** |
+| **Port delivered by** | the guard's own dependency parameter | the boundary's own dependency parameter |
 | **Failure** | `503` fail-closed, body never read | `503` fail-closed, **domain service never invoked** |
 | **Denial** | `429` + truthful `Retry-After` | `429` + truthful `Retry-After` |
 
@@ -411,9 +433,179 @@ call to the same port it already holds.
 **Why Stage E is after identity rather than before.** The actor key does not exist until `requireActor()`
 returns. Resolving identity a second time earlier in the transport to obtain the key sooner would be the
 duplicated-identity-resolution defect this brief forbids elsewhere; the only correct source of `actorId`
-is the resolution that the boundary already performs.
+is the resolution that the boundary already performs. **The ownership of each call site, the injection
+path and the action-key provenance are specified in §4.5** — this table states *what* differs between the
+layers; §4.5 states *who calls them*.
 
-### 4.5 Information disclosed at each stage
+### 4.5 Which component owns Stage E, and how the port reaches it
+
+§4.4 establishes that there are two limiter layers. It does not, by itself, establish *who calls the
+second one*. This section does, and it is the authoritative statement: if any other section of this brief
+appears to place Stage E somewhere else, this section governs.
+
+**One owner per stage. The actor limiter is not transport code.**
+
+| Stage | Owner | Why that component |
+|---|---|---|
+| **A** pure metadata | transport guard (P1) | needs no actor and no body; pure by construction |
+| **B** IP limiter | transport guard (P1) | keyed on the client address, which exists before anything else |
+| **C** bounded body read | transport guard (P4a/P4b) | the body is the transport's payload |
+| **D** identity | **`staff-write-boundary`** | it already calls `requireActor()` once per operation; identity is its responsibility and must not be duplicated |
+| **E** actor limiter | **`staff-write-boundary`** | its key does not exist until D completes, and D happens *inside* the boundary |
+| **F** authorization + domain | existing domain services | `authorize` stays exactly where it is |
+| **G** projection | route handler | response shape is transport's concern |
+
+**The exact control flow**, stated once so no section has to guess:
+
+```text
+route handler
+  └─ transport guard ── A: metadata ─ B: IP limiter ─ C: bounded read ─ (fail ⇒ return, boundary never entered)
+        └─ staff-write-boundary
+              └─ requireActor()                    ← the ONLY identity resolution. Stage D.
+                    └─ Stage E: actor limiter      ← keyed on that actor. Deny/unavailable ⇒ domain never called
+                          └─ existing domain service ── authorize → validate → lock → write + audit (Stage F)
+                                └─ result
+  └─ projection (Stage G) ── explicit DTO, no-store, X-Request-Id
+```
+
+**Why the boundary owns E and the guard must not.** Three independent reasons, any one of which decides it:
+
+1. **The key does not exist upstream.** `actorId` is produced by `requireActor()`, which the boundary calls.
+   A guard-side Stage E would have to obtain it, which means either a second `requireActor()` — forbidden
+   here, and a second session round-trip plus a possible second provisioning path — or accepting an
+   `actorId` passed in by the caller, which is the caller-supplied-identity defect (E2) in its purest form.
+2. **It must be unbypassable.** A limiter call in the route handler is a line the next handler author can
+   forget. A limiter call inside the boundary sits on the only path to the domain service, so "eight thin
+   adapters" cannot each get it slightly wrong.
+3. **It must not be a second authorization layer.** Stage E belongs next to the code that already resolves
+   the actor, so that the ordering `resolve → limit → authorize` is visible in one function rather than
+   split across two files.
+
+**What the route handler may and may not do.** The handler invokes the boundary **only after** Stages A–C
+have passed; a guard failure returns without the boundary being entered. The handler never calls the
+limiter itself, never passes an actor identity to the boundary, and never re-implements any stage.
+
+**Authorization is untouched.** Passing Stage E grants nothing. Stage F's `authorize` call still runs
+inside the domain service exactly as it does today (`server/auth/authorize.ts`), including separation of
+duties. Stage E answers *how much*, never *whether*; the two must not be merged, and Stage F must never be
+skipped because Stage E passed.
+
+#### 4.5.1 Dependency injection at two call sites, with no request-controlled selection
+
+The same limiter port is supplied to both owners, by **server-side constructor-style injection at
+composition time** — never by anything in the request:
+
+| Call site | Owner | Receives the port via | Composed by |
+|---|---|---|---|
+| Stage B (IP) | transport guard | the guard's own dependency parameter | production composition (server startup / route module scope) |
+| Stage E (actor) | `staff-write-boundary` | the boundary's own dependency parameter | the same composition root |
+
+Both sites use the **same port contract** and the **same failure classification** (§SW-5.1): one method,
+one decision type, "allowed" / "denied" / "unavailable". Neither site may define its own variant, and
+neither may interpret "unavailable" differently.
+
+**What is forbidden, stated as a list so it can be tested:**
+
+- **No request input selects the implementation.** No header, cookie, query parameter, body field, user
+  claim or URL segment may choose, replace or configure the limiter. The dependency is fixed before the
+  request exists.
+- **No global mutable singleton.** A module-level `let limiter` that a request could reach, or a mutable
+  export that tests and production both rebind, makes the production wiring unknowable from the call site.
+- **No in-memory production fallback.** If no adapter is composed, the correct behaviour is to fail
+  closed — not to substitute a per-process counter (§SW-5.2).
+- **No duplicated identity resolution to obtain an actor id.** The boundary passes the `Actor` it already
+  has; it does not call `requireActor()` again for the limiter, and the guard does not call it at all.
+
+**Production vs test composition.** Production composes the real configured adapter (P5b once authorized);
+tests compose deterministic fakes. That difference is a property of the **composition root**, not of the
+call sites — the boundary and the guard are written identically in both cases, which is what makes the
+fake meaningful (§SW-5.1, §8.3 Gate 2).
+
+#### 4.5.2 The boundary change this requires — stated, not assumed
+
+**The current boundary does not accept a limiter dependency, and cannot enforce Stage E as written.** This
+is verified, not inferred: all eight entry points have the identical shape
+
+```ts
+export async function staffCreateQuestion(input: CreateQuestionInput): Promise<CreateQuestionResult> {
+  return withBoundarySafety(async () => {
+    const actor = await requireActor();
+    return createQuestion(actor, input);
+  });
+}
+```
+
+(`server/questions/staff-write-boundary.ts:146-269`). There is no dependency parameter, no seam between
+`requireActor()` and the domain call, and `withBoundarySafety` (line 122) collapses every non-`DomainError`
+into a fixed-message internal error. Consequently this brief does **not** claim Stage E already exists, and
+does not claim the boundary can enforce it today.
+
+The **smallest boundary change** that satisfies §4.5.1 is a future implementation requirement (P11):
+
+1. **An optional second parameter** carrying the composed dependencies — `(input, deps)` where `deps`
+   includes the limiter port. Optional so the eight existing signatures and their ~40 existing call sites
+   in `tests/unit/questions/staff-write-boundary.test.ts` and
+   `tests/integration/questions/staff-write-boundary.test.ts` keep compiling; the *default* must be a
+   fail-closed composition, never a permissive or in-memory one.
+2. **A single private helper** — `enforceActorLimit(actor, action, deps)` — called between `requireActor()`
+   and the domain call, so the ordering is written once rather than eight times. Eight copies of the same
+   three lines is how one of them ends up in the wrong order.
+3. **One `switch`-free action mapping** shared with the rest of the system: the action component is the
+   **operation's own declared action** (§4.5.3), looked up from a single exported constant, so a new entry
+   point cannot acquire a silently different key.
+
+**A consequence the owner must see.** `withBoundarySafety` preserves `DomainError` and collapses everything
+else. A Stage E denial therefore reaches the wire as `429` **only if** the limiter failure is expressed as a
+`DomainError` with a mappable code — which means `RATE_LIMITED` must exist in `DomainErrorCode`
+(`server/shared/errors.ts:19-76`, where it is currently **absent**) and in `STATUS_BY_DOMAIN_CODE`
+(`server/questions/read-api/errors.ts:60-67`, also currently absent). That is precisely SW-6.4's code work
+(P6). The alternative — letting the limiter throw past the boundary — would surface as a sanitized `500`,
+which is fail-closed but operationally indistinguishable from a bug. **This brief recommends the
+`DomainError` route and records the `500` outcome as unacceptable**, and leaves the choice of *which
+mapping* to SW-6.4 rather than deciding it here.
+
+#### 4.5.3 Action-key provenance and granularity
+
+The actor key has two components, and each has exactly one legal source:
+
+| Component | Source | Not from |
+|---|---|---|
+| **actor identity** | the verified `Actor` returned by `requireActor()` — `actor.userId` | any header, cookie, body field, query parameter, claim, or caller-declared id |
+| **action component** | a **server-owned, explicit mapping** from the resolved write operation to its declared action | arbitrary URL text, the request path segment, a body `action` field, or anything the client can vary |
+
+**The mapping already exists and should be reused, not reinvented.** Every write operation in this system
+already has a declared action in the permission matrix — `question.create`, `question.edit_draft`,
+`question.change_type`, `question.publish`, `question.archive`, `answer_key.verify`
+(`server/auth/permissions.ts:26-33`) — and each boundary entry point's docstring already names the action
+it delegates. The key's action component must come from that same vocabulary, held in one exported place,
+so that authorization and rate limiting cannot disagree about what operation is being performed. There are
+**eight entry points and six declared actions**, because `createRevision` shares `question.edit_draft` and
+`archiveVersion`/`archiveQuestion` share `question.archive` — a fact the granularity decision below
+depends on.
+
+**Granularity is an owner decision and remains open.** Two defensible policies, both consistent with the
+evidence:
+
+| Policy | Key shape | Consequence |
+|---|---|---|
+| **Per declared action** (six keys) | `actor:<id>:question.edit_draft` | an editor's whole drafting workload — `saveDraft` *and* `createRevision` — shares one budget |
+| **Per endpoint** (eight keys) | `actor:<id>:POST /api/v1/staff/questions/draft` | each endpoint is separately limited, at the cost of a larger key space and a mapping that must be kept in step with the routes |
+
+**This is SW-6.1, not SW-6.6.** SW-6.1 is the decision that states the allowance is "per actor, per write
+endpoint **or** per action class"; that is exactly the question above, so the choice belongs to SW-6.1 and
+this brief does **not** make it. SW-6.6 is a different question — whether any endpoint is **exempt** from
+limiting altogether — and must not be used to record this choice. Until the owner answers SW-6.1, P11's
+mapping must be written so that either granularity is a one-line change (map operation → action, and
+optionally operation → route id), rather than baking one shape into the key format.
+
+**No numbers.** Neither policy implies an allowance, a window or a burst size; those are SW-6.1's and
+SW-6.2's values and are absent from this document on purpose.
+
+**What is stable and reviewable.** The mapping is a single exported constant, changed only by a committed
+diff that a reviewer sees — not derived at runtime from the request, and not distributed across eight
+handlers.
+
+### 4.6 Information disclosed at each stage
 
 Stages A–C run before identity, so they necessarily return some outcomes to a caller whose standing is
 unknown; Stage E runs after it and reveals something different. Stating exactly what each reveals is part
@@ -442,7 +634,7 @@ outcomes (`413`, `400`) are therefore disclosed pre-identity; schema and authori
 If the owner prefers the read path's stricter convention, it must be revisited together with SW-5,
 because it converts anonymous malformed traffic into identity-resolution load.
 
-### 4.6 Persistence and resource consumption by stage
+### 4.7 Persistence and resource consumption by stage
 
 "No state change" is ambiguous until it names a column, so it does here. Each limiter layer gets its own
 column, because they are separate stores even when they share one adapter.
@@ -472,7 +664,7 @@ Four consequences worth stating because they are easy to miss:
    it, but neither grants authority: Stage F still performs its own `authorize` call, and nothing in
    either limiter path may be used as a substitute for it.
 
-### 4.7 The properties that must not drift
+### 4.8 The properties that must not drift
 
 - **Stage A is pure: no database, no network, no body read, no clock-dependent decision.** A forged or
   malformed request is refused before anything observable happens. An earlier revision of this brief
@@ -486,9 +678,14 @@ Four consequences worth stating because they are easy to miss:
 - **Stages A, B and C all precede identity.** Because `requireActor()` provisions a profile, putting
   identity first would turn forged or oversized requests into profile writes. The cost is that an
   anonymous request refused before Stage D receives `403`/`415`/`429`/`413`/`400` rather than `401`.
-- **Stage E sits between identity and the domain service, and belongs to neither.** It is not transport
-  authorization — it decides *how much*, never *whether*. It must never be the thing that determines
-  permission, and Stage F must never be skipped because Stage E passed.
+- **Stage E sits between identity and the domain service, and is owned by the boundary.** It is not
+  transport authorization — it decides *how much*, never *whether*. It must never be the thing that
+  determines permission, and Stage F must never be skipped because Stage E passed. **The route handler
+  and the transport guard must not call the actor limiter** (§4.5); the boundary is the only owner,
+  because it is the only component that holds the resolved actor without resolving identity twice.
+- **Stage E does not exist in the boundary today, and this brief does not pretend it does.** The eight
+  entry points currently take `(input)` and call `requireActor()` inline with no dependency parameter and
+  no seam before the domain call. P11 (§4.5.2) is the smallest change that creates one.
 - **Fail-closed is unchanged at every stage.** An IP limiter that cannot reach its store yields `503`
   (Stage B); a body over the ceiling yields `413` with no partial parse (Stage C); an actor limiter that
   cannot reach its store yields `503` and the domain service is never invoked (Stage E); an unconfigured
@@ -691,10 +888,10 @@ session architecture). Attribute 7 blocks **release**.
 
 **PROPOSED default — a two-layer, actor-aware design:**
 
-| Layer | Key | Stage | Purpose | Failure |
-|---|---|---|---|---|
-| **Pre-auth abuse control** | client IP (trusted-proxy-derived, SW-3.5) | **B** — before the body read and before identity | bound the cost an anonymous caller can impose — importantly, because `requireActor()` provisions profiles (finding 8) | `503`, body never read |
-| **Per-actor write control** | **`actorId` from `requireActor()`** + action | **E** — after identity, before the domain service | bound legitimate-user damage and mistake amplification (a loop-editor repeatedly publishing) | `503`, **domain service never invoked** |
+| Layer | Key | Stage | Owner | Purpose | Failure |
+|---|---|---|---|---|---|
+| **Pre-auth abuse control** | client IP (trusted-proxy-derived, SW-3.5) | **B** — before the body read and before identity | **transport guard** | bound the cost an anonymous caller can impose — importantly, because `requireActor()` provisions profiles (finding 8) | `503`, body never read |
+| **Per-actor write control** | **`actorId` from `requireActor()`** + server-owned action | **E** — after identity, before the domain service | **`staff-write-boundary`** | bound legitimate-user damage and mistake amplification (a loop-editor repeatedly publishing) | `503`, **domain service never invoked** |
 
 **Both layers are mandatory and independently placed.** The sequence in §4 has a stage for each; an
 earlier revision named the actor layer here and then omitted it from the sequence, the persistence table
@@ -748,6 +945,10 @@ There are **three distinct artifacts**, and they are not interchangeable:
 5. **A failure is a failure at either layer.** The port's classified "unavailable" means the same thing
    in both calls — refuse, don't proceed — so an implementer cannot implement fail-closed for the IP
    limiter and accidentally treat the actor limiter as advisory.
+6. **One contract, two injection points.** The same port type is injected into the transport guard
+   (Stage B) and into `staff-write-boundary` (Stage E), each through its own server-side dependency
+   parameter at composition time. A second, parallel limiter interface for the actor layer would defeat
+   the point of the seam (§4.5.1).
 
 **An explicit limit on what a test double proves.** A deterministic fake is what makes §10 testable
 without a database, and it is the right tool. It is **not** a rate limiter and proves nothing about
@@ -764,13 +965,16 @@ adapter needs its own integration tests (T18) and its own migration review. **No
 read (Stage C) and identity resolution (Stage D). It must precede both: before identity because the
 profile-provisioning write it guards happens inside `requireActor()`, and before the reader because
 reading up to the ceiling is the resource cost the limiter exists to bound (SW-5.3). It is the only
-pre-identity stage that writes anything, and what it writes is limited to IP counter state (§4.6).
+pre-identity stage that writes anything, and what it writes is limited to IP counter state (§4.7).
 
-*Stage E — the actor limiter.* **Immediately after `requireActor()` resolves the actor and before the
-domain service runs**, so a throttled request never opens a business transaction and never executes a
-business rule. The key is composed from the resolved `actorId` — never from a header, body field, query
-parameter or claim the caller could set — plus the resolved action, so one actor's budget cannot be
-refilled by varying a request value.
+*Stage E — the actor limiter.* **Owned by `staff-write-boundary`, immediately after its single
+`requireActor()` call and before the domain service runs**, so a throttled request never opens a business
+transaction and never executes a business rule. **The route handler and the transport guard do not call
+it** — see §4.5 for the ownership model, the injection path and the reason a guard-side actor limiter is
+not implementable without either a second identity resolution or a caller-supplied actor identity. The key
+is composed from the resolved `actorId` — never from a header, body field, query parameter or claim the
+caller could set — plus the operation's server-owned declared action (§4.5.3), so one actor's budget
+cannot be refilled by varying a request value.
 
 Neither check is inside the domain transaction: an external counter is not part of database atomicity,
 and pretending it is would make rate limiting fail whenever a transaction rolled back, and would make a
@@ -812,7 +1016,8 @@ IP allowance generous relative to the actor allowance, which is a number only th
 
 | | IP keyspace | Actor keyspace |
 |---|---|---|
-| Composed key | `ip:<trusted-proxy address>` | `actor:<actorId>:<action>` |
+| Composed key | `ip:<trusted-proxy address>` | `actor:<actorId>:<action>` — action provenance and granularity in §4.5.3 |
+| Call site owner | transport guard | `staff-write-boundary` |
 | Source of the identity component | request metadata (proxy chain, SW-3.5) | **`requireActor()`** — the resolved session actor |
 | Caller-controllable components | none (a spoofed `X-Forwarded-For` is admitted only from a configured proxy, SW-3) | **none** — `actorId` is resolved, the action is the resolved route |
 | Written at | Stage B | Stage E |
@@ -843,12 +1048,12 @@ the repository. **OWNER-SUPPLIED:**
 
 | # | Required answer | Why it cannot be defaulted |
 |---|---|---|
-| SW-6.1 | Sustained and burst allowance **per actor**, per write endpoint or per action class | Depends on how a real editor works (autosave cadence, bulk edits) — not measured |
+| SW-6.1 | Sustained and burst allowance **per actor** — and, separately, whether the actor key is **one key per endpoint or one key per action class**. **This is the decision that owns the granularity question (§4.5.3)**; SW-6.6 does not. | Depends on how a real editor works (autosave cadence, bulk edits) — not measured. The two granularities are concrete: eight entry points map to six declared actions, because `createRevision` shares `question.edit_draft` and both archive operations share `question.archive` |
 | SW-6.2 | Sustained and burst allowance **per IP**, pre-auth | Depends on how many editors share a campus NAT — an institutional network can present one IP for a whole department |
 | SW-6.3 | Window semantics: fixed, sliding, or token bucket | Changes both fairness and storage shape; pick one deliberately |
 | SW-6.4 | 429 client contract: `Retry-After` header, localized message, and whether the UI queues/retries | README requires a "clear, localized message rather than a raw 429" (`README.md:1077`) |
 | SW-6.5 | Whether a limiter trip is audited, alerted, or both | Operational ownership decision |
-| SW-6.6 | Whether any endpoint is exempt | Should default to "none"; an exemption is an attack surface |
+| SW-6.6 | Whether any endpoint is **exempt** from limiting altogether — **not** the action-key granularity, which is SW-6.1 | Should default to "none"; an exemption is an attack surface |
 | SW-6.7 | Whether a request refused at Stage B still consumes an IP counter unit (it does by construction, since the increment precedes the decision); whether a request rejected at Stage C for exceeding the ceiling has already spent the IP unit Stage B granted it (it has); and whether a request denied at Stage E still consumes an **actor** unit (it does, unchanged from the decision) | An abuse-control trade-off: refunding refusals lets an attacker probe for free; charging them means a typo-ridden client can exhaust its own quota |
 
 #### SW-6 is two decisions with two different gates
@@ -1057,7 +1262,7 @@ and answering one does not imply another.
 | **SW-2** | Missing / `null` / unparseable `Origin`; non-browser clients | Fail closed on every absent or mismatched combination; no `Referer` fallback; **no non-browser client** in the first release | **local** |
 | **SW-3** | Trusted origin, `Host` validation, forwarded headers, fail-closed | Server-only origin allowlist in config; validate `Host` against it; **never derive** the expected origin from `Host`/`X-Forwarded-Host`; honour forwarded headers only from a configured proxy, only for IP; HTTPS required in production; empty config ⇒ refuse all writes | **local** (name/shape) · **release** (values, proxy, TLS) |
 | **SW-4** | Cookie attributes, `HttpOnly` consequence, session guarantees | `Secure` + `HttpOnly` + `SameSite=Lax` (Strict preferred) + no `Domain`; choose **Option A** (no client-side auth on staff routes) so `HttpOnly` is achievable; per-request `getUser()` and `isActive` re-check, unchanged | **local** (A/B + attributes) · **release** (lifetime/revocation window, OD-15) |
-| **SW-5** | Rate-limit provider, keys, failure mode, and the injected-port boundary | **Two layers, two keyspaces, one injected port.** IP pre-auth at **Stage B** (before the body read) and `actorId`+action post-auth at **Stage E** (after identity, before the domain service); actor key never caller-supplied; Postgres atomic counter (`ON CONFLICT … DO UPDATE … RETURNING`) as the production adapter; **fail closed** (503) at both layers, domain uninvoked on Stage E failure; no in-memory fallback; Upstash only when justified | **local** (port, both call sites, failure classification, injection seam) · **release** (store choice, provisioning) · **separately authorized** (counter table + migration, P5b) |
+| **SW-5** | Rate-limit provider, keys, failure mode, and the injected-port boundary | **Two layers, two keyspaces, two owners, one injected port.** IP pre-auth at **Stage B**, owned by the **transport guard** (before the body read); `actorId`+server-owned action post-auth at **Stage E**, owned by **`staff-write-boundary`** (after its single `requireActor()`, before the domain service). The route handler calls neither. Actor key never caller-supplied; Postgres atomic counter (`ON CONFLICT … DO UPDATE … RETURNING`) as the production adapter; **fail closed** (503) at both layers, domain uninvoked on Stage E failure; no in-memory fallback; Upstash only when justified | **local** (port, both call sites, failure classification, two injection points) · **release** (store choice, provisioning) · **separately authorized** (counter table + migration, P5b) |
 | **SW-6** | Rate-limit thresholds **and** the 429 wire contract | **Two parts.** SW-6.4 (code): `RATE_LIMITED` mapped, `TransportError` takes a status, `Retry-After`/`X-Request-Id`/no-store emitted — implemented **behind an enabled limiter**, never as an unmapped 429. SW-6.1/2/3/5/6/7 (values): **no numbers**; owner supplies allowances, windows, alerting, exemptions, quota-on-refusal | **local** (SW-6.4) · **release** (all values) |
 | **SW-7** | Content type and body-size policy | **One media type, parsed not string-matched:** `application/json`, optional `charset=utf-8` only, all other parameters/duplicates/suffixes rejected → 415 in Stage A, before any body read; a **streamed** byte ceiling enforced in Stage C, whose value is owner-supplied, accepting that it rejects some schema-valid documents (413 + abort, never truncate-and-parse, ceiling never echoed) | **local** (both) · **release** (confirm value) |
 | **SW-8** | Request-id trust model and audit attribution | Transport generates the only authoritative id; it goes to envelope, header, logs **and** audit; caller `requestId` is **not** an audit correlation id (reuse-as-idempotency-key or reject — owner's choice); extend `TransportError` with a status instead of forking the envelope | **local** |
@@ -1081,19 +1286,22 @@ reviewed. None is done by this brief.
 | P3 | **Cookie attributes** applied to the session | `lib/supabase/server.ts`, `lib/supabase/proxy.ts` (`cookieOptions`) | verify against `@supabase/ssr@0.12.7` before assuming an option is honoured; P8 covers the UI consequence |
 | P4a | **Stage C byte reader** — counts bytes while streaming, aborts past the ceiling | same module as P1, exported as its own function | **does read the body; never validates schema.** Never `await request.json()` before the cap; never truncate-and-parse |
 | P4b | **Stage C JSON parse** of the already-bounded buffer | same module as P4a | malformed → `400`; no schema knowledge; cannot run before P4a completes |
-| P5a | **Limiter port** — interface, decision/failure types, key composition, and **both call sites**: Stage B (IP) and Stage E (actor) | new pure module; injected into the guard | **buildable in 04J with no Prisma import and no migration.** One contract, two keyspaces. Unit-tested against a deterministic fake, which proves the caller only — never that production is limited |
+| P5a | **Limiter port** — interface, decision/failure types, key composition, and the **Stage B call site** (IP) in the guard plus the **Stage E call site** (actor) in the boundary | new pure module; injected into the guard **and** into `staff-write-boundary` | **buildable with no Prisma import and no migration.** One contract, two keyspaces, two owners (§4.5). Unit-tested against a deterministic fake, which proves the caller only — never that production is limited |
 | P5b | **Postgres adapter + counter table** | new server-only module + **one migration** | **separately authorized work — the authorization is not granted by this brief.** Owning a table is a schema change (migration `0006` under its own review); needs the owner's SW-5 answer and its own integration tests (T18). **Gate 2**: until it exists and is reviewed, nothing may claim the system is rate limited |
 | P6 | **Extend the error module**, not fork it — status parameter on `TransportError`, add `RATE_LIMITED`/429 and the write-side domain-code mappings | `server/questions/read-api/errors.ts` (or a shared rename) | one status table, per-code tests (SW-8) |
 | P7 | **Request-id plumbing** transport → boundary → audit | `server/questions/staff-write-boundary.ts` signatures, `server/questions/authoring/commands.ts` `requestIdOf`, `server/auth/audit.ts` | SW-8; propagate, never re-derive |
 | P8 | **Staff UI session posture** — no `createBrowserClient` on staff authoring routes | `app/(admin)/staff/**`, `lib/supabase/client.ts` usage | required only if SW-4 chooses Option A |
 | P9 | **Write handlers** — thin adapters over the eight existing boundary functions | `app/api/v1/staff/questions/**` | **no new endpoint contracts are invented here**; the operation set is the eight functions that already exist |
 | P10 | **Tests** — see §10 | `tests/unit/questions/write-api/`, `tests/integration/questions/` | |
+| P11 | **Stage E seam in the boundary** — optional dependency parameter, one private `enforceActorLimit(actor, action, deps)` helper between `requireActor()` and the domain call, and the single exported operation→action mapping | `server/questions/staff-write-boundary.ts` (all eight entry points) | **the smallest change that makes Stage E possible at all** (§4.5.2). The eight signatures and their ~40 existing call sites must keep compiling, so the parameter is optional and its **default is fail-closed** — never permissive, never in-memory |
+| P12 | **`RATE_LIMITED` in the domain error vocabulary** — so a Stage E denial reaches the wire as `429` instead of being collapsed to a sanitized `500` by `withBoundarySafety` | `server/shared/errors.ts:19-76`, `server/questions/read-api/errors.ts:60-67` | SW-6.4's code work. **Absent today in both files** — verified. Without it, Stage E is fail-closed but undiagnosable from the client perspective |
 
-**Ordering constraint:** P1, P2, P4a, P4b, P5a, P6 and P9 must land together. P1 (pure) and P4a (reads
-bytes) are separate exports of the same module precisely so that a handler cannot call the reader while
-appearing to have run only the pure checks. P5a carries **both** limiter call sites, so a partial
-implementation that wires only the IP limiter is a compile-visible omission rather than a missing line in
-a handler. A write handler without its guard, or a guard without a handler that calls it, is a control
+**Ordering constraint:** P1, P2, P4a, P4b, P5a, P6, P9 and **P11** must land together. P1 (pure) and P4a
+(reads bytes) are separate exports of the same module precisely so that a handler cannot call the reader
+while appearing to have run only the pure checks. P5a carries the port and the Stage B call site; **P11 is
+what puts the Stage E call site in the only place it can legally be**. Landing P5a without P11 produces a
+guard that wires the IP limiter and a boundary that has no actor limiter — the exact half-implemented state
+§4.5 exists to prevent, and one a reviewer would not see from the handler diff alone. A write handler without its guard, or a guard without a handler that calls it, is a control
 that exists only on paper — which is the failure mode OD-17 §14 exists to prevent.
 
 **What P5a being buildable does not mean.** It means Gate 1 can be satisfied without a database; it does
@@ -1141,7 +1349,7 @@ the adapter); both halves were true of different gates.
 | **SW-2** absent/`null` Origin policy | The reject matrix is the guard's branch structure. |
 | **SW-3** trusted-origin source | Config shape and env schema entry; the guard cannot be written against a variable that does not exist. |
 | **SW-4** `HttpOnly` + Option A/B | Decides whether the staff UI may use the browser Supabase client at all — a UI architecture branch, not a flag. |
-| **SW-5** port, failure classification, injection seam, both keyspaces | The guard cannot call a limiter that has no shape; fail-closed has to be classified, not guessed from an exception; and the actor key's only legal source (`requireActor()`'s `actorId`) has to be fixed before the Stage E call site can be placed. |
+| **SW-5** port, failure classification, **two injection points**, both keyspaces | The guard cannot call a limiter that has no shape; fail-closed has to be classified, not guessed from an exception; the actor key's only legal source (`requireActor()`'s `actorId`) fixes Stage E's owner as the boundary; and the action component has to be fixed before the key format can be written. **SW-5 does not block P11's shape — but SW-6.1 blocks the key's granularity** (§4.5.3). |
 | **SW-6.4** 429 wire contract | `RATE_LIMITED` in the status table, `TransportError`'s status parameter, `Retry-After` — all code in the error module, and emitted identically by both limiter stages. |
 | **SW-7** parsed `Content-Type` + ceiling | The media-type parser (Stage A) and the byte reader (Stage C) are two artefacts with different purity; both are shaped by this answer. |
 | **SW-8** request-id model | Whether the boundary signatures change (P7). |
@@ -1237,18 +1445,21 @@ is a test that must exist and must fail if the control is removed.
 | T13 | Failed publish with multiple violations | no answer key, option key, rubric content or question content in the response; envelope shape respected |
 | T14 | **IP limiter (Stage B)** reports **unavailable** (injected fake) | refused with 503 through the envelope, **before the body is read and before identity resolution** — the injected reader and `requireActor` are both asserted uncalled. Proves fail-closed, proves the classification is honoured rather than an exception escaping, and proves B precedes C |
 | T15 | **IP limiter (Stage B)** reports **denied** (injected fake) | 429 + `RATE_LIMITED` + a truthful `Retry-After` from the fake's reset instant; **and** a build with no limiter wired has **no** 429 path (`RATE_LIMITED` absent from the status table) |
-| T15b | **Actor limiter (Stage E)** reports **denied** (injected fake), caller otherwise fully valid | 429 + `RATE_LIMITED` + truthful `Retry-After`; **the domain service is asserted never invoked** — no transaction opened, no business row, no `audit_events` row, and no business logic reached. The spy records zero domain calls |
-| T15c | **Actor limiter (Stage E)** reports **unavailable** (injected fake), caller valid | 503 through the envelope; **domain service asserted never invoked**, profile write unchanged, no `audit_events` row. Proves Stage E fail-closed prevents domain execution rather than merely decorating it |
-| T15d | **Actor key provenance** — request carries `X-Actor-Id`, `actorId` in the body, a `?actorId=` query parameter, and a mismatched forged claim, all different from the session actor | the limiter is called with the **session actor's** id every time, and the forged values appear in no key; the fake records every key it was called with. Proves the actor keyspace cannot be refilled by a caller |
-| T15e | **Both layers wired** — IP limiter allows, actor limiter allows | the limiter port is called **twice** per successful request, with keys from visibly different keyspaces (`ip:…` then `actor:…`), in that order. Proves both stages exist and neither is skipped |
+| T15b | **Actor limiter (Stage E, in the boundary)** reports **denied** (injected fake), caller otherwise fully valid | 429 + `RATE_LIMITED` + truthful `Retry-After`; **the domain service is asserted never invoked** — zero domain calls, no transaction, no business row, no `audit_events` row. Also asserts the boundary called `requireActor()` **exactly once** and the guard called it **zero times** |
+| T15c | **Actor limiter (Stage E, in the boundary)** reports **unavailable** (injected fake), caller valid | 503 through the envelope; **domain service asserted never invoked**, profile write unchanged, no `audit_events` row. Proves Stage E fail-closed prevents domain execution rather than merely decorating it. Repeat for all eight entry points — a helper applied to seven of eight is the defect this catches |
+| T15d | **Actor key provenance** — request carries `X-Actor-Id`, `actorId` in the body, a `?actorId=` query parameter, an `X-Action` header, an `action` body field, and a forged claim, all different from the session actor and the real operation | the limiter is called with the **session actor's** id and the **operation's declared action** every time; none of the forged values appears in any key. The fake records every key it received. Proves the actor keyspace cannot be refilled, or its granularity rewritten, by a caller |
+| T15f | **Operation → action mapping** — every one of the eight entry points, invoked in turn | each produces the action its docstring declares, from the single exported mapping: `createQuestion`→`question.create`, `saveDraft`→`question.edit_draft`, `createRevision`→`question.edit_draft`, `verifyAnswerKey`→`answer_key.verify`, `archiveVersion`→`question.archive`, `archiveQuestion`→`question.archive`, `changeQuestionType`→`question.change_type`, `publishVersion`→`question.publish`. Six distinct actions across eight operations — the fact SW-6.1's granularity choice rests on |
+| T15g | **Route handler cannot bypass Stage E** — a handler wired to the real guard and boundary, with the actor limiter denying | the response is 429 and the domain is uninvoked. A second assertion calls the boundary directly with a denying port and gets the same outcome, proving the check lives in the boundary rather than in any handler. **No handler-side limiter call exists to disable** (repo scan, T20) |
+| T15e | **Both layers wired** — IP limiter allows, actor limiter allows | the limiter port is called **twice** per successful request, with keys from visibly different keyspaces (`ip:…` then `actor:…`), in that order — and by **two different components**: the guard for the first, the boundary for the second. Both use the identical contract, and an "unavailable" result at either layer produces the same fail-closed outcome. Proves both stages exist, neither is skipped, and neither has been given its own variant interface |
 | T16 | A request that Stage A must refuse, presented while a limiter is wired | counter is **not** incremented — proving Stage A precedes Stage B, i.e. attacker traffic cannot spend the cheapest budget |
 | T16b | A request the **IP limiter denies**, carrying a body | body is **not read** — reader asserted uncalled — proving B precedes C, so a throttled attacker cannot make the server consume bytes |
-| T16c | A request for which **Stage A** must refuse, with both limiters wired | **neither** limiter is called — no IP increment and no actor increment — proving A precedes both |
+| T16c | A request for which **Stage A** must refuse, with both limiters wired | **neither** limiter is called — no IP increment and no actor increment — and the **boundary is never entered**, so `requireActor()` is not called either. Proves A precedes both, and that the handler returns without invoking the boundary |
+| T16d | An **IP-limiter denial** (Stage B), with the boundary wired | body never read, `requireActor()` never called, boundary never entered, no actor increment. Proves B precedes C, D and E — the guard's refusal stops the request before any identity work |
 | T17 | Anonymous-but-well-formed request whose body is within the ceiling, both limiters allowing | reaches Stage D; `requireActor()` may provision a profile — the test asserts provisioning is **possible here and nowhere earlier**, and that `audit_events` is still untouched. Also asserts the **actor** limiter was *not* called, since there is no actor |
 | T17b | Oversized body from a caller with a **valid staff cookie** | 413 at Stage C, **before identity** — profile row unchanged, no `audit_events` row, no business row. This is the test that proves Stage C, not Stage D, protects provisioning from oversized-body abuse |
 | T18 | **Postgres adapter only** — concurrent increments against a real database | exactly one unit consumed per call under concurrency; aggregate across two connections. **Cannot be satisfied by the fake**; belongs to P5b's own suite |
 | T19 | `GET` on a write-only path; `POST` on a read-only path | 405 with `Allow`, not an HTML error page |
-| T20 | Repository scan | no `'use server'` appears; no handler imports Prisma; **the Stage A guard, the Stage C reader and the P5a port import no Prisma**; the Stage A export touches no `request.body`; **no in-memory limiter implementation is reachable from the production path** (no fallback wiring, no default in-process adapter); no `'use client'` module imports the write boundary (pattern already used in `tests/unit/questions/staff-write-boundary-server-only.test.ts`) |
+| T20 | Repository scan | no `'use server'` appears; no handler imports Prisma; **the Stage A guard, the Stage C reader and the P5a port import no Prisma**; the Stage A export touches no `request.body`; **no in-memory limiter implementation is reachable from the production path** (no fallback wiring, no default in-process adapter); **no route handler or guard imports the actor-limiter call** (the boundary is its only caller — §4.5); **no request input reaches the limiter dependency** (no header/query/body read in the composition path); no `'use client'` module imports the write boundary (pattern already used in `tests/unit/questions/staff-write-boundary-server-only.test.ts`) |
 
 **Reading this table correctly.** T1–T17b and T19–T20 are satisfiable with injected doubles — a scriptable
 fake limiter, a spy reader and a spy domain service — and no database, which is what makes Phase 04J
@@ -1258,9 +1469,23 @@ the ordering* are correct — it never proves the system is limited, and it neve
 right for real documents.
 
 **Both limiter layers are covered, and neither coverage is optional.** Stage B is covered by T14, T15,
-T16b; Stage E by T15b, T15c, T15d, T15e; the interaction between the layers by T15e and T16c. The
-domain-service spy in T15b/T15c is the assertion that carries the security claim: a limiter whose denial
-is *observed* but not *enforced* would pass a 429 test and fail the contract.
+T16b, T16d; Stage E by T15b, T15c, T15d, T15e, T15f, T15g; the interaction between the layers by T15e,
+T16c and T16d. The domain-service spy in T15b/T15c is the assertion that carries the security claim: a
+limiter whose denial is *observed* but not *enforced* would pass a 429 test and fail the contract.
+
+**The eight evidence points this round requires, and where each is proven.** These are requirements for
+future implementation tests, not claims that any test has been written or has passed:
+
+| Required evidence | Test |
+|---|---|
+| Stage B denial prevents body reading **and** identity resolution | T16b, T16d |
+| Stage E runs only after **exactly one** successful `requireActor()` | T15b (call-count assertion on both components) |
+| Stage E denial/unavailability prevents domain invocation | T15b, T15c (all eight entry points) |
+| Actor key uses the resolved actor id **and** the server-owned action mapping | T15d, T15f |
+| Forged request metadata cannot alter actor id or action key | T15d |
+| The route handler cannot bypass the boundary's Stage E check | T15g, T20 |
+| Both layers use the same port contract and fail-closed semantics | T15e, T14 vs T15c |
+| No in-memory implementation reachable from production composition | T20 |
 
 ---
 
@@ -1270,38 +1495,50 @@ is *observed* but not *enforced* would pass a 429 test and fail the contract.
 becomes a comment.
 
 > **Phase 04J — Staff Write Transport Guard (no endpoints yet).**
-> Implement §4 **Stages A, B, C and E** — pure metadata validation, the **pre-auth IP limiter call site**,
-> the bounded body reader, and the **post-auth actor limiter call site** — as a single server-only,
-> dependency-injected module with its own unit-test suite, against the decisions recorded here. Stage A
-> (P1), the byte reader and JSON parse (P4a/P4b), and the limiter port with **both** call sites (P5a) are
-> separate exports of that module, so a handler cannot appear to have run the pure checks while actually
-> having read a body, and cannot wire one limiter layer while appearing to have wired both.
+> Implement §4 **Stages A, B, C and E** — pure metadata validation, the **pre-auth IP limiter call site**
+> in the guard, the bounded body reader, and the **post-auth actor limiter call site** in
+> `staff-write-boundary` — against the decisions recorded here. Stage A (P1), the byte reader and JSON
+> parse (P4a/P4b) and the limiter port with its Stage B call site (P5a) live in the transport module; the
+> Stage E call site and its operation→action mapping are **P11**, in the boundary. A handler cannot appear
+> to have run the pure checks while actually having read a body, and cannot wire one limiter layer while
+> appearing to have wired both.
 >
-> Stage E's call site is placed **inside the boundary, after `requireActor()` and before the domain
-> service**, because that is the only place an `actorId` exists — the transport does not resolve identity
-> a second time, and does not gain authorization or business-validation logic. The domain call is
-> unreachable unless the actor-limiter decision is "allowed".
+> **The two call sites have two different owners, and that is the architecture** (§4.5): the guard owns
+> Stage B because the IP key exists before identity; the boundary owns Stage E because `actorId` exists
+> only after its single `requireActor()` call. The route handler calls neither limiter. The transport does
+> not resolve identity a second time and does not gain authorization or business-validation logic. The
+> domain call is unreachable unless the actor-limiter decision is "allowed".
 >
-> Both limiters are consumed through the **same injected port**; 04J ships no Prisma import, no database
-> adapter, no migration, no counter table, and **no in-memory limiter**. It satisfies T1–T17b and T19–T20
-> at the unit level against a deterministic fake limiter, a spy reader and a spy domain service, has no
-> route handler, no business logic and no endpoint contract, and it is invalid to merge until every one of
-> SW-1, SW-2, SW-3, SW-4, SW-5, SW-6.4, SW-7, SW-8 and SW-9 has an owner answer.
+> Both limiters are consumed through the **same injected port**, each injected server-side at composition
+> time through its owner's own dependency parameter. 04J ships no Prisma import, no database adapter, no
+> migration, no counter table, and **no in-memory limiter**.
 >
-> **Four things 04J must not be described as doing.** It does not implement production rate limiting —
+> **Acceptance criteria.** Landing P5a alone is not acceptance: without P11 there is a guard that limits by
+> IP and a boundary that does not limit by actor — a half-implemented control that no handler diff would
+> reveal. Acceptance is P5a **and** P11 together, with T14, T15, T15b–T15g, T16b–T16d and T20 passing
+> against deterministic fakes, a spy reader, a spy domain service and a call-counting `requireActor`
+> double, plus T1–T17b and T19 at the unit level. No route handler, no business logic, no endpoint
+> contract. It is invalid to merge until every one of SW-1, SW-2, SW-3, SW-4, SW-5, SW-6.4, SW-7, SW-8 and
+> SW-9 has an owner answer.
+>
+> **Five things 04J must not be described as doing.** It does not implement production rate limiting —
 > the fake proves the caller, not the limit (SW-5.1), and that claim requires P5b, which is **not
 > authorized by this brief**. It does not enable 429: `RATE_LIMITED` enters the status table only
-> alongside a limiter that can actually deny (SW-6.4). It does not choose the byte ceiling — it enforces
-> whatever value SW-7 supplies, and its tests assert the inclusive boundary (`<=` accept, `>` 413) rather
-> than an invented number. And it does not decide permissions — Stage E decides *how much*, Stage F
-> decides *whether*.
+> alongside a limiter that can actually deny (SW-6.4, P12). It does not choose the byte ceiling — it
+> enforces whatever value SW-7 supplies, and its tests assert the inclusive boundary (`<=` accept, `>` 413)
+> rather than an invented number. It does not decide permissions — Stage E decides *how much*, Stage F
+> decides *whether*. And it does not choose the actor key's granularity — T15f must satisfy whichever of
+> the two policies **SW-6.1** selects, so the mapping is written to be switched by one line rather than
+> baked into the key format.
 
 Rationale: the guard is the only new security surface the write API introduces, it is testable in
 isolation, and it is the thing that must be impossible to "forget" when eight handlers are written. The
 handlers then become eight nearly identical thin adapters (P9) over functions that already work — the
 same shape as the GET slice, which is the point.
 
-**Then, in order:** P6/P7 (error module + request-id plumbing) → **P5b (Postgres adapter + counter
+**Then, in order:** P11 (**the Stage E seam** — it is the other half of the limiter and must land with
+P5a, not after it) and P12 (`RATE_LIMITED`, so a Stage E denial is a `429` rather than a sanitized `500`)
+→ P6/P7 (error module + request-id plumbing) → **P5b (Postgres adapter + counter
 table, separately authorized — the migration and the adapter are not implied by anything in 04J)** → P9
 (the eight adapters) → P10 (integration tests: T18 against the real adapter, which is what closes Gate 2)
 → the §8.2/§8.3 release gate. P9 may be written before P5b lands, because the handlers depend on the
