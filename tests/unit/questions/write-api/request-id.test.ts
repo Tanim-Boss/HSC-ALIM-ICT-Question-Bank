@@ -21,6 +21,10 @@ vi.mock('server-only', () => ({}));
 const SESSION_USER_ID = '6f1c2b8e-4a3d-4e5f-9a7b-1c2d3e4f5a6b';
 const CALLER_ID = 'caller-supplied-id';
 
+function definedOnly(fields: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined));
+}
+
 const h = vi.hoisted(() => {
   const state = {
     /** Every id the server generated, in order. */
@@ -29,6 +33,8 @@ const h = vi.hoisted(() => {
     logged: [] as { event: string; fields: Record<string, unknown> }[],
     sessionUser: null as { id: string; email?: string | null } | null,
     profile: null as { isActive: boolean; roles: { role: string }[] } | null,
+    /** How many times the boundary asked for the session (identity lookup). */
+    getUserCalls: 0,
     /** Every domain service call: [name, actorId, input]. */
     serviceCalls: [] as [string, string, unknown][],
     serviceErrors: {} as Record<string, unknown>,
@@ -44,11 +50,14 @@ vi.mock('@/server/shared/logger', () => ({
     return id;
   },
   logger: {
+    // Mirrors the real logger, which DROPS undefined fields before writing. That
+    // matters here: a correlation field left undefined must be absent from the
+    // serialized entry, not present as `requestId: undefined`.
     error: (event: string, fields: Record<string, unknown> = {}) => {
-      h.state.logged.push({ event, fields });
+      h.state.logged.push({ event, fields: definedOnly(fields) });
     },
     warn: (event: string, fields: Record<string, unknown> = {}) => {
-      h.state.logged.push({ event, fields });
+      h.state.logged.push({ event, fields: definedOnly(fields) });
     },
   },
   describeError: () => ({ errorName: 'Error' }),
@@ -82,7 +91,10 @@ const h2 = vi.hoisted(() => {
 });
 
 vi.mock('@/lib/auth/session', () => ({
-  getUser: () => Promise.resolve(h.state.sessionUser),
+  getUser: () => {
+    h.state.getUserCalls += 1;
+    return Promise.resolve(h.state.sessionUser);
+  },
   isAuthenticated: () => Promise.resolve(h.state.sessionUser !== null),
 }));
 
@@ -112,6 +124,7 @@ vi.mock('@/server/questions/publish/gate', () => ({
 import { staffCreateQuestion } from '@/server/questions/staff-write-boundary';
 import { guardStaffWriteRequest } from '@/server/questions/write-api/guard';
 import type { RateLimitAttempt, RateLimitDecision } from '@/server/shared/rate-limit';
+import { staffWriteErrorResponse } from '@/server/questions/write-api/errors';
 import {
   REQUEST_ID_HEADER,
   errorEnvelope,
@@ -150,6 +163,7 @@ beforeEach(() => {
   h.state.generated.length = 0;
   h.state.logged.length = 0;
   h.state.serviceCalls.length = 0;
+  h.state.getUserCalls = 0;
   h.state.serviceErrors = {};
   resetIdentity();
   for (const service of Object.values(h2.services)) service.mockClear();
@@ -258,17 +272,96 @@ describe('B1 — the boundary uses the supplied id and never re-generates it', (
     expect((input as { requestId?: string }).requestId).toBe(h.state.generated[0]);
   });
 
-  it('fails closed on an unusable supplied id instead of silently generating another', async () => {
-    for (const invalid of ['', ' padded ', 'x'.repeat(129)]) {
-      h.state.generated.length = 0;
-      await expect(
-        staffCreateQuestion({} as never, { limiter, requestId: invalid }),
-      ).rejects.toMatchObject({ name: 'StaffBoundaryInternalError' });
+  it.each([
+    ['empty', ''],
+    ['leading space', ' padded'],
+    ['trailing space', 'padded '],
+    ['both sides', ' padded '],
+    ['tab', '\t'],
+    ['newline', '\n'],
+    ['oversized', 'x'.repeat(129)],
+  ])(
+    'fails closed on an invalid supplied id (%s) without generating a replacement',
+    async (_label, invalid) => {
+      const failure = await staffCreateQuestion({} as never, {
+        limiter,
+        requestId: invalid,
+      }).catch((error: unknown) => error);
 
-      // The domain never runs and identity is never resolved: a boundary
-      // composition bug must not reach the write.
+      // A composition defect, not a sanitized write failure: it is distinguishable
+      // server-side from an absent id (which is resolved) and it carries NO id.
+      expect(failure).toMatchObject({ name: 'StaffBoundaryCompositionError' });
+      expect((failure as { reason?: string }).reason).toBe('invalid_request_id');
+      // Not a DomainError: it has no domain code, so no status table entry can be
+      // guessed for it — the route answers it as a generic, logged internal failure.
+      expect((failure as { code?: string }).code).toBeUndefined();
+
+      // ONE REQUEST, ONE ID: no replacement id was minted for the invalid value.
+      expect(h.state.generated).toHaveLength(0);
+
+      // The error carries no correlation id at all — neither a new one nor the
+      // unusable caller value copied into a correlation field.
+      expect(failure).not.toHaveProperty('requestId');
+
+      // Nothing ran: no identity lookup, no limiter spend, no domain write.
+      expect(h.state.getUserCalls).toBe(0);
       expect(h.state.serviceCalls).toHaveLength(0);
-    }
+
+      // The server log records the event without inventing a correlation value and
+      // without echoing the caller-controlled text.
+      const entries = h.state.logged.filter(
+        (entry) => entry.event === 'staff_write_boundary.invalid_request_id',
+      );
+      expect(entries).toHaveLength(1);
+      expect(entries[0]!.fields).not.toHaveProperty('requestId');
+      if (invalid !== '') {
+        // Non-blank invalid values are caller-controlled text: never echoed.
+        expect(JSON.stringify(entries[0]!.fields)).not.toContain(invalid.trim() || invalid);
+      }
+      expect(h.state.logged.every((entry) => entry.fields['requestId'] === undefined)).toBe(true);
+    },
+  );
+
+  it('projects the composition failure with the transport id and no generated id', async () => {
+    const failure = await staffCreateQuestion({} as never, {
+      limiter,
+      requestId: ' padded ',
+    }).catch((error: unknown) => error);
+
+    // The route owns the id: it answers with the transport's id on the envelope
+    // and header, and the boundary contributed no new correlation value.
+    const response = staffWriteErrorResponse(
+      failure,
+      'transport-id',
+      'POST /api/v1/staff/questions',
+    );
+    expect(response.status).toBe(500);
+    expect(response.headers.get(REQUEST_ID_HEADER)).toBe('transport-id');
+    expect(await response.json()).toMatchObject({
+      error: { code: 'INTERNAL_ERROR', requestId: 'transport-id' },
+    });
+
+    expect(h.state.generated).toHaveLength(0);
+    const entry = h.state.logged.find((item) => item.event === 'staff_write_api.unexpected_error');
+    expect(entry?.fields['requestId']).toBe('transport-id');
+    // No fabricated id in the correlation field either.
+    expect(entry?.fields).not.toHaveProperty('boundaryRequestId');
+  });
+
+  it('never mistakes an invalid supplied id for an absent one', async () => {
+    // Absent → resolved with exactly one fallback and the write proceeds.
+    await staffCreateQuestion({} as never, { limiter });
+    expect(h.state.generated).toHaveLength(1);
+    expect(h.state.serviceCalls).toHaveLength(1);
+
+    // Invalid → fails closed with ZERO generation, even after a successful call.
+    h.state.generated.length = 0;
+    h.state.serviceCalls.length = 0;
+    await expect(
+      staffCreateQuestion({} as never, { limiter, requestId: '' }),
+    ).rejects.toMatchObject({ name: 'StaffBoundaryCompositionError' });
+    expect(h.state.generated).toHaveLength(0);
+    expect(h.state.serviceCalls).toHaveLength(0);
   });
 
   it('labels a sanitized unexpected error with the supplied id', async () => {

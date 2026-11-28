@@ -152,8 +152,10 @@ both success and failure. That same value is:
 
 `staff-write-boundary` no longer generates its own id when a transport id is supplied. A non-HTTP
 internal caller with no transport id gets a single server-generated fallback; a supplied but unusable id
-fails closed (`StaffBoundaryInternalError`) rather than silently diverging from the response's id. No
-request header is ever read for the id, so a caller cannot choose it.
+fails closed with `StaffBoundaryCompositionError` **without generating a replacement** (identity is not
+resolved, no domain write runs, and neither the log entry nor the error carries an id — the transport's
+id stays the only one). Invalid and absent ids are therefore different internal outcomes, and no request
+header is ever read for the id, so a caller cannot choose it.
 
 ## 8. Tests
 

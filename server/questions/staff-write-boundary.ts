@@ -68,10 +68,12 @@ import 'server-only';
  * through `StaffWriteDependencies.requestId`; this module uses it verbatim and
  * does NOT generate a second id when it is supplied.
  *
- * A non-HTTP internal caller with no transport id of its own gets a
- * server-generated fallback. That fallback cannot create ambiguity on the HTTP
- * path, which always supplies an id; a supplied but unusable id fails closed
- * rather than silently diverging from the response's id.
+ * A non-HTTP internal caller with no transport id of its own gets exactly ONE
+ * server-generated fallback, reused for audit correlation, logging and any
+ * sanitized failure. That fallback cannot create ambiguity on the HTTP path,
+ * which always supplies an id. A supplied but UNUSABLE id fails closed without
+ * generating a replacement — a second id for the same request would break the
+ * correlation the transport already established.
  *
  * `server/questions/authoring/schemas.ts` still accepts an optional
  * caller-supplied `requestId` (existing public contract), but this boundary
@@ -175,6 +177,9 @@ export interface StaffWriteDependencies {
    *
    * This is server-owned composition state, never request input: a caller
    * cannot set it, and any `requestId` inside the input DTO is overwritten.
+   *
+   * An unusable supplied value fails closed before identity resolution and
+   * never causes a replacement id to be generated.
    */
   readonly requestId?: string;
 }
@@ -206,30 +211,54 @@ class StaffBoundaryInternalError extends Error {
 const MAX_REQUEST_ID_LENGTH = 128;
 
 /**
+ * A server-owned composition defect detected BEFORE any work was done: the
+ * boundary was called with a transport id that cannot be correlated.
+ *
+ * It deliberately carries NO `requestId`. Generating one here would produce a
+ * SECOND correlation value for a request whose authoritative id already exists
+ * (the transport's), and copying the unusable value would put caller-controlled
+ * text into a correlation field. The transport's id remains the only id, and the
+ * route — which owns it — logs the failure. `reason` distinguishes this from an
+ * absent id, which is resolved normally, and is never serialized.
+ */
+class StaffBoundaryCompositionError extends Error {
+  /** Which server-owned invariant was violated. Server-side only. */
+  readonly reason = 'invalid_request_id' as const;
+
+  constructor() {
+    super(SAFE_UNEXPECTED_MESSAGE);
+    this.name = 'StaffBoundaryCompositionError';
+    this.stack = `${this.name}: ${this.message}`;
+  }
+}
+
+/** A supplied id is usable when it is non-blank, untrimmed-clean and bounded. */
+function isUsableRequestId(supplied: string): boolean {
+  return (
+    supplied !== '' && supplied === supplied.trim() && supplied.length <= MAX_REQUEST_ID_LENGTH
+  );
+}
+
+/**
  * Resolves the ONE correlation id this call will use.
  *
  *   · a valid transport-supplied id is used verbatim — no second generation;
- *   · `undefined` (non-HTTP internal caller only) falls back to a server-generated
- *     id, so no ambiguity can arise on the HTTP path, which always supplies one;
+ *   · `undefined` (non-HTTP internal caller only) falls back to exactly ONE
+ *     server-generated id, reused for audit correlation, logging and any
+ *     sanitized failure;
  *   · a supplied but unusable id is a programming error in server-owned
- *     composition, so it fails closed with a sanitized internal error rather
- *     than silently generating a DIFFERENT id from the one the response uses.
+ *     composition. It fails closed WITHOUT generating a replacement, so a single
+ *     request never acquires a second id: identity is never resolved, no domain
+ *     operation runs, and no log entry or error invents a correlation value.
  */
 function resolveRequestId(supplied: string | undefined): string {
   if (supplied === undefined) return newRequestId();
+  if (isUsableRequestId(supplied)) return supplied;
 
-  if (
-    typeof supplied === 'string' &&
-    supplied === supplied.trim() &&
-    supplied !== '' &&
-    supplied.length <= MAX_REQUEST_ID_LENGTH
-  ) {
-    return supplied;
-  }
-
-  const fallback = newRequestId();
-  logger.error('staff_write_boundary.invalid_request_id', { requestId: fallback });
-  throw new StaffBoundaryInternalError(fallback);
+  // No fields: the value is caller-controlled text and must not be logged, and a
+  // freshly generated id would be a second correlation value for this request.
+  logger.error('staff_write_boundary.invalid_request_id');
+  throw new StaffBoundaryCompositionError();
 }
 
 /**
