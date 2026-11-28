@@ -15,6 +15,31 @@ endpoint is built.
 - **Scope question this brief answers:** *what is the minimum security contract that must be settled
   before `POST`/`PATCH` Route Handlers for staff question authoring may exist?*
 
+## Revision history
+
+- **2026-11-28 — initial draft** (commit `bef9c44`): nine decisions framed, evidence baseline established.
+- **2026-11-28 — review corrections** (this revision, same PR #28): four review findings resolved. **No
+  owner decision was answered, no threshold supplied, and no control weakened.** The changes are
+  corrections of internal consistency; where a recommendation changed, it became *stricter* or more
+  precise, never looser.
+  1. **Pre-auth limiter ordering.** §4 was restructured into five stages so that "the transport gate
+     performs no database access" is true of the stage that claims it: the pure validation prefix (A) is
+     now separate from the pre-auth limiter (B), and a persistence table states exactly what each stage
+     may write. SW-5 gained **SW-5.1** (an injected port, with the adapter and its migration as
+     separately authorized work) and **SW-5.2** (why IP and actor budgets are different keyspaces). §10
+     gained T16–T18 to distinguish business rows, audit rows, profile provisioning and counter state.
+  2. **SW-6 classification.** Reconciled across §1, §6, §8.1, §8.2 and §8.3. SW-6 is now split: the 429
+     **wire contract** (SW-6.4) is a **local** decision because it changes the error module; only the
+     **values** are release-only. Added SW-6.7 (quota spent on a refused request) as an explicit owner
+     value rather than an implementer's silent choice.
+  3. **Content-Type contract.** SW-7 no longer says "exactly `application/json`" while accepting
+     `charset`. It now specifies parsed media-type matching with one accepted parameter (`charset=utf-8`),
+     rejection of suffixes/unknown parameters/duplicates, and an explicit ban on raw-header string
+     equality. §4 step 5 and T5 follow.
+  4. **Limiter implementation boundary.** §7 splits P5 into **P5a** (the port — buildable in 04J with no
+     Prisma import and no migration) and **P5b** (the Postgres adapter and counter table — separately
+     authorized). SW-5.1 and §11 state plainly that a deterministic fake proves the caller, not the limit.
+
 Labels used throughout — the same vocabulary as the other decision packages in `docs/`:
 
 | Label | Meaning |
@@ -27,6 +52,7 @@ Labels used throughout — the same vocabulary as the other decision packages in
 | **OPEN** | a decision with no answer |
 | **BLOCKING (local)** | must be answered before local implementation, or the implementation will be reworked |
 | **BLOCKING (release)** | local implementation may proceed; deployment and public exposure may not |
+| **SEPARATELY AUTHORIZED** | outside this phase's scope: needs its own task, review and (where relevant) migration (used in SW-5, §7, §8.3) |
 
 ---
 
@@ -98,9 +124,11 @@ Labels used throughout — the same vocabulary as the other decision packages in
     repository. **OWNER-SUPPLIED.**
 
 **Verdict:** **STAFF WRITE API — SECURITY CONTRACT NOT YET DECIDABLE BY ENGINEERING ALONE.**
-Nine owner decisions are required (§6). **Eight of the nine have a local-implementation component; only
-SW-6 is release-only.** No write Route Handler should be created until SW-1, SW-2, SW-3, SW-7, SW-8 and
-SW-9 are answered, because each of those changes the shape of the gate that every handler will call.
+Nine owner decisions are required (§6). **All nine have a local-implementation component** — including
+SW-6, whose 429 wire-contract shape changes the error module. Only the *values* are release-only: SW-6's
+numbers, windows and operational settings, and the environment values of SW-3, SW-4 and SW-7. No write
+Route Handler should be created until SW-1, SW-2, SW-3, SW-7, SW-8 and SW-9 are answered, because each of
+those changes the shape of the gate that every handler will call.
 
 ---
 
@@ -172,37 +200,65 @@ CSRF control. This is why the decision below treats SameSite as a *layer*, not t
 
 ## 4. Recommended control chain
 
-One ordering, applied by every write handler, fail-closed at each step.
+One ordering, applied by every write handler, fail-closed at each step. It is deliberately split into a
+**pure** prefix and one stage with a single, named side effect, because that boundary is what the test
+expectations in §10 depend on.
 
 ```text
-  ── TRANSPORT GATE (no identity, no database, no body read) ────────────────
+  ── STAGE A — PURE REQUEST VALIDATION (no I/O; request metadata + loaded config) ──
   1. method        → not in {POST, PATCH} .................... 405 + Allow
   2. Host          → Host / :authority not in allowlist ...... 403
   3. Origin        → see SW-1/SW-2 matrix .................... 403
   4. Sec-Fetch-Site→ cross-site | same-site .................. 403
-  5. Content-Type  → not exactly application/json ............ 415
+  5. Content-Type  → parsed media type not application/json .. 415
   6. body size     → over the approved ceiling (streamed) .... 413
-  7. pre-auth IP rate limit .................................. 429
-  ── IDENTITY ───────────────────────────────────────────────────────────────
+  ── STAGE B — PRE-AUTH LIMITER (one side effect: counter state) ───────────
+  7. IP-keyed rate limit ................................. 429 / 503
+  ── STAGE C — IDENTITY (reads the session; may provision a profile) ───────
   8. staff<Verb>(input)  → requireActor() inside the boundary → UNAUTHENTICATED 401 / INACTIVE 403
-  ── AUTHORIZATION + DOMAIN ─────────────────────────────────────────────────
+  ── STAGE D — AUTHORIZATION + DOMAIN ─────────────────────────────────────
   9. domain service: authorize → validate → lock → write + audit in one tx
      → FORBIDDEN 403 · VALIDATION_FAILED 422 · CONFLICT 409 · invariant codes
-  ── PROJECTION ─────────────────────────────────────────────────────────────
+  ── STAGE E — PROJECTION ─────────────────────────────────────────────────
  10. explicit DTO + `Cache-Control: private, no-store` + `X-Request-Id`
 ```
 
-**Two properties of this ordering are decisions, not accidents, and must be recorded as such:**
+**Four properties of this ordering are decisions, not accidents, and must be recorded as such:**
 
-- **The transport gate precedes identity.** It performs no database work, so a forged or malformed
-  request costs nothing; and because `requireActor()` *provisions a profile* (finding 8), authenticating
-  first would turn every forged request into a write. The cost is that an anonymous cross-site request
-  receives `403` rather than `401`.
-- **The domain-validation disclosure order is unchanged from Phase 04E (E9).** Once past the gate, a
+- **Stage A is pure: no database, no network, no body read.** Its decisions come only from request
+  metadata and the **already-loaded** configuration allowlist (SW-3). A forged or malformed request is
+  therefore refused before anything observable happens. An earlier revision of this brief called the
+  whole prefix "the transport gate" and claimed it "performs no database work" while simultaneously
+  listing a PostgreSQL-backed counter inside it. That was a genuine contradiction; the counter is now a
+  separate stage, and the claim is true of the stage that makes it.
+- **Stage B is the only place a request can cause a write before identity is known**, and that write is
+  confined to limiter counter state. It never touches a business table, never writes an `audit_events`
+  row and never provisions a profile. Splitting it out is what lets a test assert the difference (§10).
+- **Stage A and Stage B both precede identity.** Because `requireActor()` *provisions a profile*
+  (finding 8), putting identity first would turn every forged request into a profile write. The cost is
+  that an anonymous cross-site request receives `403` rather than `401`.
+- **The domain-validation disclosure order is unchanged from Phase 04E (E9).** Once past Stages A–C, a
   caller with no session still learns nothing about the accepted input shape, because the domain
-  authorizes before parsing (E6). The transport gate reveals only the caller's own headers back to the
-  caller. **No information about another user, another resource, or the accepted business schema is
-  disclosed at any step.**
+  authorizes before parsing (E6). Stage A reveals only the caller's own headers back to the caller.
+  **No information about another user, another resource, or the accepted business schema is disclosed at
+  any step.**
+
+**What each stage may persist — the distinction the tests turn on.** "No state change" is ambiguous
+until it names a column, so it does here:
+
+| Stage | Business tables | `audit_events` | `profiles` (provisioning) | Limiter counters |
+|---|:-:|:-:|:-:|:-:|
+| A — pure validation | no | no | no | no |
+| B — pre-auth limiter | no | no | no | **yes** |
+| C — identity | no | no | **yes, first sight of a user** | no |
+| D — domain service | **yes** | **yes, same transaction** | no | no |
+| E — projection | no | no | no | no |
+
+Two consequences worth stating because they are easy to miss. First, a request refused at Stage B has
+**already** consumed a pre-auth counter unit, since the increment happens before the outcome is known —
+whether a refused or forged request should continue to consume quota is an owner value decision
+(SW-6.7), not something an implementer should quietly pick. Second, the counter increment is **not** part
+of the domain transaction (SW-5): it is its own statement, so a rolled-back write does not un-count.
 
 ---
 
@@ -407,29 +463,88 @@ session architecture). Attribute 7 blocks **release**.
 
 **Provider: Postgres atomic counters first; Upstash reserved.** This follows the already-recorded README
 O6 default ("Upstash once traffic justifies it; Postgres advisory locks before that") and OD-06, with one
-correction that OD-06 itself already states: **advisory locks are not counters.** The implementation must
-be a single atomic statement — `INSERT … ON CONFLICT (key, window) DO UPDATE SET count = count + 1
-RETURNING count` — not a read-then-write, and not a lock.
+correction that OD-06 itself already states: **advisory locks are not counters.** The production
+implementation must be a single atomic statement — `INSERT … ON CONFLICT (key, window) DO UPDATE SET
+count = count + 1 RETURNING count` — not a read-then-write, and not a lock.
 
 **Why not Upstash now:** it is a new availability dependency and a new secret for a staff-only surface
 with a small actor population, and `.env.example` already carries unused `UPSTASH_*` placeholders (E13)
 which invites the assumption that it is provisioned. It is not, and it is not in the env schema.
-**Why not in-memory:** a per-instance counter is not a limit; it multiplies by the instance count and
-resets on deploy.
+**Why not in-memory for production:** a per-instance counter is not a limit; it multiplies by the
+instance count and resets on deploy.
 
-**Failure mode: fail closed.** If the limiter cannot reach its store, write requests are refused (503 via
-the existing envelope), not allowed. Justification: this is a low-volume internal authoring tool, not a
-revenue path; the availability cost of refusing is hours of editor inconvenience, while the cost of
-failing open is forfeiting the control exactly when the system is degraded — which is the attacker's
-chosen moment. **If the owner prefers fail-open for availability, it must be recorded as accepted risk
-and must alarm on every occurrence.**
+#### SW-5.1 — The implementation boundary: an injected port, not an imported client
 
-**Placement:** the pre-auth check runs in the transport gate (step 7 of §4); the per-actor check runs
-after `requireActor()` resolves, before the domain service runs, so a throttled request never opens a
-transaction. Neither is inside the domain transaction — an external counter is not part of database
-atomicity, and pretending it is would make rate limiting fail whenever a transaction rolls back.
+This is the part that decides whether Phase 04J can be built at all, and it is separable from the choice
+of store. **Phase 04J consumes a limiter through an injected interface** — one method that takes a key and
+a window descriptor, performs one atomic increment-or-read, and returns the decision plus the counter's
+reset instant. It imports **no Prisma client, no driver, and no `server-only` database module**, and it
+requires **no migration to build or to test**. The concrete Postgres adapter is a *separately authorized
+piece of work*: it owns the counter table, which is a schema change (prerequisite P5b), and it cannot land
+without the owner answering SW-5's provider question.
 
-**Blocking:** **local** (interface and failure mode); provider provisioning is **release**.
+There are **three distinct artifacts**, and they are not interchangeable:
+
+| Artifact | What it is | May ship to production? | Authorized by |
+|---|---|---|---|
+| **The port** (interface + decision types + failure classification) | Pure TypeScript; no I/O | Yes — it is the seam | This brief (SW-5), local |
+| **The Postgres adapter** (atomic statement + counter table) | Real persistence | Yes, once reviewed | **Separate task**; needs a migration (P5b) and the owner's SW-5 answer |
+| **The test double** (deterministic fake) | No I/O; exact, scriptable decisions | **No — tests only** | This brief, local |
+
+**Four properties the port must have, whatever the adapter is:**
+
+1. **Failure is classified, not thrown blindly.** The adapter reports "unavailable" distinctly from
+   "allowed" and "denied", so the caller can implement fail-closed (below) rather than discovering an
+   outage as an unhandled exception.
+2. **One call decides and records.** A decide-then-record API cannot be atomic and would let a limiter
+   permit two requests on the same unit under concurrency. The port must not offer a `check()` plus a
+   separate `increment()`.
+3. **The returned decision carries the reset instant**, because `Retry-After` (§SW-6.4) must be truthful;
+   a hard-coded retry hint is a lie to the client and to the UI.
+4. **The key is composed by the caller, not the port** — IP-scoped pre-auth and actor-scoped post-auth
+   are different keyspaces (SW-5.2), and a port that quietly chose a key would hide that.
+
+**An explicit limit on what a test double proves.** A deterministic fake is what makes §10 testable
+without a database, and it is the right tool. It is **not** a rate limiter and proves nothing about
+production: it demonstrates that the *caller* honours "denied" and "unavailable" correctly — the
+fail-closed branch, the 429 and 503 shapes, the `Retry-After` plumbing. It does not demonstrate
+concurrency safety, cross-instance aggregation, or that any threshold holds under load. Those are
+properties of the Postgres adapter and can only be shown against a real database, which is why that
+adapter needs its own integration tests (T18) and its own migration review. **No reviewer should read
+"rate limiting is implemented" from a green unit suite over a fake.**
+
+**Placement (revised).** The pre-auth check is **Stage B of §4**, immediately after the pure validation
+prefix and **before** identity resolution — it must be, because the profile-provisioning write it guards
+happens inside `requireActor()`. It is therefore the only pre-identity operation in the whole chain that
+writes anything, and what it writes is limited to counter state (see the §4 table). The per-actor check
+runs after `requireActor()` resolves and before the domain service runs, so a throttled request never
+opens a business transaction. Neither check is inside the domain transaction — an external counter is not
+part of database atomicity, and pretending it is would make rate limiting fail whenever a transaction
+rolled back, and would make a refused write roll back a counter it legitimately consumed.
+
+**Failure mode: fail closed.** If the limiter reports "unavailable", write requests are refused with
+503 through the existing envelope, not allowed. Justification: this is a low-volume internal authoring
+tool, not a revenue path; the availability cost of refusing is hours of editor inconvenience, while the
+cost of failing open is forfeiting the control exactly when the system is degraded — which is the
+attacker's chosen moment. **If the owner prefers fail-open for availability, it must be recorded as
+accepted risk and must alarm on every occurrence.** Note the asymmetry that follows from Stage B's
+position: fail-closed also means a limiter outage blocks *authenticated* staff whose identity was never
+resolved, so an outage reads as "nothing works" rather than "some things are slow". That is the intended
+trade, and it must be alertable.
+
+**SW-5.2 — the two keyspaces, and why they are not one budget.** The IP key and the actor key are
+deliberately separate. They answer different questions ("how much may *this address* spend before we know
+who it is?" and "how much may *this person* spend?"), they are answered at different stages, and
+collapsing them would mean an authenticated caller's legitimate work consumes the same budget as an
+anonymous flood from the same address — or, worse, that one shared campus NAT throttles its whole
+department on one key. The consequence to accept: **a single actor can hold two budgets**, and a
+legitimate user behind a busy NAT reaches the IP ceiling before their own. That is a reason to keep the
+IP allowance generous relative to the actor allowance, which is a number only the owner can supply
+(SW-6.1, SW-6.2).
+
+**Blocking:** **local** (port shape, failure classification, injection seam, fail-closed behaviour);
+**release** (chosen store, provisioned store + secret); **separately authorized** (the counter table and
+its migration, P5b).
 
 ---
 
@@ -449,15 +564,35 @@ the repository. **OWNER-SUPPLIED:**
 | SW-6.4 | 429 client contract: `Retry-After` header, localized message, and whether the UI queues/retries | README requires a "clear, localized message rather than a raw 429" (`README.md:1077`) |
 | SW-6.5 | Whether a limiter trip is audited, alerted, or both | Operational ownership decision |
 | SW-6.6 | Whether any endpoint is exempt | Should default to "none"; an exemption is an attack surface |
+| SW-6.7 | Whether a request refused at Stage B still consumes a counter unit (it does today by construction, since the increment precedes the decision) | An abuse-control trade-off: refunding refusals lets an attacker probe for free; charging them means a typo-ridden client can exhaust its own quota |
 
-**Recommended default for SW-6.4 only (the one part that is design, not policy):** emit `429` with the
-existing envelope, code `RATE_LIMITED` — the code OD-17 §9 already reserved for this — plus `Retry-After`,
-plus `X-Request-Id`, and `Cache-Control: private, no-store`. **`RATE_LIMITED` must not be added to the
-status table until a real limiter exists**: the current module deliberately omits 429 because "publishing
-a 429 without a real limiter would be a claim, not a control"
-(`server/questions/read-api/errors.ts:55-58`). That is the right instinct and this brief preserves it.
+#### SW-6 is two decisions with two different gates
 
-**Blocking:** **release** for thresholds; **local** only for the 429 contract shape (SW-6.4).
+An earlier revision classified SW-6 as "release-only". That was wrong: the 429 **wire shape** is not a
+value, it is code, and it changes the error module. The split is:
+
+| Part | What it decides | Kind | Gate |
+|---|---|---|---|
+| **SW-6.4 — 429 wire contract** | That `RATE_LIMITED` becomes a mapped code; that `TransportError` gains a status parameter; that `Retry-After`, `X-Request-Id` and `Cache-Control` are emitted; the fixed user-safe message | **Code** — `server/questions/read-api/errors.ts` (`STATUS_BY_DOMAIN_CODE`, `TransportError`) | **Local** |
+| **SW-6.1, SW-6.2, SW-6.3, SW-6.5, SW-6.6** | Allowances, window semantics, alerting, exemptions | **Values / operations** | **Release** |
+| **SW-6.7 — quota spent on refusal** | Whether a request refused at Stage B continues to consume a unit | **Value** | **Release** |
+
+**PROPOSED default for SW-6.4 (the code part):** emit `429` with the existing envelope, code
+`RATE_LIMITED` — which OD-17 §9 already reserved for this — plus a truthful `Retry-After` derived from
+the counter's reset instant, plus `X-Request-Id`, and `Cache-Control: private, no-store`. The message is
+fixed and user-safe, and carries **no** threshold or counter detail: telling a caller their exact
+remaining allowance hands them a probing oracle.
+
+**The ordering constraint that preserves the current module's integrity.** `RATE_LIMITED` must not enter
+`STATUS_BY_DOMAIN_CODE` in a build that cannot emit it. The module deliberately omits 429 today because
+"publishing a 429 without a real limiter would be a claim, not a control"
+(`server/questions/read-api/errors.ts:55-58`), and that instinct is correct. So the wire shape is
+implemented **behind an enabled limiter**, in the same change as the port wiring — never as a mapped
+status that nothing can produce. A build with no limiter must still have no 429 path, and T15 asserts
+exactly that.
+
+**Blocking:** **local** for SW-6.4 and the enabling ordering; **release** for every number, window,
+exemption, alerting rule and SW-6.7.
 
 ---
 
@@ -465,14 +600,48 @@ a 429 without a real limiter would be a claim, not a control"
 
 **Question.** What media type is accepted, and what is the request-body ceiling?
 
-**Content-Type: PROPOSED default — require exactly `application/json`.**
+**Content-Type: PROPOSED default — exactly one media type, matched after parsing.**
 
-- Accept `application/json` with optional `charset=utf-8`; **reject** `application/x-www-form-urlencoded`,
-  `multipart/form-data`, `text/plain`, JSON-ish vendor types, and a missing header — `415`, envelope code
-  `INVALID_REQUEST`.
-- Do **not** attempt to sniff or coerce. A rejected body must never be partially parsed.
-- Reject `Content-Encoding` other than identity unless a decompressing proxy is explicitly configured —
-  otherwise a small compressed body expands after the size check.
+An earlier revision said "require exactly `application/json`" and then, one clause later, accepted an
+optional `charset`. Those are different contracts, and the phrase "exactly" was describing a raw-header
+string comparison — which is both fragile and wrong. `application/json;charset=UTF-8` and
+`application/json; charset="utf-8"` are the same media type, and a browser, a proxy or a client library
+may emit either; an equality check on the header string would reject legitimate requests
+non-deterministically and would be trivially bypassed by an attacker adding a parameter.
+
+**The contract is therefore defined in three layers, and the third is what the check implements:**
+
+1. **The media type must be `application/json`** — type, subtype, case-insensitive, **no suffix and no
+   vendor variant**. `application/ld+json`, `application/merge-patch+json`,
+   `application/json-patch+json`, `application/problem+json` and `text/json` are all rejected: each is a
+   different document semantics, and accepting one by suffix would quietly accept a body whose shape the
+   domain never validated.
+2. **One parameter is accepted: `charset`, and only a value equivalent to `utf-8`** — compared
+   case-insensitively and after stripping optional quotes. Absent `charset` is accepted, because JSON is
+   UTF-8 by definition (RFC 8259 §8.1); `charset=utf-8` is accepted because it is redundant but correct.
+   Any other charset — including `utf-16`, `latin1`, `us-ascii` — is **rejected with 415**, not ignored:
+   silently decoding a body with a charset the parser did not use is how a filter and a parser end up
+   disagreeing about the input.
+3. **Every other parameter is rejected with 415.** Accepting unknown parameters is how a body arrives in a
+   shape the validator did not model.
+4. **Deduplicate, then refuse ambiguity.** Duplicate `Content-Type` headers are rejected. Repeated
+   parameters (`charset=utf-8; charset=utf-16`) are rejected, not last-wins: RFC 9110 makes repeated
+   parameters invalid, and resolving the conflict in the server's favour invites parser-differential
+   attacks between this check and whatever sits in front of it.
+5. **A missing header is 415**, not an attempt to infer the type. Reject **before** reading the body, so a
+   refused request never buffers a payload.
+6. **Do not sniff or coerce.** A rejected body must never be partially parsed.
+
+**Implementation note, so this is not hand-rolled badly.** Use the platform's own parser —
+`new Request(...).headers.get('content-type')` fed to a media-type parser, or a small tested tokenizer —
+and return the parsed structure, never the raw string. Do **not** implement this as
+`header === 'application/json' || header === 'application/json; charset=utf-8'`: that is the fragile
+equality check this section exists to forbid, it fails on legal whitespace and quoting differences, and it
+cannot distinguish "unsupported parameter" from "unsupported charset" for the error message. This is a
+pure, unit-testable function, and T5 covers the matrix.
+
+**Reject `Content-Encoding` other than identity** unless a decompressing proxy is explicitly configured —
+otherwise a small compressed body expands *after* the size check and defeats it.
 
 **Body size: the policy decision, not a number.**
 
@@ -592,9 +761,9 @@ and answering one does not imply another.
 | **SW-2** | Missing / `null` / unparseable `Origin`; non-browser clients | Fail closed on every absent or mismatched combination; no `Referer` fallback; **no non-browser client** in the first release | **local** |
 | **SW-3** | Trusted origin, `Host` validation, forwarded headers, fail-closed | Server-only origin allowlist in config; validate `Host` against it; **never derive** the expected origin from `Host`/`X-Forwarded-Host`; honour forwarded headers only from a configured proxy, only for IP; HTTPS required in production; empty config ⇒ refuse all writes | **local** (name/shape) · **release** (values, proxy, TLS) |
 | **SW-4** | Cookie attributes, `HttpOnly` consequence, session guarantees | `Secure` + `HttpOnly` + `SameSite=Lax` (Strict preferred) + no `Domain`; choose **Option A** (no client-side auth on staff routes) so `HttpOnly` is achievable; per-request `getUser()` and `isActive` re-check, unchanged | **local** (A/B + attributes) · **release** (lifetime/revocation window, OD-15) |
-| **SW-5** | Rate-limit provider, keys, failure mode | Postgres atomic counter (`ON CONFLICT … DO UPDATE … RETURNING`); IP pre-auth + actorId post-auth; **fail closed** (503) with alerting; Upstash only when justified | **local** |
-| **SW-6** | Rate-limit thresholds and 429 behaviour | **No numbers.** Owner supplies per-actor, per-IP, window, `Retry-After`, alerting, exemptions. Design default: 429 + `RATE_LIMITED` + `Retry-After` — **only once a limiter exists** | **release** |
-| **SW-7** | Content type and body-size policy | Exactly `application/json` (else 415); a **streamed** byte ceiling whose value is owner-supplied, accepting that it rejects some schema-valid documents (413, never truncate) | **local** (both) · **release** (confirm value) |
+| **SW-5** | Rate-limit provider, keys, failure mode, and the injected-port boundary | An **injected limiter port** (atomic decide-and-record, classified failure, truthful reset instant); Postgres atomic counter (`ON CONFLICT … DO UPDATE … RETURNING`) as the production adapter; IP pre-auth (Stage B) + actorId post-auth; **fail closed** (503) with alerting; Upstash only when justified | **local** (port, failure classification, injection seam) · **release** (store choice, provisioning) · **separately authorized** (counter table + migration, P5) |
+| **SW-6** | Rate-limit thresholds **and** the 429 wire contract | **Two parts.** SW-6.4 (code): `RATE_LIMITED` mapped, `TransportError` takes a status, `Retry-After`/`X-Request-Id`/no-store emitted — implemented **behind an enabled limiter**, never as an unmapped 429. SW-6.1/2/3/5/6/7 (values): **no numbers**; owner supplies allowances, windows, alerting, exemptions, quota-on-refusal | **local** (SW-6.4) · **release** (all values) |
+| **SW-7** | Content type and body-size policy | **One media type, parsed not string-matched:** `application/json`, optional `charset=utf-8` only, all other parameters/duplicates/suffixes rejected → 415 before the body is read; a **streamed** byte ceiling whose value is owner-supplied, accepting that it rejects some schema-valid documents (413, never truncate) | **local** (both) · **release** (confirm value) |
 | **SW-8** | Request-id trust model and audit attribution | Transport generates the only authoritative id; it goes to envelope, header, logs **and** audit; caller `requestId` is **not** an audit correlation id (reuse-as-idempotency-key or reject — owner's choice); extend `TransportError` with a status instead of forking the envelope | **local** |
 | **SW-9** | Multi-violation error projection | Standard envelope + bounded `{code, field}` list; never serialize `violations[]`; test asserts no key/rubric/content leaks | **local** |
 
@@ -611,18 +780,19 @@ reviewed. None is done by this brief.
 
 | # | Prerequisite | Touch point | Note |
 |---|---|---|---|
-| P1 | **Transport guard module** — method, `Host`, `Origin`, `Sec-Fetch-Site`, `Content-Type`, size, pre-auth limit | new server-only module; called by every write handler | must not live in `proxy.ts` (finding 6) |
+| P1 | **Transport guard module** — Stage A: method, `Host`, `Origin`, `Sec-Fetch-Site`, parsed `Content-Type`, streamed size cap | new server-only module; called by every write handler | pure: no Prisma, no network, no body read. Must not live in `proxy.ts` (finding 6) |
 | P2 | **Trusted-origin configuration** + validation | `lib/env.ts` server schema; env template | name and values are SW-3 |
 | P3 | **Cookie attributes** applied to the session | `lib/supabase/server.ts`, `lib/supabase/proxy.ts` (`cookieOptions`) | verify against `@supabase/ssr@0.12.7` before assuming an option is honoured; P8 covers the UI consequence |
 | P4 | **Bounded body reader** with streamed cap | transport guard module | never `await request.json()` before the cap |
-| P5 | **Rate-limiter interface + Postgres atomic counter** + failure path | new server-only module | a counter needs a table, and creating one is a schema change **out of scope here** — it would be migration `0006` under its own review, which is why SW-5 must be answered first |
+| P5a | **Limiter port** — interface, decision/failure types, key composition, and the Stage B call site | new pure module; injected into the guard | **buildable in 04J with no Prisma import and no migration.** Unit-tested against a deterministic fake, which proves the caller only — never that production is limited |
+| P5b | **Postgres adapter + counter table** | new server-only module + **one migration** | **separately authorized work, not part of 04J.** Owning a table is a schema change (migration `0006` under its own review); needs the owner's SW-5 answer and its own integration tests (T18) |
 | P6 | **Extend the error module**, not fork it — status parameter on `TransportError`, add `RATE_LIMITED`/429 and the write-side domain-code mappings | `server/questions/read-api/errors.ts` (or a shared rename) | one status table, per-code tests (SW-8) |
 | P7 | **Request-id plumbing** transport → boundary → audit | `server/questions/staff-write-boundary.ts` signatures, `server/questions/authoring/commands.ts` `requestIdOf`, `server/auth/audit.ts` | SW-8; propagate, never re-derive |
 | P8 | **Staff UI session posture** — no `createBrowserClient` on staff authoring routes | `app/(admin)/staff/**`, `lib/supabase/client.ts` usage | required only if SW-4 chooses Option A |
 | P9 | **Write handlers** — thin adapters over the eight existing boundary functions | `app/api/v1/staff/questions/**` | **no new endpoint contracts are invented here**; the operation set is the eight functions that already exist |
 | P10 | **Tests** — see §10 | `tests/unit/questions/write-api/`, `tests/integration/questions/` | |
 
-**Ordering constraint:** P1, P2, P6 and P9 must land together. A write handler without its guard, or a
+**Ordering constraint:** P1, P2, P5a, P6 and P9 must land together. A write handler without its guard, or a
 guard without a handler that calls it, is a control that exists only on paper — which is the failure mode
 OD-17 §14 exists to prevent.
 
@@ -637,9 +807,13 @@ separation-of-duties rule.
 ## 8. Local blockers versus deployment/release blockers
 
 The distinction matters because getting a structure decision wrong means rewriting the gate, whereas a
-missing environment value or threshold is paperwork that can follow. Eight decisions have a local
-component; **SW-6 is release-only**; SW-3, SW-4 and SW-7 each have a release component on top of their
-local one.
+missing environment value or threshold is paperwork that can follow.
+
+**All nine decisions have a local component** — SW-6 included, because its 429 wire shape is code in the
+error module, not a number. What is release-only is the *values*: SW-6's allowances, windows, alerting,
+exemptions and quota-on-refusal; the environment values of SW-3, SW-4 and SW-7; the chosen limiter store;
+and the separately authorized counter table (P5b). The register in §6, this section and §8.3 state the
+same split.
 
 ### 8.1 Blocks local implementation
 
@@ -649,9 +823,9 @@ local one.
 | **SW-2** absent/`null` Origin policy | The reject matrix is the guard's branch structure. |
 | **SW-3** trusted-origin source | Config shape and env schema entry; the guard cannot be written against a variable that does not exist. |
 | **SW-4** `HttpOnly` + Option A/B | Decides whether the staff UI may use the browser Supabase client at all — a UI architecture branch, not a flag. |
-| **SW-5** provider + failure mode | Interface, dependency, and the 503 path. |
-| **SW-6.4** 429 contract shape | Whether `RATE_LIMITED` enters the status table now or later. |
-| **SW-7** content type + ceiling | Body-reader implementation and status codes. |
+| **SW-5** port, failure classification, injection seam | The guard cannot call a limiter that has no shape; fail-closed has to be classified, not guessed from an exception. |
+| **SW-6.4** 429 wire contract | `RATE_LIMITED` in the status table, `TransportError`'s status parameter, `Retry-After` — all code in the error module. |
+| **SW-7** parsed `Content-Type` + ceiling | Media-type parser and body-reader implementation, plus status codes. |
 | **SW-8** request-id model | Whether the boundary signatures change (P7). |
 | **SW-9** violation projection | Response DTO shape for the publish/verify endpoints. |
 
@@ -659,20 +833,27 @@ local one.
 
 | Blocker | Why implementation can proceed | What must be supplied |
 |---|---|---|
-| **SW-6.1/2/3/5** thresholds, windows, alerting, exemptions | A limiter can be built and run in shadow/enforce-with-provisional-values locally | Owner-supplied numbers; institutional-NAT consideration (a campus can present one IP) |
+| **SW-6.1/2/3/5/6/7** allowances, windows, alerting, exemptions, quota-on-refusal | The port, the guard and the 429 shape can all be built against an injected limiter | Owner-supplied numbers; institutional-NAT consideration (a campus can present one IP) |
 | **SW-3 values + topology** | The guard can be built against configuration | Per-environment origin lists; confirmed hosting (Vercel vs self-hosted); TLS termination; trusted-proxy hops |
 | **SW-4.7** session lifetime/revocation window | Attributes can be set without it | OD-15 answer: maximum acceptable revocation window |
-| **Provided rate-limit store** | Code and tests can run | Provisioned store + secret + rotation |
+| **Chosen rate-limit store, provisioned + secret + rotation** | The port is injected; the fake stands in for tests | Owner's SW-5 provider answer and a provisioned store |
+| **Counter table + migration (P5b)** — if Postgres is chosen | Nothing in 04J depends on it | **Separately authorized** schema change under its own migration review |
 | **Supabase operational attestation (OD-17 §14, still PENDING)** | Unrelated to the write transport | Five-point attestation from the environment owner; **this brief does not clear it and does not restate it** |
 | **Security verification pass** | — | `docs/security/security-guidelines.md:27` pre-release testing, including CSRF/session behaviour; findings resolved or explicitly accepted |
 
 ### 8.3 The honest summary
 
-**LOCAL: buildable once SW-1, SW-2, SW-3, SW-4, SW-5, SW-7, SW-8, SW-9 are answered.** No write Route
-Handler should exist before then.
-**RELEASE: additionally requires** SW-6 numbers, SW-3 environment values and hosting topology, SW-4.7
-session lifetime, a provisioned limiter store, the OD-17 §14 attestation, and the pre-release security
-testing pass. **A merged write API is not an authorized write API.**
+**LOCAL — all nine decisions must be answered; eight are structural, and SW-6.4 is the ninth.** No write
+Route Handler should exist before then, because each answer changes the shape of the gate every handler
+calls.
+
+**RELEASE — additionally requires the values and the environment:** SW-6.1/2/3/5/6/7 numbers and
+operational rules; SW-3's per-environment origin lists and hosting topology; SW-4.7's session-lifetime
+answer; a chosen and provisioned limiter store; the OD-17 §14 attestation; and the pre-release security
+testing pass.
+
+**SEPARATELY AUTHORIZED — not part of 04J:** the counter table and its migration (P5b), and the Postgres
+limiter adapter's integration tests. **A merged write API is not an authorized write API.**
 
 ---
 
@@ -691,6 +872,12 @@ testing pass. **A merged write API is not an authorized write API.**
   them.
 - No claim that the current `sameSite: 'lax'` and `httpOnly: false` defaults were ever *chosen*. The
   evidence supports only that they were never overridden (E14).
+- **No limiter store is selected and no counter table is designed.** SW-5 recommends Postgres and defines
+  the port; the adapter and its migration are separate, separately authorized work (P5b). Nothing here
+  authorizes a schema change.
+- **No threshold, window, exemption or operational value exists.** SW-6 lists what the owner must supply
+  and supplies none of it; where this brief names a mechanism (atomic increment, fail-closed, truthful
+  `Retry-After`) it is describing a shape, not a limit.
 
 ---
 
@@ -701,23 +888,31 @@ is a test that must exist and must fail if the control is removed.
 
 | # | Test | Asserts |
 |---|---|---|
-| T1 | Forged `POST` with a foreign `Origin` while carrying a valid staff cookie | 403, no state change, no audit row, no profile provisioning |
-| T2 | `Origin: null`; absent `Origin`; unparseable `Origin`; `Origin` allowlisted but `Sec-Fetch-Site: cross-site` | each rejected, per the SW-2 matrix |
+| T1 | Forged `POST` with a foreign `Origin` while carrying a valid staff cookie | 403, and **no write of any kind**: no business row, no `audit_events` row, no profile provisioning, **and no limiter increment** — refused in Stage A, before Stage B. This is the test that proves the pure prefix is pure |
+| T2 | `Origin: null`; absent `Origin`; unparseable `Origin`; `Origin` allowlisted but `Sec-Fetch-Site: cross-site` | each rejected, per the SW-2 matrix (Stage A) |
 | T3 | Host-header injection (`Host: attacker.tld`) with a valid allowlisted `Origin` | 403 — the checks are independent |
 | T4 | Cross-origin `fetch` from an allowlisted origin (CORS preflight) | no `Access-Control-Allow-Origin`, no `Allow-Credentials`; preflight is not approved |
-| T5 | `application/x-www-form-urlencoded`, `multipart/form-data`, `text/plain` | 415, envelope code `INVALID_REQUEST`, body never parsed |
+| T5 | Media-type matrix: `application/json` (no parameter); `application/json;charset=UTF-8`; `; charset="utf-8"`; no `charset` vs `charset=utf-16`; `application/ld+json`, `application/json-patch+json`, `text/json`; `application/x-www-form-urlencoded`, `multipart/form-data`, `text/plain`; **missing header**; **duplicate header**; **repeated `charset`** | accepted only for the four legal forms; every other case 415 with `INVALID_REQUEST`, **body never read**, and the refusal happens before any buffering |
 | T6 | Body one byte over the approved ceiling, sent **chunked with no `Content-Length`** | 413, connection aborted, no truncate-and-parse |
-| T7 | Anonymous caller with a malformed body | 403 (gate) — and after passing the gate, a sessionless caller still learns nothing about input shape (E9 preserved) |
+| T7 | Anonymous caller with a malformed body, limiter **allowing** | 403/415 as appropriate — and after passing Stages A–C, a sessionless caller still learns nothing about input shape (E9 preserved) |
 | T8 | `STUDENT` session, fully valid origin | `FORBIDDEN` 403 from the domain; **no** authorization logic in the transport |
 | T9 | Separation of duties | author publishing own version → `FORBIDDEN`; SUPER_ADMIN → allowed (E5) |
 | T10 | Set-Cookie on every session response | `Secure`, `HttpOnly`, `SameSite` present as decided; no `Domain` |
 | T11 | Forged `X-Request-Id` request header | ignored; response/audit use the server-generated id |
 | T12 | Successful write | response `X-Request-Id` **equals** the `audit_events.request_id` written in that transaction |
 | T13 | Failed publish with multiple violations | no answer key, option key, rubric content or question content in the response; envelope shape respected |
-| T14 | Limiter unavailable | write refused (503) — proves fail-closed |
-| T15 | Limiter tripped | 429 + `RATE_LIMITED` + `Retry-After`; **and** a test that no 429 path exists before a limiter is enabled |
-| T16 | `GET` on a write-only path; `POST` on a read-only path | 405 with `Allow`, not an HTML error page |
-| T17 | Repository scan | no `'use server'` appears; no handler imports Prisma; no `'use client'` module imports the write boundary (pattern already used in `tests/unit/questions/staff-write-boundary-server-only.test.ts`) |
+| T14 | Limiter reports **unavailable** (injected fake) | write refused with 503 through the envelope, **before** identity resolution — no profile provisioning, no audit row. Proves fail-closed and proves the classification is honoured rather than an exception escaping |
+| T15 | Limiter reports **denied** (injected fake) | 429 + `RATE_LIMITED` + a truthful `Retry-After` from the fake's reset instant; **and** a build with no limiter wired has **no** 429 path (`RATE_LIMITED` absent from the status table) |
+| T16 | A request that Stage A must refuse, presented while a limiter is wired | counter is **not** incremented — proving Stage A precedes Stage B, i.e. attacker traffic cannot spend the cheapest budget |
+| T17 | Anonymous-but-well-formed request, limiter allowing | reaches identity; `requireActor()` may provision a profile (Stage C) — the test asserts provisioning is **possible here and nowhere earlier**, and that `audit_events` is still untouched |
+| T18 | **Postgres adapter only** — concurrent increments against a real database | exactly one unit consumed per call under concurrency; aggregate across two connections. **Cannot be satisfied by the fake**; belongs to P5b's own suite |
+| T19 | `GET` on a write-only path; `POST` on a read-only path | 405 with `Allow`, not an HTML error page |
+| T20 | Repository scan | no `'use server'` appears; no handler imports Prisma; **the Stage A guard and P5a port import no Prisma**; no `'use client'` module imports the write boundary (pattern already used in `tests/unit/questions/staff-write-boundary-server-only.test.ts`) |
+
+**Reading this table correctly.** T1–T17 and T19–T20 are satisfiable with an injected fake and no
+database, which is what makes Phase 04J buildable before any migration. **T18 is the only test that says
+anything about production rate limiting**, and it cannot run until the counter table exists. A green unit
+suite proves the *caller* is correct — it never proves the system is limited.
 
 ---
 
@@ -727,18 +922,25 @@ is a test that must exist and must fail if the control is removed.
 becomes a comment.
 
 > **Phase 04J — Staff Write Transport Guard (no endpoints yet).**
-> Implement §4 steps 1–7 as a single server-only, dependency-injected module with its own unit-test
-> suite, against the decisions recorded here. It satisfies T1–T7 and T11 at the unit level, has no
-> Prisma import, no route handler, no business logic and no endpoint contract, and it is invalid to merge
-> until every one of SW-1, SW-2, SW-3, SW-4, SW-5, SW-7, SW-8 and SW-9 has an owner answer.
+> Implement §4 **Stage A** and the **Stage B call site** as a single server-only, dependency-injected
+> module with its own unit-test suite, against the decisions recorded here. The limiter is consumed
+> through the **injected port (P5a)**; 04J ships no Prisma import, no database adapter, no migration and
+> no counter table. It satisfies T1–T17 and T19–T20 at the unit level against a deterministic fake, has no
+> route handler, no business logic and no endpoint contract, and it is invalid to merge until every one of
+> SW-1, SW-2, SW-3, SW-4, SW-5, SW-6.4, SW-7, SW-8 and SW-9 has an owner answer.
+>
+> **Two things 04J must not be described as doing.** It does not implement production rate limiting — the
+> fake proves the caller, not the limit (SW-5.1), and that claim requires P5b. And it does not enable 429:
+> `RATE_LIMITED` enters the status table only alongside a limiter that can actually deny (SW-6.4).
 
 Rationale: the guard is the only new security surface the write API introduces, it is testable in
 isolation, and it is the thing that must be impossible to "forget" when eight handlers are written. The
 handlers then become eight nearly identical thin adapters (P9) over functions that already work — the
 same shape as the GET slice, which is the point.
 
-**Then, in order:** P6/P7 (error module + request-id plumbing) → P9 (the eight adapters) → P10
-(integration tests, T7–T17) → release gate (§8.2).
+**Then, in order:** P6/P7 (error module + request-id plumbing) → P5b (Postgres adapter + counter table,
+**separately authorized**) → P9 (the eight adapters) → P10 (integration tests, T18 and the §8.2 release
+gate).
 
 ---
 
