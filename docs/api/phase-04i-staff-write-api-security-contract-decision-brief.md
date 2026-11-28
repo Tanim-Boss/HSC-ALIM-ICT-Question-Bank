@@ -216,10 +216,25 @@ in §7, §8.2, §8.3 and §11:**
 > SW-6.4, SW-7, SW-8 and SW-9** each have an owner answer. **Numeric allowances are not required for this
 > gate** — SW-6.1b, SW-6.2, SW-6.3, SW-6.5, SW-6.6 and SW-6.7 are release values.
 >
-> **SW-6 appears in both gates because it is two decisions** (§SW-6 "three kinds" table): **SW-6.1a**
-> (actor key granularity) is local — the Stage E key format depends on it (§4.5.3) — while **SW-6.1b**
-> (numeric allowance) is release-only. Neither may be used to excuse the other, and no part of SW-6.1 is
-> classified as wholesale release-only.
+> **SW-6 spans both gates because it is not one decision.** SW-6 bundles several distinct decisions of
+> two different kinds, and they must be answered — and gated — separately (see the §SW-6 "three kinds"
+> table, which is authoritative):
+>
+> | SW-6 decision | Kind | Gate |
+> |---|---|---|
+> | **SW-6.4** — 429 wire contract | **Code** — it changes the error module | **1 — local** |
+> | **SW-6.1a** — actor action-key granularity | **Code shape** — it decides the key P11 emits | **1 — local** |
+> | **SW-6.1b** — numeric actor allowance | **Value** — a number, a window | **3 — release** |
+> | **SW-6.2, SW-6.3, SW-6.5, SW-6.6, SW-6.7** — IP allowance, window semantics, alerting, exemptions, quota on refusal | **Values and operations** | **3 — release** |
+>
+> So SW-6.4 and SW-6.1a are answered before local code is written, and SW-6.1b with the remaining
+> numeric and operational values is answered before production. **SW-6.1a and SW-6.1b are different
+> decisions with different gates**: **SW-6.1a** chooses *which key* the limiter composes (per write
+> endpoint or per declared action class) and involves no number, while **SW-6.1b** chooses *how much* that
+> key is allowed and involves nothing else. Confusing them in either direction is a defect — treating
+> SW-6.1a as a value defers the key format to release, and treating SW-6.1b as code makes a number a
+> blocking prerequisite for local work. Neither may be used to excuse the other, and **no part of SW-6.1 is classified as wholesale
+> release-only.**
 >
 > **Gate 2/3.** Handlers may be written and unit-tested against the port **without** P5b, and that is the
 > whole point of the injection seam. But **P5b is not authorized by this brief, and no production
