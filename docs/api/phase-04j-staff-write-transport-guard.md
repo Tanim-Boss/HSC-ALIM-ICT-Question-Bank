@@ -16,8 +16,8 @@ remains separately gated and is **not** implemented.
 | Component | Path | Purpose |
 |---|---|---|
 | Transport configuration | `server/questions/write-api/transport-config.ts` | Explicit, server-owned Origin/Host allowlists, byte ceiling, trusted-proxy hop count. No defaults. |
-| Content-Type parser | `server/questions/write-api/content-type.ts` | Exactly `application/json`, optional `charset=utf-8`. |
-| Stage A — metadata | `server/questions/write-api/metadata.ts` | Method, Host, Origin, `Sec-Fetch-Site`, Content-Type. Pure, no body, no identity. |
+| Content-Type parser | `server/questions/write-api/content-type.ts` | Exactly `application/json`, optional `charset=utf-8` quoted or unquoted (parsed, never string-compared). |
+| Stage A — metadata | `server/questions/write-api/metadata.ts` | Method, Host, Origin, `Sec-Fetch-Site`, Content-Type, Content-Encoding. Pure, no body, no identity. |
 | Trusted client address | `server/questions/write-api/client-ip.ts` | `X-Forwarded-For` trusted suffix selected by configured hops; no fallback header. |
 | Stage C — bounded body | `server/questions/write-api/bounded-body.ts` | Streaming byte counter with early abort, then strict UTF-8 JSON parse. |
 | Guard (A → B → C) | `server/questions/write-api/guard.ts` | Orchestrates the pre-identity stages. No identity, no authorization, no Prisma. |
@@ -35,6 +35,7 @@ remains separately gated and is **not** implemented.
 route handler (future; not part of this phase)
   └─ guardStaffWriteRequest                    server/questions/write-api/guard.ts
        A. validateStaffWriteMetadata           method → Host → Origin → Sec-Fetch-Site → Content-Type
+       │                                        → Content-Encoding (identity/absent only)
        B. resolveTrustedClientIp → enforceRateLimit(ip:<address>)
        C. isUsableBodyCeiling → readAndParseJsonBody
   └─ staff<Verb>(input, deps)                  server/questions/staff-write-boundary.ts
@@ -125,10 +126,34 @@ server-side only. No hosted Supabase setting was read or changed.
 - Envelope preserved: `{ error: { code, message, requestId } }`.
 - Optional `details`: at most 20 `{ code, field }` entries, projected from a multi-violation failure.
   Raw `violations[]`, messages, invariants and constraint names are never serialized.
-- Transport refusals use their own codes: `INVALID_REQUEST` (400), `UNTRUSTED_REQUEST` (403),
-  `METHOD_NOT_ALLOWED` (405 + `Allow`), `PAYLOAD_TOO_LARGE` (413), `INVALID_CONTENT_TYPE` (415),
-  `SERVICE_UNAVAILABLE` (503). The specific failing header is never disclosed.
+- Transport refusals use their own codes: `INVALID_REQUEST` (400), `METHOD_NOT_ALLOWED` (405 +
+  `Allow`), `PAYLOAD_TOO_LARGE` (413), `INVALID_CONTENT_TYPE` (415), `UNSUPPORTED_CONTENT_ENCODING`
+  (415), `SERVICE_UNAVAILABLE` (503).
+- **CSRF metadata refusals are not a transport code.** A Host, Origin or `Sec-Fetch-Site` rejection
+  reuses the existing domain code `FORBIDDEN` with HTTP 403 and the same message `authorize()` uses
+  (`You do not have permission to do that.`). No header name, expected value, allowlist or `Referer`
+  hint is disclosed, and every metadata failure produces a byte-identical body, so the response cannot
+  be used to distinguish which check failed. The specific reason stays server-side.
+- **Content-Encoding**: absent or `identity` (case-insensitive) is accepted; every other value
+  (`gzip`, `br`, `deflate`, an empty value, a comma-joined chain/repeat) is refused with 415
+  `UNSUPPORTED_CONTENT_ENCODING` in Stage A — before the body is read, before identity and before the
+  limiter counter is spent. No decompression code exists, so there is nothing to fall back to.
 - Unmapped domain codes are logged and answered with a generic 500 (OD-17 §9: do not guess a status).
+
+### 7.1 One authoritative request id (B1 / SW-8)
+
+`guardStaffWriteRequest` mints **one** id per incoming request, before Stage A runs, and returns it on
+both success and failure. That same value is:
+
+1. passed by the route to `staff<Verb>(input, { …deps, requestId })` and stamped onto the domain input
+   by the boundary (overwriting anything in the DTO), so the audit row's correlation column matches;
+2. used for the response envelope's `error.requestId` / success body and the `X-Request-Id` header;
+3. used for every server-side log entry about the request.
+
+`staff-write-boundary` no longer generates its own id when a transport id is supplied. A non-HTTP
+internal caller with no transport id gets a single server-generated fallback; a supplied but unusable id
+fails closed (`StaffBoundaryInternalError`) rather than silently diverging from the response's id. No
+request header is ever read for the id, so a caller cannot choose it.
 
 ## 8. Tests
 
@@ -136,6 +161,8 @@ server-side only. No hosted Supabase setting was read or changed.
 |---|---|
 | Stage A | `tests/unit/questions/write-api/stage-a-metadata.test.ts` |
 | Content-Type | `tests/unit/questions/write-api/content-type.test.ts` |
+| Content-Encoding | `tests/unit/questions/write-api/content-encoding.test.ts` |
+| Request id (B1) | `tests/unit/questions/write-api/request-id.test.ts` |
 | Configuration | `tests/unit/questions/write-api/transport-config.test.ts` |
 | Trusted client IP | `tests/unit/questions/write-api/client-ip.test.ts` |
 | Stage B | `tests/unit/questions/write-api/stage-b-ip-limiter.test.ts` |

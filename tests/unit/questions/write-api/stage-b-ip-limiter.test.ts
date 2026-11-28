@@ -231,7 +231,7 @@ describe('Phase 04J — Stage B never runs after a Stage A refusal', () => {
       { config: testConfig(), ipLimiter: limiter.port },
     );
 
-    expect(rejectionOf(result).code).toBe('UNTRUSTED_REQUEST');
+    expect(rejectionOf(result).code).toBe('FORBIDDEN');
     expect(limiter.attempts).toHaveLength(0);
   });
 

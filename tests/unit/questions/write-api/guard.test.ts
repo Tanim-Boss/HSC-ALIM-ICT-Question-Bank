@@ -70,7 +70,7 @@ describe('Phase 04J — Stage A/B refusals never touch the body', () => {
       requestWithUntouchableBody({ headers: writeHeaders({ origin: 'https://evil.test' }) }),
       { config: testConfig(), ipLimiter: allowingLimiter().port },
     );
-    expect(rejectionOf(result)).toMatchObject({ code: 'UNTRUSTED_REQUEST', status: 403 });
+    expect(rejectionOf(result)).toMatchObject({ code: 'FORBIDDEN', status: 403 });
   });
 
   it('does not read the body when Stage A refuses the Content-Type', async () => {

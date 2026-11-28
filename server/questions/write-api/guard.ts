@@ -25,6 +25,18 @@ import 'server-only';
  *     as dependencies from the composition root; nothing in the request can
  *     select, replace or configure either.
  *
+ * REQUEST ID (Phase 04J B1 / SW-8)
+ * --------------------------------
+ * This is the transport boundary for one incoming HTTP request, so this is where
+ * the ONE authoritative correlation id is created — exactly once per call, before
+ * any stage runs. It is returned on BOTH outcomes and must be used by the route
+ * for the response envelope and `X-Request-Id`, and passed to
+ * `staff-write-boundary` as `dependencies.requestId` for audit correlation. The
+ * boundary never generates a second id when that value is supplied.
+ *
+ * A caller-supplied `X-Request-Id` (or any other header) is never read and can
+ * never become the authoritative id; generation is server-side only.
+ *
  * FAIL CLOSED
  * -----------
  *   · no trusted-proxy configuration, no usable client address → 503 (refused
@@ -41,6 +53,7 @@ import 'server-only';
  */
 
 import { DomainError, normalizeRetryAfterSeconds } from '@/server/shared/errors';
+import { newRequestId } from '@/server/shared/logger';
 import { enforceRateLimit, type RateLimiterPort } from '@/server/shared/rate-limit';
 
 import { ipRateLimitKey } from './action-class';
@@ -75,6 +88,11 @@ export interface StaffWriteGuardDependencies {
 
 export interface StaffWriteGuardSuccess {
   readonly ok: true;
+  /**
+   * The authoritative, server-generated request id for this request. Use it for
+   * the response envelope/header AND for the boundary's audit correlation.
+   */
+  readonly requestId: string;
   readonly method: StaffWriteMethod;
   /**
    * The normalised address the limiter was keyed on. The composed limiter KEY is
@@ -89,13 +107,15 @@ export interface StaffWriteGuardSuccess {
 
 export interface StaffWriteGuardFailure {
   readonly ok: false;
+  /** The same authoritative request id, so refusals are correlated too. */
+  readonly requestId: string;
   readonly rejection: WriteRejection;
 }
 
 export type StaffWriteGuardResult = StaffWriteGuardSuccess | StaffWriteGuardFailure;
 
-function fail(rejection: WriteRejection): StaffWriteGuardFailure {
-  return { ok: false, rejection };
+function fail(requestId: string, rejection: WriteRejection): StaffWriteGuardFailure {
+  return { ok: false, requestId, rejection };
 }
 
 /**
@@ -137,41 +157,46 @@ export async function guardStaffWriteRequest(
 ): Promise<StaffWriteGuardResult> {
   const { config } = dependencies;
 
+  // ONE authoritative id per incoming request, generated here and nowhere else
+  // on the HTTP path. Reading no request header makes caller control impossible.
+  const requestId = newRequestId();
+
   // ── Stage A — pure metadata. No body, no identity, no counters. ──────────
   const metadata = validateStaffWriteMetadata(
     { method: request.method, headers: request.headers },
     config,
   );
-  if (!metadata.ok) return fail(metadata.rejection);
+  if (!metadata.ok) return fail(requestId, metadata.rejection);
 
   // ── Stage B — trusted client address, then the injected IP limiter. ──────
   const client = resolveTrustedClientIp(request.headers, config.trustedProxyHops);
-  if (!client.ok) return fail(writeRejection(client.reason));
+  if (!client.ok) return fail(requestId, writeRejection(client.reason));
 
   const clientRateLimitKey = ipRateLimitKey(client.ip);
   try {
     await enforceRateLimit(dependencies.ipLimiter, { key: clientRateLimitKey });
   } catch (error) {
-    return fail(rejectionFromLimiterFailure(error));
+    return fail(requestId, rejectionFromLimiterFailure(error));
   }
 
   // ── Stage C — bounded read, then JSON parse. ─────────────────────────────
   // The ceiling is validated BEFORE the body is touched: an unusable
   // configuration must not cause a single byte to be read.
   if (!isUsableBodyCeiling(config.maxBodyBytes)) {
-    return fail(writeRejection('body_ceiling_unavailable'));
+    return fail(requestId, writeRejection('body_ceiling_unavailable'));
   }
 
   const body = await readAndParseJsonBody(request.body, config.maxBodyBytes);
   if (!body.ok) {
     return fail(
+      requestId,
       body.reason === 'empty' || body.reason === 'encoding' || body.reason === 'malformed'
         ? JSON_FAILURE_REASONS[body.reason]
         : BODY_FAILURE_REASONS[body.reason],
     );
   }
 
-  return { ok: true, method: metadata.method, clientIp: client.ip, json: body.value };
+  return { ok: true, requestId, method: metadata.method, clientIp: client.ip, json: body.value };
 }
 
 /** Re-exported for route-level typing without a second import site. */

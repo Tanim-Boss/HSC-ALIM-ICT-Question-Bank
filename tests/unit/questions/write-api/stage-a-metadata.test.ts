@@ -73,13 +73,13 @@ describe('Phase 04J — Stage A Host', () => {
     headers.append('host', 'evil.test');
     const rejection = rejectionOf(validate('POST', headers));
     expect(rejection.reason).toBe('host_duplicate');
-    expect(rejection).toMatchObject({ code: 'UNTRUSTED_REQUEST', status: 403 });
+    expect(rejection).toMatchObject({ code: 'FORBIDDEN', status: 403 });
   });
 
   it('rejects an untrusted Host with a generic 403', () => {
     const rejection = rejectionOf(validate('POST', writeHeaders({ host: 'evil.test' })));
     expect(rejection).toMatchObject({
-      code: 'UNTRUSTED_REQUEST',
+      code: 'FORBIDDEN',
       status: 403,
       reason: 'host_untrusted',
     });
@@ -90,7 +90,7 @@ describe('Phase 04J — Stage A Host', () => {
     'rejects the malformed Host %j',
     (host) => {
       const rejection = rejectionOf(validate('POST', writeHeaders({ host })));
-      expect(rejection.code).toBe('UNTRUSTED_REQUEST');
+      expect(rejection.code).toBe('FORBIDDEN');
       expect(['host_malformed', 'host_untrusted']).toContain(rejection.reason);
     },
   );
@@ -121,7 +121,7 @@ describe('Phase 04J — Stage A Origin', () => {
       validate('POST', writeHeaders({ origin: null, referer: `${TRUSTED_ORIGIN}/staff` })),
     );
     expect(rejection).toMatchObject({
-      code: 'UNTRUSTED_REQUEST',
+      code: 'FORBIDDEN',
       status: 403,
       reason: 'origin_missing',
     });
@@ -161,7 +161,7 @@ describe('Phase 04J — Stage A Origin', () => {
     (origin) => {
       const rejection = rejectionOf(validate('POST', writeHeaders({ origin })));
       expect(rejection).toMatchObject({
-        code: 'UNTRUSTED_REQUEST',
+        code: 'FORBIDDEN',
         status: 403,
         reason: 'origin_untrusted',
       });

@@ -5,12 +5,14 @@
  * ------------
  *   · exactly the media type `application/json` (case-insensitive, as RFC 9110
  *     requires for type and subtype);
- *   · optionally ONE parameter, `charset=utf-8` (name and value
- *     case-insensitive; `utf-8` only — no other charset, because JSON's only
- *     interoperable encoding is UTF-8);
+ *   · optionally ONE parameter, `charset=utf-8`, **quoted or unquoted** — both
+ *     `charset=utf-8` and `charset="utf-8"` are RFC 9110 parameter forms and
+ *     both are accepted (name and value case-insensitive). `utf-8` only: JSON's
+ *     only interoperable encoding is UTF-8;
  *   · no media-type suffix (`application/ld+json`,
  *     `application/json-patch+json`), no other parameter, no duplicate
- *     parameter, no duplicate header, no malformed value.
+ *     parameter, no duplicate header, no malformed or unbalanced quoting, and no
+ *     empty parameter value.
  *
  * WHY THIS IS NOT STRING EQUALITY
  * -------------------------------
@@ -20,13 +22,20 @@
  * into a media type plus parameters and then accepting exactly one known
  * parameter is the only version that states what it accepts.
  *
+ * QUOTED PARAMETER VALUES
+ * -----------------------
+ * A quoted-string is unquoted first and then validated exactly like the token
+ * form: only `utf-8`, only `charset`. Quoting is not a way to smuggle a second
+ * value, a backslash escape, an extra `=` or an empty value — each of those is
+ * refused, and the raw header is never compared by string equality.
+ *
  * DUPLICATE HEADERS
  * -----------------
  * Node folds repeated headers into one comma-joined value before a Route Handler
  * sees them. A `Content-Type` value can never legitimately contain a comma
- * (quoted parameter values could, but every parameter other than `charset=utf-8`
- * is rejected), so a comma is treated as header multiplicity and refused rather
- * than parsed into a "first" value.
+ * outside a quoted-string, and only one parameter is ever accepted, so a comma
+ * is treated as header multiplicity and refused rather than parsed into a
+ * "first" value.
  *
  * Pure and dependency-free, so every branch is unit-tested directly.
  */
@@ -38,12 +47,47 @@ export type ContentTypeRejection =
 export type ContentTypeResult =
   { readonly ok: true } | { readonly ok: false; readonly reason: ContentTypeRejection };
 
-/** RFC 9110 token characters — enough for `application/json` and no more. */
 const MEDIA_TYPE_PATTERN = /^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/;
+const PARAMETER_NAME_PATTERN = /^[a-z0-9!#$&^_.+-]+$/;
 
 const ACCEPTED_MEDIA_TYPE = 'application/json';
 const ACCEPTED_PARAMETER = 'charset';
 const ACCEPTED_CHARSET = 'utf-8';
+
+/**
+ * Accepts a token form (`utf-8`) or exactly one surrounding pair of double
+ * quotes (`"utf-8"`). Returns the UNQUOTED, lowercased value.
+ *
+ * Rejected as malformed: unbalanced quotes, quotes only on one side, an empty
+ * value, an empty quoted value, a backslash escape, an embedded quote, an
+ * embedded `=` and internal whitespace. Those are not alternative spellings of
+ * `utf-8`; they are malformed parameters.
+ */
+function parseParameterValue(
+  raw: string,
+):
+  | { readonly ok: true; readonly value: string }
+  | { readonly ok: false; readonly reason: ContentTypeRejection } {
+  if (raw === '') return { ok: false, reason: 'malformed' };
+
+  let value = raw;
+
+  if (value.startsWith('"') || value.endsWith('"')) {
+    if (value.length < 2 || !value.startsWith('"') || !value.endsWith('"')) {
+      return { ok: false, reason: 'malformed' };
+    }
+    const inner = value.slice(1, -1);
+    if (inner === '') return { ok: false, reason: 'malformed' };
+    if (inner.includes('"') || inner.includes('\\') || inner.includes('=')) {
+      return { ok: false, reason: 'malformed' };
+    }
+    value = inner;
+  }
+
+  if (/[\s;]/.test(value)) return { ok: false, reason: 'malformed' };
+
+  return { ok: true, value: value.toLowerCase() };
+}
 
 /**
  * Validates one raw `Content-Type` header value.
@@ -75,16 +119,16 @@ export function parseJsonContentType(value: string | null): ContentTypeResult {
   if (separator <= 0) return { ok: false, reason: 'malformed' };
 
   const name = parameter.slice(0, separator).trim().toLowerCase();
-  const parameterValue = parameter
-    .slice(separator + 1)
-    .trim()
-    .toLowerCase();
+  // A parameter name is an RFC 9110 token; whitespace or a quote inside it is
+  // malformed rather than "an unknown parameter with a strange name".
+  if (name === '' || !PARAMETER_NAME_PATTERN.test(name)) return { ok: false, reason: 'malformed' };
 
-  // A quoted value (`charset="utf-8"`) is deliberately not accepted: the
-  // approved contract names one parameter form, and accepting several spellings
-  // widens what a caller may send for no benefit.
+  const rawValue = parameter.slice(separator + 1).trim();
+  const parsed = parseParameterValue(rawValue);
+  if (!parsed.ok) return { ok: false, reason: parsed.reason };
+
   if (name !== ACCEPTED_PARAMETER) return { ok: false, reason: 'parameter' };
-  if (parameterValue !== ACCEPTED_CHARSET) return { ok: false, reason: 'parameter' };
+  if (parsed.value !== ACCEPTED_CHARSET) return { ok: false, reason: 'parameter' };
 
   return { ok: true };
 }

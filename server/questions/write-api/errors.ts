@@ -51,12 +51,19 @@ import {
 import { describeError, logger } from '@/server/shared/logger';
 import { RATE_LIMIT_MESSAGES } from '@/server/shared/rate-limit';
 
-/** Transport-only codes; no `DomainError` counterpart exists for any of them. */
+/**
+ * Transport-only codes; no `DomainError` counterpart exists for any of them.
+ *
+ * CSRF / trusted-origin metadata refusals deliberately reuse the EXISTING domain
+ * code `FORBIDDEN` rather than inventing a transport code (Phase 04J B4 / SW-1):
+ * a caller must not be able to distinguish "your Origin was rejected" from "you
+ * are not permitted" by the response code, the status or the message.
+ */
 export type WriteTransportCode =
   | 'INVALID_REQUEST' // 400 — unreadable / malformed body
   | 'METHOD_NOT_ALLOWED' // 405 — not POST/PATCH
-  | 'UNTRUSTED_REQUEST' // 403 — Host / Origin / Sec-Fetch-Site policy
   | 'INVALID_CONTENT_TYPE' // 415 — not exactly application/json
+  | 'UNSUPPORTED_CONTENT_ENCODING' // 415 — Content-Encoding other than identity
   | 'PAYLOAD_TOO_LARGE' // 413 — body over the configured ceiling
   | 'SERVICE_UNAVAILABLE'; // 503 — unusable server-side configuration (body ceiling)
 
@@ -94,6 +101,9 @@ export type WriteRejectionReason =
   | 'content_type_malformed'
   | 'content_type_media_type'
   | 'content_type_parameter'
+  // Stage A — Content-Encoding (no decompression is authorized)
+  | 'content_encoding_duplicate'
+  | 'content_encoding_unsupported'
   // Stage B — trusted client address
   | 'proxy_unconfigured'
   | 'client_ip_missing'
@@ -132,9 +142,14 @@ export const STAFF_WRITE_METHODS = Object.freeze(['POST', 'PATCH'] as const);
 
 export type StaffWriteMethod = (typeof STAFF_WRITE_METHODS)[number];
 
-const UNTRUSTED_REQUEST_MESSAGE =
-  'This request was rejected by the write endpoint security policy.';
+/**
+ * The generic 403 message, identical to the one `authorize()` raises for a denied
+ * action (`server/auth/authorize.ts`). A CSRF / trusted-origin refusal is
+ * externally indistinguishable from an authorization refusal — by design.
+ */
+const FORBIDDEN_MESSAGE = 'You do not have permission to do that.';
 const INVALID_CONTENT_TYPE_MESSAGE = 'Write requests must use Content-Type: application/json.';
+const UNSUPPORTED_CONTENT_ENCODING_MESSAGE = 'Compressed request bodies are not accepted.';
 const METHOD_NOT_ALLOWED_MESSAGE = 'This endpoint does not accept that HTTP method.';
 const PAYLOAD_TOO_LARGE_MESSAGE = 'The request body is too large.';
 const INVALID_REQUEST_MESSAGE = 'The request body could not be read as JSON.';
@@ -167,11 +182,13 @@ export function writeRejection(
     case 'sec_fetch_site_missing':
     case 'sec_fetch_site_duplicate':
     case 'sec_fetch_site_unsupported':
+      // B4 / SW-1: the approved generic 403. The specific header that failed is
+      // kept in `reason` for server-side diagnosis and is never serialized.
       return {
-        code: 'UNTRUSTED_REQUEST',
+        code: 'FORBIDDEN',
         status: 403,
         reason,
-        message: UNTRUSTED_REQUEST_MESSAGE,
+        message: FORBIDDEN_MESSAGE,
       };
     case 'content_type_missing':
     case 'content_type_duplicate':
@@ -183,6 +200,14 @@ export function writeRejection(
         status: 415,
         reason,
         message: INVALID_CONTENT_TYPE_MESSAGE,
+      };
+    case 'content_encoding_duplicate':
+    case 'content_encoding_unsupported':
+      return {
+        code: 'UNSUPPORTED_CONTENT_ENCODING',
+        status: 415,
+        reason,
+        message: UNSUPPORTED_CONTENT_ENCODING_MESSAGE,
       };
     case 'proxy_unconfigured':
     case 'client_ip_missing':

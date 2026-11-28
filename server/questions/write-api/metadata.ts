@@ -4,8 +4,8 @@
  * WHAT THIS STAGE IS ALLOWED TO TOUCH
  * -----------------------------------
  * The HTTP method, the `Host` header, the `Origin` header, `Sec-Fetch-Site`, the
- * `Content-Type` header and the server-owned configuration allowlists. Nothing
- * else. In particular it does NOT:
+ * `Content-Type` header, the `Content-Encoding` header and the server-owned
+ * configuration allowlists. Nothing else. In particular it does NOT:
  *
  *   · read the request body (not one byte — the body is not even a parameter);
  *   · resolve identity, touch a session, or provision a profile;
@@ -20,17 +20,26 @@
  * THE CHECKS, IN ORDER
  * --------------------
  *   1. method          POST / PATCH only                                   405 + Allow
- *   2. Host            exact match against the server allowlist             403
- *   3. Origin          exact match; missing / `null` / malformed → reject   403
- *   4. Sec-Fetch-Site  exactly `same-origin`; missing / other → reject      403
+ *   2. Host            exact match against the server allowlist             403 FORBIDDEN
+ *   3. Origin          exact match; missing / `null` / malformed → reject   403 FORBIDDEN
+ *   4. Sec-Fetch-Site  exactly `same-origin`; missing / other → reject      403 FORBIDDEN
  *   5. Content-Type    exactly `application/json` (+ optional charset)      415
+ *   6. Content-Encoding absent or `identity`; anything else rejected        415
  *
  * ORDER MATTERS FOR DISCLOSURE, NOT FOR STRENGTH
  * ----------------------------------------------
  * A request that fails several checks is reported for the first one, so a
  * caller cannot use the response to learn about the later checks until the
- * earlier ones pass. The wire sees one generic 403 for checks 2–4; the specific
- * reason stays server-side.
+ * earlier ones pass. The wire sees one generic `FORBIDDEN` / 403 for checks 2–4;
+ * the specific reason stays server-side.
+
+ * CONTENT-ENCODING
+ * ----------------
+ * Only an absent header or `identity` is accepted. Compressed bodies are refused
+ * before a byte is read, because this deployment has no approved decompression
+ * proxy: accepting `gzip` would mean either buffering an unbounded compressed
+ * payload ahead of the byte ceiling or decoding data the server never agreed to
+ * decode. No decompression support exists, and none is implied by this check.
  *
  * NO DERIVED EXPECTATIONS
  * -----------------------
@@ -175,6 +184,23 @@ function validateContentType(headers: HeaderSource): WriteRejectionReason | null
 }
 
 /**
+ * `Content-Encoding` must be absent or exactly `identity` (case-insensitive).
+ *
+ * The raw value is inspected directly rather than through `readSingleHeader`,
+ * because an EMPTY header is present-but-invalid, not absent: a proxy that sends
+ * `Content-Encoding:` with no value has not asserted an identity encoding.
+ * A folded duplicate (`identity, gzip`) is refused as multiplicity.
+ */
+function validateContentEncoding(headers: HeaderSource): WriteRejectionReason | null {
+  const raw = headers.get('content-encoding');
+  if (raw === null) return null;
+  if (raw.includes(',')) return 'content_encoding_duplicate';
+
+  const value = raw.trim().toLowerCase();
+  return value === 'identity' ? null : 'content_encoding_unsupported';
+}
+
+/**
  * Stage A. Returns the accepted method or a pre-domain refusal. Performs no I/O
  * of any kind.
  */
@@ -201,6 +227,10 @@ export function validateStaffWriteMetadata(
   // 5. Content-Type. Strict media type + one optional `charset=utf-8`.
   const contentTypeReason = validateContentType(input.headers);
   if (contentTypeReason !== null) return reject(contentTypeReason);
+
+  // 6. Content-Encoding. Absent / `identity` only; no decompression exists.
+  const contentEncodingReason = validateContentEncoding(input.headers);
+  if (contentEncodingReason !== null) return reject(contentEncodingReason);
 
   return { ok: true, method: input.method };
 }

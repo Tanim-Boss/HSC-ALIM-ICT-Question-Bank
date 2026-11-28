@@ -60,14 +60,23 @@ import 'server-only';
  * composes the real adapter at the application's composition root; tests compose
  * deterministic fakes. The code in between is identical in both cases.
  *
- * REQUEST ID
- * ----------
- * The correlation id written to `audit_events` is generated HERE, by the server,
- * once per call, and stamped onto the input. `server/questions/authoring/schemas.ts`
- * still accepts an optional caller-supplied `requestId` (existing public
- * contract), but this boundary overwrites it, so a caller cannot place a value
- * of their choosing in the audit trail's correlation column. The same id labels
- * a sanitized unexpected-error log entry.
+ * REQUEST ID — ONE AUTHORITATIVE VALUE (Phase 04J B1 / SW-8)
+ * ---------------------------------------------------------
+ * The correlation id written to `audit_events` is the SAME value the HTTP
+ * response carries in its envelope and `X-Request-Id`. It is established once at
+ * the transport boundary (`server/questions/write-api/guard.ts`) and passed in
+ * through `StaffWriteDependencies.requestId`; this module uses it verbatim and
+ * does NOT generate a second id when it is supplied.
+ *
+ * A non-HTTP internal caller with no transport id of its own gets a
+ * server-generated fallback. That fallback cannot create ambiguity on the HTTP
+ * path, which always supplies an id; a supplied but unusable id fails closed
+ * rather than silently diverging from the response's id.
+ *
+ * `server/questions/authoring/schemas.ts` still accepts an optional
+ * caller-supplied `requestId` (existing public contract), but this boundary
+ * overwrites it with the authoritative id, so a caller cannot place a value of
+ * their choosing in the audit trail's correlation column.
  *
  * The domain services remain the authority for validation, authorization,
  * concurrency, transaction and audit behaviour. This boundary resolves identity,
@@ -149,6 +158,25 @@ export type {
  */
 export interface StaffWriteDependencies {
   readonly limiter?: RateLimiterPort;
+  /**
+   * The authoritative, server-generated correlation id for this request
+   * (Phase 04J B1 / SW-8).
+   *
+   * An HTTP request gets exactly ONE id, created by the transport guard
+   * (`server/questions/write-api/guard.ts`) before any stage runs. The route
+   * passes that id here so the audit row and the response envelope/header carry
+   * the same value. When it is supplied, this boundary MUST NOT generate
+   * another one.
+   *
+   * `undefined` is reserved for non-HTTP internal callers (tests, future
+   * background work) with no transport id of their own; those get a
+   * server-generated fallback. The HTTP path always supplies a value, so the
+   * fallback can never create an ambiguity there.
+   *
+   * This is server-owned composition state, never request input: a caller
+   * cannot set it, and any `requestId` inside the input DTO is overwritten.
+   */
+  readonly requestId?: string;
 }
 
 /**
@@ -174,6 +202,36 @@ class StaffBoundaryInternalError extends Error {
   }
 }
 
+/** The longest correlation id the write schemas accept (and this boundary writes). */
+const MAX_REQUEST_ID_LENGTH = 128;
+
+/**
+ * Resolves the ONE correlation id this call will use.
+ *
+ *   · a valid transport-supplied id is used verbatim — no second generation;
+ *   · `undefined` (non-HTTP internal caller only) falls back to a server-generated
+ *     id, so no ambiguity can arise on the HTTP path, which always supplies one;
+ *   · a supplied but unusable id is a programming error in server-owned
+ *     composition, so it fails closed with a sanitized internal error rather
+ *     than silently generating a DIFFERENT id from the one the response uses.
+ */
+function resolveRequestId(supplied: string | undefined): string {
+  if (supplied === undefined) return newRequestId();
+
+  if (
+    typeof supplied === 'string' &&
+    supplied === supplied.trim() &&
+    supplied !== '' &&
+    supplied.length <= MAX_REQUEST_ID_LENGTH
+  ) {
+    return supplied;
+  }
+
+  const fallback = newRequestId();
+  logger.error('staff_write_boundary.invalid_request_id', { requestId: fallback });
+  throw new StaffBoundaryInternalError(fallback);
+}
+
 /**
  * Preserves intentional `DomainError` failures (including `PublishRejectedError`,
  * which extends `DomainError`, and the `RATE_LIMITED` / `RATE_LIMIT_UNAVAILABLE`
@@ -181,11 +239,14 @@ class StaffBoundaryInternalError extends Error {
  * exception into a non-chain-linked error with a fixed, secret-free message and
  * sanitized stack (no `cause`, driver text, SQL, connection URL or key data).
  *
- * One server-generated request id is created per call and used for BOTH the
- * audit correlation value and any sanitized failure, so the two always match.
+ * `requestId` is the authoritative id resolved ONCE per call (transport-supplied
+ * on the HTTP path) and used for BOTH the audit correlation value and any
+ * sanitized failure, so the two always match.
  */
-async function withBoundarySafety<T>(work: (requestId: string) => Promise<T>): Promise<T> {
-  const requestId = newRequestId();
+async function withBoundarySafety<T>(
+  requestId: string,
+  work: (requestId: string) => Promise<T>,
+): Promise<T> {
   try {
     return await work(requestId);
   } catch (error) {
@@ -211,7 +272,9 @@ async function executeStaffWrite<Result>(
   dependencies: StaffWriteDependencies,
   run: (actor: Actor, requestId: string) => Promise<Result>,
 ): Promise<Result> {
-  return withBoundarySafety(async (requestId) => {
+  const requestId = resolveRequestId(dependencies.requestId);
+
+  return withBoundarySafety(requestId, async (correlationId) => {
     // Stage D — the ONLY identity resolution on this path.
     const actor = await requireActor();
 
@@ -221,7 +284,7 @@ async function executeStaffWrite<Result>(
       key: actorRateLimitKey(actor.userId, actionClassFor(operation)),
     });
 
-    return run(actor, requestId);
+    return run(actor, correlationId);
   });
 }
 
@@ -231,8 +294,8 @@ interface RequestIdCarrier {
 }
 
 /**
- * Replaces any caller-supplied `requestId` with the server-generated one. The
- * rest of the input is untouched, so the existing domain schemas and their
+ * Replaces any caller-supplied `requestId` with the authoritative one. The rest
+ * of the input is untouched, so the existing domain schemas and their
  * strict-object behaviour are unchanged.
  */
 function withServerRequestId<T extends RequestIdCarrier>(input: T, requestId: string): T {
