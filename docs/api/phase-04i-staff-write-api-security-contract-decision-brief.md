@@ -55,24 +55,6 @@ endpoint is built.
   2. **Route Handler approval prerequisites.** §1 now states one prerequisite set — SW-1, SW-2, SW-3,
      SW-4, SW-5, SW-6.4, SW-7, SW-8, SW-9 — identical to §6, §8.1, §8.3 and §11. The previous list
      silently omitted SW-4, SW-5 and SW-6.4; all three are named as local blockers.
-- **2026-11-28 — architecture consistency correction, round four** (same PR #28): one finding. **No owner
-  decision answered, no threshold, window, exemption, topology or environment value invented, no control
-  weakened, P5b not authorized, no migration created, and no new API claimed to exist.**
-  1. **Stage E had no unambiguous owner.** §4 placed the actor limiter after `requireActor()` but never said
-     which component calls it, how the port reaches it, or where the action component comes from. New
-     **§4.5** is the authoritative statement: Stage B is owned by the **transport guard**, Stage E by
-     **`staff-write-boundary`**, and the route handler calls neither. §4.5.1 specifies two server-side
-     injection points sharing one port contract, and forbids request-controlled selection, global mutable
-     singletons, in-memory production fallbacks and duplicate identity resolution. §4.5.2 states, from the
-     verified code, that the boundary **cannot** enforce Stage E today — all eight entry points take
-     `(input)` and call `requireActor()` inline with no seam — and defines **P11** as the smallest change
-     plus **P12** (`RATE_LIMITED` absent from `DomainErrorCode`, so a denial would surface as a sanitized
-     `500`). §4.5.3 fixes the key's provenance and records that **granularity is SW-6.1's decision, not
-     SW-6.6's**, which concerns exemptions.
-  2. **Propagated** to §4.4 (owner and injection rows), §4.8 (ownership plus "does not exist today"), SW-5,
-     SW-5.1 (sixth property), SW-5.2, SW-6.1/SW-6.6 classification, §6, P5a/P11/P12, §7 sequencing, §8.1,
-     §10 (T15b–T15g, T16c/T16d, T20 and an eight-point evidence table) and §11 (acceptance criteria,
-     five things 04J must not claim, sequencing).
 - **2026-11-28 — security contract review corrections, round three** (same PR #28): three findings. **No
   owner decision answered, no threshold, ceiling value, window or environment value invented, no control
   weakened, P5b not authorized, no migration created.**
@@ -111,6 +93,42 @@ Labels used throughout — the same vocabulary as the other decision packages in
 | **SEPARATELY AUTHORIZED** | outside this phase's scope: needs its own task, review and (where relevant) migration (used in SW-5, §7, §8.3) |
 
 ---
+
+- **2026-11-28 — architecture consistency correction, round four** (same PR #28): one finding. **No owner
+  decision answered, no threshold, window, exemption, topology or environment value invented, no control
+  weakened, P5b not authorized, no migration created, and no new API claimed to exist.**
+  1. **Stage E had no unambiguous owner.** §4 placed the actor limiter after `requireActor()` but never said
+     which component calls it, how the port reaches it, or where the action component comes from. New
+     **§4.5** is the authoritative statement: Stage B is owned by the **transport guard**, Stage E by
+     **`staff-write-boundary`**, and the route handler calls neither. §4.5.1 specifies two server-side
+     injection points sharing one port contract, and forbids request-controlled selection, global mutable
+     singletons, in-memory production fallbacks and duplicate identity resolution. §4.5.2 states, from the
+     verified code, that the boundary **cannot** enforce Stage E today — all eight entry points take
+     `(input)` and call `requireActor()` inline with no seam — and defines **P11** as the smallest change
+     plus **P12** (`RATE_LIMITED` absent from `DomainErrorCode`, so a denial would surface as a sanitized
+     `500`). §4.5.3 fixes the key's provenance and records that **granularity is SW-6.1's decision, not
+     SW-6.6's**, which concerns exemptions.
+  2. **Propagated** to §4.4 (owner and injection rows), §4.8 (ownership plus "does not exist today"), SW-5,
+     SW-5.1 (sixth property), SW-5.2, SW-6.1/SW-6.6 classification, §6, P5a/P11/P12, §7 sequencing, §8.1,
+     §10 (T15b–T15g, T16c/T16d, T20 and an eight-point evidence table) and §11 (acceptance criteria,
+     five things 04J must not claim, sequencing).
+- **2026-11-28 — SW-6.1 classification consistency correction, round five** (same PR #28): one finding.
+  **No owner decision answered or selected, no threshold, window, exemption or operational value invented,
+  no architecture changed, P5b not authorized, no migration created.**
+  1. **SW-6.1 was classified two ways at once.** §4.5.3 and §8.1 treated its action-key granularity as a
+     local blocker while §8.2 classified all of SW-6.1 as release-only. The identifier is preserved and the
+     decision is **split into two independently classified parts**: **SW-6.1a** (actor key granularity, per
+     write endpoint or per declared action class) is a **LOCAL IMPLEMENTATION BLOCKER** — it decides the
+     key shape P11 emits, and involves no number; **SW-6.1b** (numeric actor allowance) is a **RELEASE
+     BLOCKER ONLY**. Neither policy is chosen on the owner's behalf; the mapping seam may be built before
+     SW-6.1a is answered, but the granularity may not be claimed settled.
+  2. **The SW-6 split table went from two kinds to three** (code / code-shape / value), and the surrounding
+     text now records that the previous two revisions each got this wrong in a different way.
+  3. **Propagated** to §1 (Gate 1 list and the note that SW-6 appears in both gates), §4.5.3, §6 register,
+     §7 P11, §8.1, §8.2, §8.3 (Gates 1 and 3) and §11 (acceptance criteria and the five things 04J must not
+     claim).
+  4. **Revision history reordered** into strict chronology: the round-three entry had been left after
+     round four. Entry content is unchanged; only their order is corrected.
 
 ## 1. Executive summary
 
@@ -190,15 +208,18 @@ in §7, §8.2, §8.3 and §11:**
 
 | Gate | What it authorizes | Requires |
 |---|---|---|
-| **1. Local implementation and unit testing** | writing the guard and the handler adapters, and proving their ordering against an injected limiter port and a deterministic double | **only the nine local owner decisions** — nothing more |
+| **1. Local implementation and unit testing** | writing the guard, the boundary's Stage E seam and the handler adapters, and proving their ordering against an injected limiter port and a deterministic double | **only the local owner decisions** — the nine, with SW-6 split so that **SW-6.1a** (granularity) and **SW-6.4** (wire contract) count as local while **SW-6.1b** (numbers) does not |
 | **2. Integration testing against the real adapter** | claiming the limiter actually limits under concurrency and across instances | P5b built: the Postgres adapter and persistent counter, **separately authorized** |
 | **3. Production readiness and deployment** | operating the write API | Gate 2 passed, the store provisioned, plus every §8.2 release item — thresholds, topology, session lifetime, the OD-17 §14 attestation, the pre-release security pass |
 
-> **Gate 1.** No write Route Handler may be created until **SW-1, SW-2, SW-3, SW-4, SW-5, SW-6.4, SW-7,
-> SW-8 and SW-9** each have an owner answer. SW-6.4 is the code half of SW-6; its values
-> (SW-6.1/2/3/5/6/7) gate release, not creation — with one named exception, **SW-6.1's granularity**
-> choice, which the Stage E key format depends on (§4.5.3) and which may be deferred only by writing the
-> mapping so either policy is a one-line change.
+> **Gate 1.** No write Route Handler may be created until **SW-1, SW-2, SW-3, SW-4, SW-5, SW-6.1a,
+> SW-6.4, SW-7, SW-8 and SW-9** each have an owner answer. **Numeric allowances are not required for this
+> gate** — SW-6.1b, SW-6.2, SW-6.3, SW-6.5, SW-6.6 and SW-6.7 are release values.
+>
+> **SW-6 appears in both gates because it is two decisions** (§SW-6 "three kinds" table): **SW-6.1a**
+> (actor key granularity) is local — the Stage E key format depends on it (§4.5.3) — while **SW-6.1b**
+> (numeric allowance) is release-only. Neither may be used to excuse the other, and no part of SW-6.1 is
+> classified as wholesale release-only.
 >
 > **Gate 2/3.** Handlers may be written and unit-tested against the port **without** P5b, and that is the
 > whole point of the injection seam. But **P5b is not authorized by this brief, and no production
@@ -591,15 +612,23 @@ evidence:
 | **Per declared action** (six keys) | `actor:<id>:question.edit_draft` | an editor's whole drafting workload — `saveDraft` *and* `createRevision` — shares one budget |
 | **Per endpoint** (eight keys) | `actor:<id>:POST /api/v1/staff/questions/draft` | each endpoint is separately limited, at the cost of a larger key space and a mapping that must be kept in step with the routes |
 
-**This is SW-6.1, not SW-6.6.** SW-6.1 is the decision that states the allowance is "per actor, per write
-endpoint **or** per action class"; that is exactly the question above, so the choice belongs to SW-6.1 and
-this brief does **not** make it. SW-6.6 is a different question — whether any endpoint is **exempt** from
-limiting altogether — and must not be used to record this choice. Until the owner answers SW-6.1, P11's
-mapping must be written so that either granularity is a one-line change (map operation → action, and
-optionally operation → route id), rather than baking one shape into the key format.
+**This is SW-6.1a, not SW-6.6.** SW-6.1a is the part of SW-6.1 that states the allowance is "per actor, per
+write endpoint **or** per action class"; that is exactly the question above, so the choice belongs to
+SW-6.1a and this brief does **not** make it. SW-6.6 is a different question — whether any endpoint is
+**exempt** from limiting altogether — and must not be used to record this choice. SW-6.1b is the *other*
+part of SW-6.1: the numeric allowance, which is a release value and does not decide the key shape.
 
-**No numbers.** Neither policy implies an allowance, a window or a burst size; those are SW-6.1's and
-SW-6.2's values and are absent from this document on purpose.
+**Classification, stated once here and kept consistent in §1, §6, §8.1, §8.2, §8.3 and §11:
+SW-6.1a is a LOCAL IMPLEMENTATION BLOCKER. SW-6.1b is a RELEASE BLOCKER ONLY.**
+
+Until the owner answers SW-6.1a, P11 may define the **mapping seam** — the operation → action lookup and
+the place the optional route id would come from — but must **not** claim the final key granularity is
+settled. Writing the seam so either granularity is a one-line change (map operation → action, and
+optionally operation → route id) is the maximum that may be built ahead of that answer; choosing one shape
+and calling it decided would be this brief taking the owner's decision.
+
+**No numbers.** Neither policy implies an allowance, a window or a burst size; those are **SW-6.1b**'s
+values (and SW-6.2's for the IP layer) and are absent from this document on purpose.
 
 **What is stable and reviewable.** The mapping is a single exported constant, changed only by a committed
 diff that a reviewer sees — not derived at runtime from the request, and not distributed across eight
@@ -1012,7 +1041,7 @@ anonymous flood from the same address — or, worse, that one shared campus NAT 
 department on one key. The consequence to accept: **a single actor can hold two budgets**, and a
 legitimate user behind a busy NAT reaches the IP ceiling before their own. That is a reason to keep the
 IP allowance generous relative to the actor allowance, which is a number only the owner can supply
-(SW-6.1, SW-6.2).
+(SW-6.1b, SW-6.2).
 
 | | IP keyspace | Actor keyspace |
 |---|---|---|
@@ -1048,24 +1077,35 @@ the repository. **OWNER-SUPPLIED:**
 
 | # | Required answer | Why it cannot be defaulted |
 |---|---|---|
-| SW-6.1 | Sustained and burst allowance **per actor** — and, separately, whether the actor key is **one key per endpoint or one key per action class**. **This is the decision that owns the granularity question (§4.5.3)**; SW-6.6 does not. | Depends on how a real editor works (autosave cadence, bulk edits) — not measured. The two granularities are concrete: eight entry points map to six declared actions, because `createRevision` shares `question.edit_draft` and both archive operations share `question.archive` |
+| **SW-6.1a** | **Actor action-key granularity** — one key per **write endpoint**, or one key per **declared action class**. **This is the part that owns the granularity question (§4.5.3)**; SW-6.6 does not, and it is not a release value — it decides the key the code composes | How a real editor works (autosave cadence, bulk edits) — not measured. The two granularities are concrete: eight entry points map to six declared actions, because `createRevision` shares `question.edit_draft` and both archive operations share `question.archive` |
+| **SW-6.1b** | **Numeric actor allowance** — sustained and burst limits per actor, with their windows | Depends on traffic, team size and abuse tolerance; a number here is a typo away from either unusable or toothless. **Releasing** a limit is a different act from **writing** the code that enforces one |
 | SW-6.2 | Sustained and burst allowance **per IP**, pre-auth | Depends on how many editors share a campus NAT — an institutional network can present one IP for a whole department |
 | SW-6.3 | Window semantics: fixed, sliding, or token bucket | Changes both fairness and storage shape; pick one deliberately |
 | SW-6.4 | 429 client contract: `Retry-After` header, localized message, and whether the UI queues/retries | README requires a "clear, localized message rather than a raw 429" (`README.md:1077`) |
 | SW-6.5 | Whether a limiter trip is audited, alerted, or both | Operational ownership decision |
-| SW-6.6 | Whether any endpoint is **exempt** from limiting altogether — **not** the action-key granularity, which is SW-6.1 | Should default to "none"; an exemption is an attack surface |
+| SW-6.6 | Whether any endpoint is **exempt** from limiting altogether — **not** the action-key granularity, which is SW-6.1a | Should default to "none"; an exemption is an attack surface |
 | SW-6.7 | Whether a request refused at Stage B still consumes an IP counter unit (it does by construction, since the increment precedes the decision); whether a request rejected at Stage C for exceeding the ceiling has already spent the IP unit Stage B granted it (it has); and whether a request denied at Stage E still consumes an **actor** unit (it does, unchanged from the decision) | An abuse-control trade-off: refunding refusals lets an attacker probe for free; charging them means a typo-ridden client can exhaust its own quota |
 
-#### SW-6 is two decisions with two different gates
+#### SW-6 is three kinds of decision with two different gates
 
-An earlier revision classified SW-6 as "release-only". That was wrong: the 429 **wire shape** is not a
-value, it is code, and it changes the error module. The split is:
+Two earlier revisions got this wrong in different ways. The first classified all of SW-6 as
+"release-only", which was wrong because the 429 **wire shape** is not a value — it is code, and it changes
+the error module. The second split off SW-6.4 and left the rest release-only, which was wrong again,
+because **SW-6.1's granularity choice decides a key the code composes**. The correct split has three kinds:
 
 | Part | What it decides | Kind | Gate |
 |---|---|---|---|
 | **SW-6.4 — 429 wire contract** | That `RATE_LIMITED` becomes a mapped code; that `TransportError` gains a status parameter; that `Retry-After`, `X-Request-Id` and `Cache-Control` are emitted; the fixed user-safe message | **Code** — `server/questions/read-api/errors.ts` (`STATUS_BY_DOMAIN_CODE`, `TransportError`) | **Local** |
-| **SW-6.1, SW-6.2, SW-6.3, SW-6.5, SW-6.6** | Allowances, window semantics, alerting, exemptions | **Values / operations** | **Release** |
+| **SW-6.1a — actor key granularity** | Per write endpoint or per declared action class. The key format P11 emits depends on it | **Code shape** — the key composition in the boundary | **Local** |
+| **SW-6.1b — numeric actor allowance** | Sustained and burst numbers, and their windows | **Value** | **Release** |
+| **SW-6.2, SW-6.3, SW-6.5, SW-6.6** | IP allowance, window semantics, alerting, exemptions | **Values / operations** | **Release** |
 | **SW-6.7 — quota spent on refusal** | Whether a request refused at Stage B or denied at Stage E continues to consume a unit, and whether a Stage C rejection refunds the IP unit Stage B already spent | **Value** | **Release** |
+
+**The distinction that matters for SW-6.1a.** It is not a threshold and involves no number — it is a choice
+between two concrete key shapes (`actor:<id>:question.edit_draft` versus
+`actor:<id>:POST …/draft`). Because P11's mapping must emit one of them, an unanswered SW-6.1a blocks the
+*shape* of local code while an unanswered SW-6.1b blocks only its *release*. Collapsing the two into a
+single "SW-6.1 = release" row is what hid that dependency.
 
 **PROPOSED default for SW-6.4 (the code part):** emit `429` with the existing envelope, code
 `RATE_LIMITED` — which OD-17 §9 already reserved for this — plus a truthful `Retry-After` derived from
@@ -1263,7 +1303,7 @@ and answering one does not imply another.
 | **SW-3** | Trusted origin, `Host` validation, forwarded headers, fail-closed | Server-only origin allowlist in config; validate `Host` against it; **never derive** the expected origin from `Host`/`X-Forwarded-Host`; honour forwarded headers only from a configured proxy, only for IP; HTTPS required in production; empty config ⇒ refuse all writes | **local** (name/shape) · **release** (values, proxy, TLS) |
 | **SW-4** | Cookie attributes, `HttpOnly` consequence, session guarantees | `Secure` + `HttpOnly` + `SameSite=Lax` (Strict preferred) + no `Domain`; choose **Option A** (no client-side auth on staff routes) so `HttpOnly` is achievable; per-request `getUser()` and `isActive` re-check, unchanged | **local** (A/B + attributes) · **release** (lifetime/revocation window, OD-15) |
 | **SW-5** | Rate-limit provider, keys, failure mode, and the injected-port boundary | **Two layers, two keyspaces, two owners, one injected port.** IP pre-auth at **Stage B**, owned by the **transport guard** (before the body read); `actorId`+server-owned action post-auth at **Stage E**, owned by **`staff-write-boundary`** (after its single `requireActor()`, before the domain service). The route handler calls neither. Actor key never caller-supplied; Postgres atomic counter (`ON CONFLICT … DO UPDATE … RETURNING`) as the production adapter; **fail closed** (503) at both layers, domain uninvoked on Stage E failure; no in-memory fallback; Upstash only when justified | **local** (port, both call sites, failure classification, two injection points) · **release** (store choice, provisioning) · **separately authorized** (counter table + migration, P5b) |
-| **SW-6** | Rate-limit thresholds **and** the 429 wire contract | **Two parts.** SW-6.4 (code): `RATE_LIMITED` mapped, `TransportError` takes a status, `Retry-After`/`X-Request-Id`/no-store emitted — implemented **behind an enabled limiter**, never as an unmapped 429. SW-6.1/2/3/5/6/7 (values): **no numbers**; owner supplies allowances, windows, alerting, exemptions, quota-on-refusal | **local** (SW-6.4) · **release** (all values) |
+| **SW-6** | Rate-limit thresholds **and** the 429 wire contract | **Two gates, because it is more than one kind of decision.** SW-6.4 (code): `RATE_LIMITED` mapped, `TransportError` takes a status, `Retry-After`/`X-Request-Id`/no-store emitted — behind an enabled limiter, never as an unmapped 429. **SW-6.1a** (code shape): actor key per endpoint or per action class. SW-6.1b/2/3/5/6/7 (values): **no numbers**; owner supplies allowances, windows, alerting, exemptions, quota-on-refusal | **local** (SW-6.4 **and SW-6.1a**) · **release** (SW-6.1b, SW-6.2, SW-6.3, SW-6.5, SW-6.6, SW-6.7) |
 | **SW-7** | Content type and body-size policy | **One media type, parsed not string-matched:** `application/json`, optional `charset=utf-8` only, all other parameters/duplicates/suffixes rejected → 415 in Stage A, before any body read; a **streamed** byte ceiling enforced in Stage C, whose value is owner-supplied, accepting that it rejects some schema-valid documents (413 + abort, never truncate-and-parse, ceiling never echoed) | **local** (both) · **release** (confirm value) |
 | **SW-8** | Request-id trust model and audit attribution | Transport generates the only authoritative id; it goes to envelope, header, logs **and** audit; caller `requestId` is **not** an audit correlation id (reuse-as-idempotency-key or reject — owner's choice); extend `TransportError` with a status instead of forking the envelope | **local** |
 | **SW-9** | Multi-violation error projection | Standard envelope + bounded `{code, field}` list; never serialize `violations[]`; test asserts no key/rubric/content leaks | **local** |
@@ -1293,7 +1333,7 @@ reviewed. None is done by this brief.
 | P8 | **Staff UI session posture** — no `createBrowserClient` on staff authoring routes | `app/(admin)/staff/**`, `lib/supabase/client.ts` usage | required only if SW-4 chooses Option A |
 | P9 | **Write handlers** — thin adapters over the eight existing boundary functions | `app/api/v1/staff/questions/**` | **no new endpoint contracts are invented here**; the operation set is the eight functions that already exist |
 | P10 | **Tests** — see §10 | `tests/unit/questions/write-api/`, `tests/integration/questions/` | |
-| P11 | **Stage E seam in the boundary** — optional dependency parameter, one private `enforceActorLimit(actor, action, deps)` helper between `requireActor()` and the domain call, and the single exported operation→action mapping | `server/questions/staff-write-boundary.ts` (all eight entry points) | **the smallest change that makes Stage E possible at all** (§4.5.2). The eight signatures and their ~40 existing call sites must keep compiling, so the parameter is optional and its **default is fail-closed** — never permissive, never in-memory |
+| P11 | **Stage E seam in the boundary** — optional dependency parameter, one private `enforceActorLimit(actor, action, deps)` helper between `requireActor()` and the domain call, and the single exported operation→action mapping | `server/questions/staff-write-boundary.ts` (all eight entry points) | **the smallest change that makes Stage E possible at all** (§4.5.2). The default is **fail-closed** — never permissive, never in-memory. **The mapping seam may be built before SW-6.1a is answered, but the key granularity it emits may not be finalized until then** (§4.5.3) |
 | P12 | **`RATE_LIMITED` in the domain error vocabulary** — so a Stage E denial reaches the wire as `429` instead of being collapsed to a sanitized `500` by `withBoundarySafety` | `server/shared/errors.ts:19-76`, `server/questions/read-api/errors.ts:60-67` | SW-6.4's code work. **Absent today in both files** — verified. Without it, Stage E is fail-closed but undiagnosable from the client perspective |
 
 **Ordering constraint:** P1, P2, P4a, P4b, P5a, P6, P9 and **P11** must land together. P1 (pure) and P4a
@@ -1349,8 +1389,9 @@ the adapter); both halves were true of different gates.
 | **SW-2** absent/`null` Origin policy | The reject matrix is the guard's branch structure. |
 | **SW-3** trusted-origin source | Config shape and env schema entry; the guard cannot be written against a variable that does not exist. |
 | **SW-4** `HttpOnly` + Option A/B | Decides whether the staff UI may use the browser Supabase client at all — a UI architecture branch, not a flag. |
-| **SW-5** port, failure classification, **two injection points**, both keyspaces | The guard cannot call a limiter that has no shape; fail-closed has to be classified, not guessed from an exception; the actor key's only legal source (`requireActor()`'s `actorId`) fixes Stage E's owner as the boundary; and the action component has to be fixed before the key format can be written. **SW-5 does not block P11's shape — but SW-6.1 blocks the key's granularity** (§4.5.3). |
+| **SW-5** port, failure classification, **two injection points**, both keyspaces | The guard cannot call a limiter that has no shape; fail-closed has to be classified, not guessed from an exception; the actor key's only legal source (`requireActor()`'s `actorId`) fixes Stage E's owner as the boundary; and the action component has to be fixed before the key format can be written. **SW-5 does not block P11's shape — but SW-6.1a blocks the key's granularity** (§4.5.3). |
 | **SW-6.4** 429 wire contract | `RATE_LIMITED` in the status table, `TransportError`'s status parameter, `Retry-After` — all code in the error module, and emitted identically by both limiter stages. |
+| **SW-6.1a** actor key granularity | Decides the key P11's mapping emits: `actor:<id>:<action>` or `actor:<id>:<route>`. No number is involved, but the shape of local code is. Until it is answered the mapping seam may be built; the granularity may not be claimed as settled (§4.5.3). |
 | **SW-7** parsed `Content-Type` + ceiling | The media-type parser (Stage A) and the byte reader (Stage C) are two artefacts with different purity; both are shaped by this answer. |
 | **SW-8** request-id model | Whether the boundary signatures change (P7). |
 | **SW-9** violation projection | Response DTO shape for the publish/verify endpoints. |
@@ -1359,7 +1400,7 @@ the adapter); both halves were true of different gates.
 
 | Blocker | Why implementation can proceed | What must be supplied |
 |---|---|---|
-| **SW-6.1/2/3/5/6/7** allowances, windows, alerting, exemptions, quota-on-refusal | The port, the guard and the 429 shape can all be built against an injected limiter | Owner-supplied numbers; institutional-NAT consideration (a campus can present one IP) |
+| **SW-6.1b, SW-6.2, SW-6.3, SW-6.5, SW-6.6, SW-6.7** allowances, windows, alerting, exemptions, quota-on-refusal | The port, the guard, the Stage E seam and the 429 shape can all be built against an injected limiter — **provided SW-6.1a is answered**, since the key shape is local | Owner-supplied numbers; institutional-NAT consideration (a campus can present one IP) |
 | **SW-3 values + topology** | The guard can be built against configuration | Per-environment origin lists; confirmed hosting (Vercel vs self-hosted); TLS termination; trusted-proxy hops |
 | **SW-4.7** session lifetime/revocation window | Attributes can be set without it | OD-15 answer: maximum acceptable revocation window |
 | **Chosen rate-limit store, provisioned + secret + rotation** | The port is injected; the fake stands in for tests | Owner's SW-5 provider answer and a provisioned store |
@@ -1371,10 +1412,12 @@ the adapter); both halves were true of different gates.
 
 ### 8.3 The honest summary
 
-**GATE 1 — LOCAL — the same nine, with no exemption.** No write Route Handler should exist until
-**SW-1, SW-2, SW-3, SW-4, SW-5, SW-6.4, SW-7, SW-8 and SW-9** are answered, because each answer changes
-the shape of the gate every handler calls. This is the identical set stated in §1, §6 and §11.
-Satisfying Gate 1 permits code and its unit tests against an injected port and a fake — **nothing more**.
+**GATE 1 — LOCAL — the same nine, with no exemption (SW-6 counted as its local part, SW-6.1a).** No write
+Route Handler should exist until **SW-1, SW-2, SW-3, SW-4, SW-5, SW-6.1a, SW-6.4, SW-7, SW-8 and SW-9**
+are answered, because each answer changes the shape of the gate every handler calls — SW-6.1a because it
+decides the actor-key format. This is the identical set stated in §1, §6 and §11. Satisfying Gate 1 permits
+code and its unit tests against an injected port and a fake — **nothing more**. Numeric allowances
+(SW-6.1b and the rest of SW-6's values) are deliberately **not** required here.
 
 **GATE 2 — INTEGRATION — requires P5b, which is not authorized here.** No claim that the system is rate
 limited may be made until the Postgres adapter and its persistent counter table exist, are provisioned,
@@ -1384,10 +1427,11 @@ A green unit suite over a deterministic fake proves the *caller* honours "allowe
 holds under load (SW-5.1). **The separately authorized work is exactly: the counter table, its migration,
 the adapter, and T18. It is not granted by this brief, and a merge of this document does not grant it.**
 
-**GATE 3 — RELEASE — additionally requires the values and the environment:** SW-6.1/2/3/5/6/7 numbers and
-operational rules; SW-3's per-environment origin lists and hosting topology; SW-4.7's session-lifetime
-answer; a chosen and provisioned limiter store; the OD-17 §14 attestation; and the pre-release security
-testing pass. **A merged write API is not an authorized write API, and a tested write API is not a
+**GATE 3 — RELEASE — additionally requires the values and the environment:** the **numeric** rate-limit
+values and operational rules — **SW-6.1b** (actor allowance), SW-6.2 (IP allowance), SW-6.3 (window
+semantics), SW-6.5 (audit/alert), SW-6.6 (exemptions), SW-6.7 (quota on refusal); SW-3's per-environment
+origin lists and hosting topology; SW-4.7's session-lifetime answer; a chosen and provisioned limiter
+store; the OD-17 §14 attestation; and the pre-release security testing pass. **A merged write API is not an authorized write API, and a tested write API is not a
 production-ready one.**
 
 ---
@@ -1448,7 +1492,7 @@ is a test that must exist and must fail if the control is removed.
 | T15b | **Actor limiter (Stage E, in the boundary)** reports **denied** (injected fake), caller otherwise fully valid | 429 + `RATE_LIMITED` + truthful `Retry-After`; **the domain service is asserted never invoked** — zero domain calls, no transaction, no business row, no `audit_events` row. Also asserts the boundary called `requireActor()` **exactly once** and the guard called it **zero times** |
 | T15c | **Actor limiter (Stage E, in the boundary)** reports **unavailable** (injected fake), caller valid | 503 through the envelope; **domain service asserted never invoked**, profile write unchanged, no `audit_events` row. Proves Stage E fail-closed prevents domain execution rather than merely decorating it. Repeat for all eight entry points — a helper applied to seven of eight is the defect this catches |
 | T15d | **Actor key provenance** — request carries `X-Actor-Id`, `actorId` in the body, a `?actorId=` query parameter, an `X-Action` header, an `action` body field, and a forged claim, all different from the session actor and the real operation | the limiter is called with the **session actor's** id and the **operation's declared action** every time; none of the forged values appears in any key. The fake records every key it received. Proves the actor keyspace cannot be refilled, or its granularity rewritten, by a caller |
-| T15f | **Operation → action mapping** — every one of the eight entry points, invoked in turn | each produces the action its docstring declares, from the single exported mapping: `createQuestion`→`question.create`, `saveDraft`→`question.edit_draft`, `createRevision`→`question.edit_draft`, `verifyAnswerKey`→`answer_key.verify`, `archiveVersion`→`question.archive`, `archiveQuestion`→`question.archive`, `changeQuestionType`→`question.change_type`, `publishVersion`→`question.publish`. Six distinct actions across eight operations — the fact SW-6.1's granularity choice rests on |
+| T15f | **Operation → action mapping** — every one of the eight entry points, invoked in turn | each produces the action its docstring declares, from the single exported mapping: `createQuestion`→`question.create`, `saveDraft`→`question.edit_draft`, `createRevision`→`question.edit_draft`, `verifyAnswerKey`→`answer_key.verify`, `archiveVersion`→`question.archive`, `archiveQuestion`→`question.archive`, `changeQuestionType`→`question.change_type`, `publishVersion`→`question.publish`. Six distinct actions across eight operations — the fact SW-6.1a's granularity choice rests on |
 | T15g | **Route handler cannot bypass Stage E** — a handler wired to the real guard and boundary, with the actor limiter denying | the response is 429 and the domain is uninvoked. A second assertion calls the boundary directly with a denying port and gets the same outcome, proving the check lives in the boundary rather than in any handler. **No handler-side limiter call exists to disable** (repo scan, T20) |
 | T15e | **Both layers wired** — IP limiter allows, actor limiter allows | the limiter port is called **twice** per successful request, with keys from visibly different keyspaces (`ip:…` then `actor:…`), in that order — and by **two different components**: the guard for the first, the boundary for the second. Both use the identical contract, and an "unavailable" result at either layer produces the same fail-closed outcome. Proves both stages exist, neither is skipped, and neither has been given its own variant interface |
 | T16 | A request that Stage A must refuse, presented while a limiter is wired | counter is **not** incremented — proving Stage A precedes Stage B, i.e. attacker traffic cannot spend the cheapest budget |
@@ -1518,8 +1562,9 @@ becomes a comment.
 > reveal. Acceptance is P5a **and** P11 together, with T14, T15, T15b–T15g, T16b–T16d and T20 passing
 > against deterministic fakes, a spy reader, a spy domain service and a call-counting `requireActor`
 > double, plus T1–T17b and T19 at the unit level. No route handler, no business logic, no endpoint
-> contract. It is invalid to merge until every one of SW-1, SW-2, SW-3, SW-4, SW-5, SW-6.4, SW-7, SW-8 and
-> SW-9 has an owner answer.
+> contract. It is invalid to merge until every one of SW-1, SW-2, SW-3, SW-4, SW-5, **SW-6.1a**, SW-6.4,
+> SW-7, SW-8 and SW-9 has an owner answer — and **not** because of any number: SW-6.1b is release-only and
+> its absence does not block this work.
 >
 > **Five things 04J must not be described as doing.** It does not implement production rate limiting —
 > the fake proves the caller, not the limit (SW-5.1), and that claim requires P5b, which is **not
@@ -1528,8 +1573,8 @@ becomes a comment.
 > enforces whatever value SW-7 supplies, and its tests assert the inclusive boundary (`<=` accept, `>` 413)
 > rather than an invented number. It does not decide permissions — Stage E decides *how much*, Stage F
 > decides *whether*. And it does not choose the actor key's granularity — T15f must satisfy whichever of
-> the two policies **SW-6.1** selects, so the mapping is written to be switched by one line rather than
-> baked into the key format.
+> the two policies **SW-6.1a** selects, so the mapping is written to be switched by one line rather than
+> baked into the key format. **SW-6.1b's number is not needed for any of this.**
 
 Rationale: the guard is the only new security surface the write API introduces, it is testable in
 isolation, and it is the thing that must be impossible to "forget" when eight handlers are written. The
