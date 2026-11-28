@@ -217,8 +217,8 @@ in §7, §8.2, §8.3 and §11:**
 > gate** — SW-6.1b, SW-6.2, SW-6.3, SW-6.5, SW-6.6 and SW-6.7 are release values.
 >
 > **SW-6 spans both gates because it is not one decision.** SW-6 bundles several distinct decisions of
-> two different kinds, and they must be answered — and gated — separately (see the §SW-6 "three kinds"
-> table, which is authoritative):
+> **three distinct kinds — code, code shape and value — spanning two gates**, and they must be answered —
+> and gated — separately (see the §SW-6 "three kinds" table, which is authoritative):
 >
 > | SW-6 decision | Kind | Gate |
 > |---|---|---|
