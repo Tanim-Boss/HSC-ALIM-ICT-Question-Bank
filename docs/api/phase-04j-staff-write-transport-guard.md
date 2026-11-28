@@ -1,0 +1,171 @@
+# Phase 04J — Staff Write Transport Guard: Implementation Record
+
+**Status:** implemented in application code and tests. **No Route Handler, no UI, no migration, no
+database operation and no deployment were added.** P5b (the persistent PostgreSQL limiter adapter)
+remains separately gated and is **not** implemented.
+
+- **Date:** 2026-11-28 (UTC)
+- **Repository:** `Tanim-Boss/HSC-ALIM-ICT-Question-Bank`
+- **Decisions applied:** the owner-approved decisions recorded in the Phase 04J task and, where they
+  point to it, the Phase 04I brief
+  ([`phase-04i-staff-write-api-security-contract-decision-brief.md`](./phase-04i-staff-write-api-security-contract-decision-brief.md)).
+  This document describes what was **built**, not a new decision.
+
+## 1. What exists now
+
+| Component | Path | Purpose |
+|---|---|---|
+| Transport configuration | `server/questions/write-api/transport-config.ts` | Explicit, server-owned Origin/Host allowlists, byte ceiling, trusted-proxy hop count. No defaults. |
+| Content-Type parser | `server/questions/write-api/content-type.ts` | Exactly `application/json`, optional `charset=utf-8`. |
+| Stage A — metadata | `server/questions/write-api/metadata.ts` | Method, Host, Origin, `Sec-Fetch-Site`, Content-Type. Pure, no body, no identity. |
+| Trusted client address | `server/questions/write-api/client-ip.ts` | `X-Forwarded-For` trusted suffix selected by configured hops; no fallback header. |
+| Stage C — bounded body | `server/questions/write-api/bounded-body.ts` | Streaming byte counter with early abort, then strict UTF-8 JSON parse. |
+| Guard (A → B → C) | `server/questions/write-api/guard.ts` | Orchestrates the pre-identity stages. No identity, no authorization, no Prisma. |
+| Composition root | `server/questions/write-api/dependencies.ts` | Reads configuration once; injects the IP limiter; fails closed. |
+| Stage G projection | `server/questions/write-api/errors.ts` | Shared envelope, `RATE_LIMITED` → 429, truthful `Retry-After`, bounded validation details. |
+| Limiter port | `server/shared/rate-limit.ts` | One contract, three outcomes, fail-closed classification, no key composition. |
+| Operation → action map | `server/questions/write-api/action-class.ts` | Eight entry points onto six declared actions; both limiter keys. |
+| Shared HTTP primitives | `server/shared/http.ts` | Envelope, no-store headers, request-id header, status table, detail projection. |
+| Stage D/E seam | `server/questions/staff-write-boundary.ts` | One `requireActor()`, then the actor limiter, then the domain service. |
+| Auth cookie policy | `lib/supabase/cookie-policy.ts` | `Secure`, `HttpOnly`, `SameSite=Lax`, host-only. |
+
+## 2. Stage A–G execution order
+
+```text
+route handler (future; not part of this phase)
+  └─ guardStaffWriteRequest                    server/questions/write-api/guard.ts
+       A. validateStaffWriteMetadata           method → Host → Origin → Sec-Fetch-Site → Content-Type
+       B. resolveTrustedClientIp → enforceRateLimit(ip:<address>)
+       C. isUsableBodyCeiling → readAndParseJsonBody
+  └─ staff<Verb>(input, deps)                  server/questions/staff-write-boundary.ts
+       D. requireActor()                        exactly once
+       E. enforceRateLimit(actor:<id>:<action>)  server-owned action class
+       F. existing domain service               authorize → validate → lock → write + audit
+  └─ staffWriteJsonResponse / staffWriteErrorResponse
+       G. explicit body, Cache-Control: private, no-store, X-Request-Id
+```
+
+- **Stage A never reads the body.** Its input type has no body field, and the guard does not touch
+  `request.body` until Stage C. The tests pass a body getter that throws to prove it.
+- **Stage A never resolves identity.** It imports no session, no `requireActor` and no Prisma; a source
+  scan pins that.
+- **Stage B** consults the limiter after Stage A and before any byte is read. A denial is 429; an
+  absent limiter, an adapter error or an unusable decision is a fail-closed 503.
+- **Stage C** measures bytes from the stream (never `Content-Length`), refuses the first chunk that
+  takes the total past the ceiling, cancels the reader and drops the partial buffer.
+- **Stage D/E** are the only identity and actor-budget steps; the domain service keeps every
+  authorization, transaction, separation-of-duties and audit concern.
+- **Stage G** signs responses with a server-generated request id and never echoes a caller header.
+
+## 3. Eight entry points, six action classes
+
+Rate-limit granularity is **per declared action class** (approved decision SW-6.1a), not per URL:
+
+| Entry point | Declared action |
+|---|---|
+| `staffCreateQuestion` | `question.create` |
+| `staffSaveDraft` | `question.edit_draft` |
+| `staffCreateRevision` | `question.edit_draft` |
+| `staffVerifyAnswerKey` | `answer_key.verify` |
+| `staffArchiveVersion` | `question.archive` |
+| `staffArchiveQuestion` | `question.archive` |
+| `staffChangeQuestionType` | `question.change_type` |
+| `staffPublishVersion` | `question.publish` |
+
+Keys: `ip:<trusted address>` (Stage B) and `actor:<verified actor id>:<action>` (Stage E). The mapping
+is a single exported constant and its values are constrained to the permission matrix's `Action`
+union, so the limiter and `authorize()` cannot disagree about which operation is running.
+
+## 4. Configuration (server-only, no defaults)
+
+| Variable | Meaning |
+|---|---|
+| `STAFF_WRITE_TRUSTED_ORIGINS` | Comma-separated canonical origins (`https://app.example`). Exact match; no derivation from Host or `X-Forwarded-Host`. |
+| `STAFF_WRITE_TRUSTED_HOSTS` | Comma-separated `host[:port]` values; normalised to lowercase. |
+| `STAFF_WRITE_MAX_BODY_BYTES` | The inclusive body ceiling. **Owner-supplied value; none is stated here.** |
+| `STAFF_WRITE_TRUSTED_PROXY_HOPS` | Number of trusted reverse proxies; the client address is the Nth `X-Forwarded-For` entry from the right. Absent ⇒ Stage B refuses every write. |
+
+Missing, blank, malformed or duplicated values are issues, and the composition root answers 503. There
+is no `localhost` default and no permit-all mode.
+
+## 5. Limiter port and failure semantics
+
+```ts
+interface RateLimiterPort {
+  consume(attempt: { key: string }): Promise<RateLimitDecision>;
+}
+type RateLimitDecision =
+  | { outcome: 'allowed' }
+  | { outcome: 'denied'; retryAfterSeconds?: number }
+  | { outcome: 'unavailable' };
+```
+
+- **Injected**, never a module-level mutable singleton, never selectable or configurable by a request.
+- **No in-memory production limiter.** No adapter is composed because P5b is not authorized; the
+  boundary's default dependencies are the empty (fail-closed) set and Stage B refuses without one.
+- **Denial** → `RATE_LIMITED` → HTTP 429; `Retry-After` only when a valid whole-second duration was
+  supplied.
+- **Outage / absent port / malformed decision** → `RATE_LIMIT_UNAVAILABLE` → HTTP 503, domain service
+  never invoked.
+- Neither outcome is a 500, and neither message exposes a provider, threshold, counter or key.
+
+## 6. Cookie policy
+
+`lib/supabase/cookie-policy.ts` supplies `{ path: '/', secure: true, httpOnly: true, sameSite: 'lax' }`
+with **no `Domain`** to both server-side Supabase clients (`lib/supabase/server.ts`,
+`lib/supabase/proxy.ts`). The pinned `@supabase/ssr@0.12.7` defaults are `httpOnly: false` with no
+`secure` attribute, so the policy is passed explicitly rather than inherited.
+
+Consequences stated honestly: `Secure` means a plain-HTTP local dev origin will not store the session
+cookie; `HttpOnly` means browser JavaScript cannot read it, which is why staff routes authenticate
+server-side only. No hosted Supabase setting was read or changed.
+
+## 7. Error projection
+
+- Envelope preserved: `{ error: { code, message, requestId } }`.
+- Optional `details`: at most 20 `{ code, field }` entries, projected from a multi-violation failure.
+  Raw `violations[]`, messages, invariants and constraint names are never serialized.
+- Transport refusals use their own codes: `INVALID_REQUEST` (400), `UNTRUSTED_REQUEST` (403),
+  `METHOD_NOT_ALLOWED` (405 + `Allow`), `PAYLOAD_TOO_LARGE` (413), `INVALID_CONTENT_TYPE` (415),
+  `SERVICE_UNAVAILABLE` (503). The specific failing header is never disclosed.
+- Unmapped domain codes are logged and answered with a generic 500 (OD-17 §9: do not guess a status).
+
+## 8. Tests
+
+| Area | File |
+|---|---|
+| Stage A | `tests/unit/questions/write-api/stage-a-metadata.test.ts` |
+| Content-Type | `tests/unit/questions/write-api/content-type.test.ts` |
+| Configuration | `tests/unit/questions/write-api/transport-config.test.ts` |
+| Trusted client IP | `tests/unit/questions/write-api/client-ip.test.ts` |
+| Stage B | `tests/unit/questions/write-api/stage-b-ip-limiter.test.ts` |
+| Stage C | `tests/unit/questions/write-api/stage-c-bounded-body.test.ts` |
+| Guard ordering / composition / server-only | `tests/unit/questions/write-api/guard.test.ts`, `…/server-only.test.ts` |
+| Stage G / P12 | `tests/unit/questions/write-api/errors.test.ts` |
+| Mapping / keys | `tests/unit/questions/write-api/action-class.test.ts` |
+| Stage D/E | `tests/unit/questions/staff-write-actor-limiter.test.ts` |
+| Cookie policy | `tests/unit/auth/cookie-policy.test.ts` |
+
+The Phase 04F suites (`staff-write-boundary.test.ts`, unit and integration) now inject an explicitly
+allowing limiter, because the default composition is fail closed. Their assertions are unchanged, and a
+dedicated test asserts the fail-closed default.
+
+## 9. Explicit non-goals honoured
+
+No API Route Handler, no UI, no Prisma adapter, no migration, no schema/index/constraint change, no RLS
+or grant change, no hosted database access, no deployment or workflow dispatch, no G-1 change, no
+numeric rate-limit threshold or window, no in-memory production limiter, no automatic fallback, and no
+change to any existing domain authorization decision.
+
+## 10. Remaining limitations
+
+1. **No limiter adapter exists.** Until P5b is authorized, every staff write through a composed
+   application fails closed with 503. That is the intended state, not a defect.
+2. **No write transport is wired.** The guard is a tested library; a future Route Handler must call it
+   before the boundary and pass the boundary's dependencies from the same composition root.
+3. **Unmapped write-path domain codes are 500.** A full write status table (publish-gate invariant
+   codes in particular) is a separate, explicit decision.
+4. **Proxy topology is configuration, not proof.** `STAFF_WRITE_TRUSTED_PROXY_HOPS` must match the real
+   deployment; a wrong value either refuses traffic (too high) or trusts a client-supplied entry (too
+   low).
+5. **Local HTTP development** cannot store the now-`Secure` session cookie; use an HTTPS origin.

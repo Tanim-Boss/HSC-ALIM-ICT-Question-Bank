@@ -170,18 +170,42 @@ vi.mock('@/server/questions/publish/gate', () => ({
   publishVersion: h.services.publishVersion,
 }));
 
-const {
-  staffCreateQuestion,
-  staffSaveDraft,
-  staffCreateRevision,
-  staffVerifyAnswerKey,
-  staffArchiveVersion,
-  staffArchiveQuestion,
-  staffChangeQuestionType,
-  staffPublishVersion,
-} = await import('@/server/questions/staff-write-boundary');
+const boundary = await import('@/server/questions/staff-write-boundary');
 const { DomainError } = await import('@/server/shared/errors');
 const { AppRole } = await import('@/lib/generated/prisma/enums');
+
+/**
+ * Phase 04J — Stage E is now part of every write entry point, and its default
+ * composition is fail closed (no limiter ⇒ 503). These wrappers inject a
+ * deterministic ALLOWING limiter so the Phase 04F assertions below continue to
+ * test exactly what they were written to test: identity resolution,
+ * authorization, separation of duties, domain delegation and error safety.
+ *
+ * Nothing is weakened: the limiter's own behaviour — allow, deny, outage,
+ * ordering, key provenance — is covered by
+ * tests/unit/questions/staff-write-actor-limiter.test.ts, and the fail-closed
+ * default is asserted here and there.
+ */
+const testDependencies: import('@/server/questions/staff-write-boundary').StaffWriteDependencies = {
+  limiter: { consume: async () => ({ outcome: 'allowed' as const }) },
+};
+
+const staffCreateQuestion = (input: Parameters<typeof boundary.staffCreateQuestion>[0]) =>
+  boundary.staffCreateQuestion(input, testDependencies);
+const staffSaveDraft = (input: Parameters<typeof boundary.staffSaveDraft>[0]) =>
+  boundary.staffSaveDraft(input, testDependencies);
+const staffCreateRevision = (input: Parameters<typeof boundary.staffCreateRevision>[0]) =>
+  boundary.staffCreateRevision(input, testDependencies);
+const staffVerifyAnswerKey = (input: Parameters<typeof boundary.staffVerifyAnswerKey>[0]) =>
+  boundary.staffVerifyAnswerKey(input, testDependencies);
+const staffArchiveVersion = (input: Parameters<typeof boundary.staffArchiveVersion>[0]) =>
+  boundary.staffArchiveVersion(input, testDependencies);
+const staffArchiveQuestion = (input: Parameters<typeof boundary.staffArchiveQuestion>[0]) =>
+  boundary.staffArchiveQuestion(input, testDependencies);
+const staffChangeQuestionType = (input: Parameters<typeof boundary.staffChangeQuestionType>[0]) =>
+  boundary.staffChangeQuestionType(input, testDependencies);
+const staffPublishVersion = (input: Parameters<typeof boundary.staffPublishVersion>[0]) =>
+  boundary.staffPublishVersion(input, testDependencies);
 
 const stem = (text = 'নিচের কোনটি ইনপুট ডিভাইস?') => ({
   format: 'rich_blocks',

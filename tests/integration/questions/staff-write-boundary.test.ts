@@ -35,17 +35,37 @@ vi.mock('@/lib/auth/session', () => ({
   isAuthenticated: () => Promise.resolve(sessionState.currentUser !== null),
 }));
 
-import {
-  staffCreateQuestion,
-  staffSaveDraft,
-  staffCreateRevision,
-  staffVerifyAnswerKey,
-  staffArchiveVersion,
-  staffArchiveQuestion,
-  staffChangeQuestionType,
-  staffPublishVersion,
-} from '@/server/questions/staff-write-boundary';
+import * as boundary from '@/server/questions/staff-write-boundary';
 import { ACTOR_IDS, ensureActorProfiles } from '../auth-fixtures';
+
+/**
+ * Phase 04J — Stage E (the post-authentication actor limiter) is now part of
+ * every write entry point and its default composition is fail closed (no
+ * limiter ⇒ 503). This suite is about authorization, separation of duties,
+ * transactions and audit against a real PostgreSQL; it therefore injects a
+ * deterministic ALLOWING limiter and leaves the limiter's own behaviour to
+ * tests/unit/questions/staff-write-actor-limiter.test.ts.
+ */
+const testDependencies: import('@/server/questions/staff-write-boundary').StaffWriteDependencies = {
+  limiter: { consume: async () => ({ outcome: 'allowed' as const }) },
+};
+
+const staffCreateQuestion = (input: Parameters<typeof boundary.staffCreateQuestion>[0]) =>
+  boundary.staffCreateQuestion(input, testDependencies);
+const staffSaveDraft = (input: Parameters<typeof boundary.staffSaveDraft>[0]) =>
+  boundary.staffSaveDraft(input, testDependencies);
+const staffCreateRevision = (input: Parameters<typeof boundary.staffCreateRevision>[0]) =>
+  boundary.staffCreateRevision(input, testDependencies);
+const staffVerifyAnswerKey = (input: Parameters<typeof boundary.staffVerifyAnswerKey>[0]) =>
+  boundary.staffVerifyAnswerKey(input, testDependencies);
+const staffArchiveVersion = (input: Parameters<typeof boundary.staffArchiveVersion>[0]) =>
+  boundary.staffArchiveVersion(input, testDependencies);
+const staffArchiveQuestion = (input: Parameters<typeof boundary.staffArchiveQuestion>[0]) =>
+  boundary.staffArchiveQuestion(input, testDependencies);
+const staffChangeQuestionType = (input: Parameters<typeof boundary.staffChangeQuestionType>[0]) =>
+  boundary.staffChangeQuestionType(input, testDependencies);
+const staffPublishVersion = (input: Parameters<typeof boundary.staffPublishVersion>[0]) =>
+  boundary.staffPublishVersion(input, testDependencies);
 
 const DATABASE_URL = process.env['DATABASE_URL'];
 const hasDatabase = typeof DATABASE_URL === 'string' && DATABASE_URL.length > 0;
