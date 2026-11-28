@@ -104,15 +104,36 @@ describe('serializeQuestionBankQuery', () => {
 });
 
 describe('filterFingerprint', () => {
-  it('ignores cursor and page size', () => {
+  it('ignores the cursor — pagination identity is the filters + page size', () => {
     const a = parseQuestionBankQuery(params('q=x&cursor=one&limit=10'));
-    const b = parseQuestionBankQuery(params('q=x&cursor=two&limit=50'));
+    const b = parseQuestionBankQuery(params('q=x&cursor=two&limit=10'));
     expect(filterFingerprint(a)).toBe(filterFingerprint(b));
+  });
+
+  it('is bound to the effective page size — cross-size history is never valid', () => {
+    const at10 = parseQuestionBankQuery(params('q=x&limit=10'));
+    const at20 = parseQuestionBankQuery(params('q=x&limit=20'));
+    const at50 = parseQuestionBankQuery(params('q=x&limit=50'));
+    expect(filterFingerprint(at10)).not.toBe(filterFingerprint(at20));
+    expect(filterFingerprint(at50)).not.toBe(filterFingerprint(at20));
+    expect(filterFingerprint(at10)).not.toBe(filterFingerprint(at50));
+    // …including the implicit default (omitted from the URL).
+    expect(filterFingerprint(parseQuestionBankQuery(params('q=x')))).toBe(filterFingerprint(at20));
   });
 
   it('changes when a filter changes', () => {
     const a = parseQuestionBankQuery(params('q=x'));
     const b = parseQuestionBankQuery(params('q=y'));
+    expect(filterFingerprint(a)).not.toBe(filterFingerprint(b));
+  });
+
+  it('remains bound to the page size after round-tripping back to the default', () => {
+    // 20 (default) → 10 → 20 must re-mint the ORIGINAL default identity so
+    // stale default-size history written in between cannot silently match.
+    const a = parseQuestionBankQuery(params(''));
+    const b = parseQuestionBankQuery(params('limit=10'));
+    const c = parseQuestionBankQuery(params(''));
+    expect(filterFingerprint(a)).toBe(filterFingerprint(c));
     expect(filterFingerprint(a)).not.toBe(filterFingerprint(b));
   });
 });
@@ -149,5 +170,80 @@ describe('withFilter / withSearch / withLimit / clearSearchAndFilters', () => {
   it('clears search and every filter but keeps page size', () => {
     const cleared = clearSearchAndFilters(base);
     expect(cleared).toEqual({ limit: 50 });
+  });
+});
+
+describe('withFilter — dependent taxonomy invalidation', () => {
+  const full = parseQuestionBankQuery(
+    params(
+      'subjectId=bb100001&chapterId=cc100001&topicId=dd100001&boardId=ee100001&cursor=cur&limit=50',
+    ),
+  );
+
+  it('clears chapter and topic when the subject changes', () => {
+    const next = withFilter(full, 'subjectId', 'a1000001');
+    expect(next.subjectId).toBe('a1000001');
+    expect(next.chapterId).toBeUndefined();
+    expect(next.topicId).toBeUndefined();
+    expect(next.cursor).toBeUndefined();
+    expect(next.limit).toBe(50);
+  });
+
+  it('clears chapter and topic when the subject is removed', () => {
+    const next = withFilter(full, 'subjectId', undefined);
+    expect(next.subjectId).toBeUndefined();
+    expect(next.chapterId).toBeUndefined();
+    expect(next.topicId).toBeUndefined();
+  });
+
+  it('clears the topic when the chapter changes, keeping the subject', () => {
+    const next = withFilter(full, 'chapterId', 'c1c10001');
+    expect(next.chapterId).toBe('c1c10001');
+    expect(next.topicId).toBeUndefined();
+    expect(next.subjectId).toBe('bb100001');
+    expect(next.boardId).toBe('ee100001');
+  });
+
+  it('clears the topic when the chapter is removed, keeping the subject', () => {
+    const next = withFilter(full, 'chapterId', undefined);
+    expect(next.chapterId).toBeUndefined();
+    expect(next.topicId).toBeUndefined();
+    expect(next.subjectId).toBe('bb100001');
+  });
+
+  it('never resets valid parents when the topic changes or is removed', () => {
+    const changed = withFilter(full, 'topicId', 'd1d10001');
+    expect(changed.topicId).toBe('d1d10001');
+    expect(changed.subjectId).toBe('bb100001');
+    expect(changed.chapterId).toBe('cc100001');
+
+    const removed = withFilter(full, 'topicId', undefined);
+    expect(removed.topicId).toBeUndefined();
+    expect(removed.subjectId).toBe('bb100001');
+    expect(removed.chapterId).toBe('cc100001');
+  });
+
+  it('leaves unrelated filters untouched when a parent is reset', () => {
+    const next = withFilter(
+      parseQuestionBankQuery(
+        params(
+          'subjectId=bb100001&chapterId=cc100001&topicId=dd100001&q=network&type=CQ&boardId=ee100001&collegeId=ff100001',
+        ),
+      ),
+      'subjectId',
+      undefined,
+    );
+    expect(next.q).toBe('network');
+    expect(next.type).toBe('CQ');
+    expect(next.boardId).toBe('ee100001');
+    expect(next.collegeId).toBe('ff100001');
+    expect(next.chapterId).toBeUndefined();
+    expect(next.topicId).toBeUndefined();
+  });
+
+  it('a no-op parent set clears nothing', () => {
+    const next = withFilter(full, 'subjectId', 'bb100001');
+    expect(next.chapterId).toBe('cc100001');
+    expect(next.topicId).toBe('dd100001');
   });
 });

@@ -166,12 +166,19 @@ export function serializeQuestionBankQuery(state: QuestionBankQueryState): strin
 }
 
 /**
- * A stable fingerprint of the filter selection — every filter except page
- * size (which does not change the result set) and the cursor itself. Cursor
- * stack entries are only valid for the fingerprint that minted them.
+ * A stable identity for cursor history: the filter selection **and the
+ * effective page size**. Page size does not change which questions match, but
+ * it changes the page boundaries — a cursor handed out under a 20-per-page
+ * walk must never walk a 10-per-page view. The cursor itself is excluded.
+ * Cursor stack entries are only valid for the identity that minted them, so
+ * switching page size — even back to a previously used one — starts from an
+ * empty history instead of resurrecting an incompatible pagination path.
+ * (Prefixed so it can never collide with a serialized query string.)
  */
 export function filterFingerprint(state: QuestionBankQueryState): string {
-  return serializeQuestionBankQuery({ ...state, limit: PAGE_SIZE_DEFAULT, cursor: undefined });
+  const { cursor: _cursor, ...rest } = stripUndefined({ ...state });
+  const serialized = serializeQuestionBankQuery(rest);
+  return `limit=${String(state.limit)}${serialized === '' ? '' : `&${serialized}`}`;
 }
 
 /** Active filter keys (anything set in the URL except limit). */
@@ -188,15 +195,35 @@ export function clearSearchAndFilters(state: QuestionBankQueryState): QuestionBa
   return { limit: state.limit };
 }
 
-/** Sets one filter (or clears it with undefined) and resets pagination. */
+/**
+ * Sets one filter (or clears it with undefined) and resets pagination.
+ *
+ * Hierarchical taxonomy filters are kept consistent here, so every caller —
+ * dropdowns, chips, clear-all — emits a coherent selection: changing Subject
+ * clears Chapter and Topic; changing Chapter clears Topic; Topic keeps its
+ * parents. Chapter belongs to exactly one subject and topic belongs to
+ * exactly one chapter, so a changed (or removed) parent always invalidates
+ * them. A no-op (value identical to the current one) clears nothing.
+ * Unrelated filters are untouched. Per the API contract a cursor is bound
+ * to its filter selection, so any change returns to the first page.
+ */
 export function withFilter<K extends FilterParamKey>(
   state: QuestionBankQueryState,
   key: K,
   value: QuestionBankQueryState[K] | undefined,
 ): QuestionBankQueryState {
-  // Per the API contract a cursor is bound to its filter selection; any
-  // filter change must return to the first page.
-  return clean({ ...state, [key]: value, cursor: undefined });
+  const changed = state[key] !== value;
+  const chapterInvalid = changed && key === 'subjectId';
+  const topicInvalid = changed && (key === 'subjectId' || key === 'chapterId');
+  // Reset invalid children first, then apply the change itself — two passes
+  // so the computed key wins over the spread regardless of hierarchy level.
+  const reset = clean({
+    ...state,
+    chapterId: chapterInvalid ? undefined : state.chapterId,
+    topicId: topicInvalid ? undefined : state.topicId,
+    cursor: undefined,
+  });
+  return clean({ ...reset, [key]: value });
 }
 
 /** Sets the search text and resets pagination. */

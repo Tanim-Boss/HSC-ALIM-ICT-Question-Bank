@@ -12,9 +12,13 @@
  * all work because nothing meaningful lives in memory.
  *
  * Pagination is keyset-based: "Next" follows the API's wire cursor; "Previous"
- * pops the filter-bound cursor stack kept in sessionStorage (the wire cursor
- * cannot walk backwards). Any filter/search/page-size change resets to the
- * first page, as the cursor is bound to its filter selection.
+ * pops the pagination-identity-bound cursor stack kept in sessionStorage (the
+ * wire cursor cannot walk backwards). That identity includes the effective
+ * page size, so history minted at one page size is never reused at another —
+ * and every stack operation starts from the URL-reconciled stack, never raw
+ * storage, so a stale entry can disable Previous but can never misnumber a
+ * page. Any filter/search/page-size change resets to the first page, as the
+ * cursor is bound to its filter selection.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -142,7 +146,10 @@ export function StaffQuestionBankScreen({
 
   // The Previous-page stack lives in sessionStorage (the wire cursor cannot
   // walk backwards). It is derived, not stored in state: every navigation
-  // re-reads storage and reconciles against what the URL now says.
+  // re-reads storage and reconciles against what the URL now says. The
+  // fingerprint includes the effective page size, so history minted under
+  // one page size is invisible to another — including after a round trip
+  // back to a previously used size.
   const stack = useMemo(
     () => reconcileCursorStack(fingerprint, state.cursor, readCursorStack(fingerprint)),
     [fingerprint, state.cursor],
@@ -234,19 +241,20 @@ export function StaffQuestionBankScreen({
     if (fetchState.status !== 'success') return;
     const nextCursor = fetchState.data.nextCursor;
     if (nextCursor === null) return;
-    const current = readCursorStack(fingerprint);
+    // Append to the URL-reconciled stack — never raw storage — so history
+    // can only extend from a position the URL actually describes.
+    const current = stack;
     writeCursorStack(fingerprint, [...current, nextCursor].slice(-100));
     navigate({ ...state, cursor: nextCursor });
-  }, [fetchState, fingerprint, navigate, state]);
+  }, [fetchState, fingerprint, navigate, stack, state]);
 
   const handlePrevious = useCallback(() => {
-    const current = readCursorStack(fingerprint);
-    if (current.length === 0) return;
-    const target = current.length >= 2 ? current[current.length - 2] : undefined;
-    const next = current.length >= 2 ? current.slice(0, -1) : [];
+    if (stack.length === 0) return;
+    const target = stack.length >= 2 ? stack[stack.length - 2] : undefined;
+    const next = stack.length >= 2 ? stack.slice(0, -1) : [];
     writeCursorStack(fingerprint, next);
     navigate({ ...state, cursor: target });
-  }, [fingerprint, navigate, state]);
+  }, [fingerprint, navigate, stack, state]);
 
   const activeFilters = activeFilterKeys(state);
   const pageNumber =

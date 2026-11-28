@@ -3,8 +3,8 @@
  *
  * The wire cursor is a forward-only keyset position — it cannot walk backwards
  * by itself. So the browser keeps the cursors of the pages it visited, bound
- * to the filter selection (fingerprint) that produced them: a stack minted
- * under one filter selection is never used under another.
+ * to the pagination identity (filter selection + page size) that produced
+ * them: a stack minted under one identity is never used under another.
  *
  * The stack lives in sessionStorage (per tab, cleared on close) so navigating
  * to a question and back restores working Previous/Next controls. It is a

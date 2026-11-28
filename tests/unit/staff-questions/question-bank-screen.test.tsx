@@ -12,6 +12,8 @@ import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { StaffQuestionTaxonomy } from '@/lib/staff-questions/taxonomy';
+import { filterFingerprint, parseQuestionBankQuery } from '@/lib/staff-questions/query-state';
+import { writeCursorStack } from '@/lib/staff-questions/cursor-stack';
 import { StaffQuestionBankScreen } from '@/components/staff-questions/question-bank-screen';
 
 const nav = vi.hoisted(() => {
@@ -78,7 +80,10 @@ vi.mock('next/link', () => ({
 const taxonomy: StaffQuestionTaxonomy = {
   available: true,
   levels: [{ id: 'aa100001', label: 'HSC', hint: 'এইচএসসি' }],
-  subjects: [{ id: 'bb100001', label: 'ICT', hint: 'তথ্য ও যোগাযোগ প্রযুক্তি' }],
+  subjects: [
+    { id: 'bb100001', label: 'ICT', hint: 'তথ্য ও যোগাযোগ প্রযুক্তি' },
+    { id: 'a1000001', label: 'Mathematics', hint: 'গণিত' },
+  ],
   chapters: [
     {
       id: 'cc100001',
@@ -87,8 +92,26 @@ const taxonomy: StaffQuestionTaxonomy = {
       label: '3. Networking',
       hint: 'নেটওয়ার্কিং',
     },
+    {
+      id: 'c1c10001',
+      subjectId: 'bb100001',
+      chapterNumber: 4,
+      label: '4. Data Representation',
+      hint: 'ডেটা উপস্থাপন',
+    },
+    {
+      id: 'a1a10001',
+      subjectId: 'a1000001',
+      chapterNumber: 1,
+      label: '1. Algebra',
+      hint: 'বীজগণিত',
+    },
   ],
-  topics: [{ id: 'dd100001', chapterId: 'cc100001', label: 'Topology', hint: null }],
+  topics: [
+    { id: 'dd100001', chapterId: 'cc100001', label: 'Topology', hint: null },
+    { id: 'd2d20001', chapterId: 'cc100001', label: 'Protocols', hint: null },
+    { id: 'a2a20001', chapterId: 'a1a10001', label: 'Equations', hint: null },
+  ],
   subtopics: [],
   boards: [{ id: 'ee100001', label: 'Dhaka Board', hint: 'ঢাকা বোর্ড' }],
   colleges: [{ id: 'ff100001', label: 'Notre Dame College', hint: 'NDC' }],
@@ -447,5 +470,317 @@ describe('empty state', () => {
     mockFetchSequence(apiList([]));
     renderScreen();
     expect(await screen.findByText('The question bank is empty')).toBeInTheDocument();
+  });
+});
+
+describe('page size and cursor history', () => {
+  const ITEM_10A = listItem('dddddddd-4444-4444-8444-dddddddddddd');
+
+  it('20 → 10 while on a later page: position, numbering and history reset safely', async () => {
+    // Page 1 (default 20) → Next → page 2 at limit 20.
+    mockFetchSequence(
+      apiList([ITEM_1], 'cursor-20-p2'),
+      apiList([ITEM_2], null),
+      apiList([ITEM_10A], 'cursor-10-p2'),
+      apiList([ITEM_3], null),
+    );
+    renderScreen();
+
+    expect(await screen.findByText('Q-aaaaaaaa')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /next/i }));
+    expect(await screen.findByText('Q-bbbbbbbb')).toBeInTheDocument();
+    expect(screen.getByText('Page 2')).toBeInTheDocument();
+
+    // Switch to 10 per page — must reset to the first page.
+    fireEvent.change(screen.getByLabelText(/per page/i), { target: { value: '10' } });
+    expect(nav.replaced[nav.replaced.length - 1]).toBe('/staff/questions?limit=10');
+    expect(lastFetchUrl()).toBe('/api/v1/staff/questions?limit=10');
+    expect(await screen.findByText('Q-dddddddd')).toBeInTheDocument();
+    expect(screen.getByText('Page 1')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /previous/i })).toBeDisabled();
+
+    // Next at 10 continues from a fresh history — and reports page 2, not 3.
+    fireEvent.click(screen.getByRole('button', { name: /next/i }));
+    expect(lastFetchUrl()).toBe('/api/v1/staff/questions?limit=10&cursor=cursor-10-p2');
+    expect(await screen.findByText('Q-cccccccc')).toBeInTheDocument();
+    expect(screen.getByText('Page 2')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /previous/i }));
+    expect(nav.replaced[nav.replaced.length - 1]).toBe('/staff/questions?limit=10');
+  });
+
+  it('10 → 20 while on a later page: the old history is not reused', async () => {
+    nav.params = new URLSearchParams('limit=10');
+    mockFetchSequence(
+      apiList([ITEM_1], 'cursor-10-p2'),
+      apiList([ITEM_2], null),
+      apiList([ITEM_10A], null),
+    );
+    renderScreen();
+
+    expect(await screen.findByText('Q-aaaaaaaa')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /next/i }));
+    expect(await screen.findByText('Q-bbbbbbbb')).toBeInTheDocument();
+    expect(screen.getByText('Page 2')).toBeInTheDocument();
+
+    // Switch to 20 per page. The URL drops the size (default) and resets.
+    fireEvent.change(screen.getByLabelText(/per page/i), { target: { value: '20' } });
+    expect(nav.replaced[nav.replaced.length - 1]).toBe('/staff/questions');
+    expect(lastFetchUrl()).toBe('/api/v1/staff/questions');
+    expect(screen.getByRole('button', { name: /previous/i })).toBeDisabled();
+    expect(screen.getByText('Page 1')).toBeInTheDocument();
+  });
+
+  it('20 → 10 → 20 round trip cannot resurrect the pre-resize pagination path', async () => {
+    mockFetchSequence(
+      apiList([ITEM_1], 'cursor-20-p2'),
+      apiList([ITEM_2], null),
+      apiList([ITEM_10A], null), // limit=10 fetch
+      apiList([ITEM_1], 'cursor-20-p2-again'), // limit=20 (default) fetch
+      apiList([ITEM_10A], null),
+    );
+    renderScreen();
+
+    expect(await screen.findByText('Q-aaaaaaaa')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /next/i }));
+    expect(await screen.findByText('Q-bbbbbbbb')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/per page/i), { target: { value: '10' } });
+    expect(await screen.findByText('Q-dddddddd')).toBeInTheDocument();
+    expect(screen.getByText('Page 1')).toBeInTheDocument();
+
+    // Round trip back to 20 without a reload — old history stays dead.
+    fireEvent.change(screen.getByLabelText(/per page/i), { target: { value: '20' } });
+    expect(nav.replaced[nav.replaced.length - 1]).toBe('/staff/questions');
+    expect(await screen.findByText('Q-aaaaaaaa')).toBeInTheDocument();
+    expect(screen.getByText('Page 1')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /previous/i })).toBeDisabled();
+
+    // The first Next at 20 mints a fresh path: page 2, not "page 3".
+    fireEvent.click(screen.getByRole('button', { name: /next/i }));
+    expect(lastFetchUrl()).toBe('/api/v1/staff/questions?cursor=cursor-20-p2-again');
+    expect(await screen.findByText('Q-dddddddd')).toBeInTheDocument();
+    expect(screen.getByText('Page 2')).toBeInTheDocument();
+  });
+
+  it('changing the page size after Previous and Next navigation still resets cleanly', async () => {
+    mockFetchSequence(
+      apiList([ITEM_1], 'cursor-p2'),
+      apiList([ITEM_2], 'cursor-p3'),
+      apiList([ITEM_1], 'cursor-p2'),
+      apiList([ITEM_2], 'cursor-p3'),
+      apiList([ITEM_10A], null), // limit=10 fetch
+    );
+    renderScreen();
+
+    expect(await screen.findByText('Q-aaaaaaaa')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /next/i }));
+    expect(await screen.findByText('Q-bbbbbbbb')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /previous/i }));
+    expect(await screen.findByText('Q-aaaaaaaa')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /next/i }));
+    expect(await screen.findByText('Q-bbbbbbbb')).toBeInTheDocument();
+    expect(screen.getByText('Page 2')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/per page/i), { target: { value: '10' } });
+    expect(await screen.findByText('Q-dddddddd')).toBeInTheDocument();
+    expect(screen.getByText('Page 1')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /previous/i })).toBeDisabled();
+  });
+
+  it('a stale cursor URL loaded after the page size changed cannot claim a page number', async () => {
+    // Simulate the pre-resize history: a 20-per-page stack holding the cursor.
+    const staleFingerprint = filterFingerprint(
+      parseQuestionBankQuery(new URLSearchParams('limit=20')),
+    );
+    writeCursorStack(staleFingerprint, ['cursor-minted-at-20']);
+
+    nav.params = new URLSearchParams('limit=10&cursor=cursor-minted-at-20');
+    mockFetchSequence(apiList([ITEM_3], null));
+    renderScreen();
+
+    // The URL passes through to the server verbatim — but the client does not
+    // pretend the position is a page; Previous stays unavailable.
+    expect(lastFetchUrl()).toBe('/api/v1/staff/questions?limit=10&cursor=cursor-minted-at-20');
+    expect(await screen.findByText('Q-cccccccc')).toBeInTheDocument();
+    expect(screen.getByText('Saved position')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /previous/i })).toBeDisabled();
+  });
+
+  it('a same-size stale cursor URL still restores its page when history matches', async () => {
+    // Control: same fingerprint (default size), history matches the URL.
+    const matching = filterFingerprint(parseQuestionBankQuery(new URLSearchParams('')));
+    writeCursorStack(matching, ['cursor-minted-at-20']);
+
+    nav.params = new URLSearchParams('cursor=cursor-minted-at-20');
+    mockFetchSequence(apiList([ITEM_3], null));
+    renderScreen();
+
+    expect(await screen.findByText('Q-cccccccc')).toBeInTheDocument();
+    expect(screen.getByText('Page 2')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /previous/i })).toBeEnabled();
+  });
+
+  it('Next after a page-size switch ignores storage written under the old size', async () => {
+    // Poison the default-size bucket with a stale path.
+    const staleFingerprint = filterFingerprint(
+      parseQuestionBankQuery(new URLSearchParams('limit=20')),
+    );
+    writeCursorStack(staleFingerprint, ['poisoned-a', 'poisoned-b']);
+
+    nav.params = new URLSearchParams('limit=10');
+    mockFetchSequence(apiList([ITEM_1], 'cursor-fresh-10'), apiList([ITEM_10A], null));
+    renderScreen();
+
+    expect(await screen.findByText('Q-aaaaaaaa')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /next/i }));
+    expect(nav.replaced[nav.replaced.length - 1]).toBe(
+      '/staff/questions?limit=10&cursor=cursor-fresh-10',
+    );
+    expect(await screen.findByText('Q-dddddddd')).toBeInTheDocument();
+    expect(screen.getByText('Page 2')).toBeInTheDocument();
+    // Previous goes back to page 1 of the 10-size walk — never into the poisoned bucket.
+    fireEvent.click(screen.getByRole('button', { name: /previous/i }));
+    expect(nav.replaced[nav.replaced.length - 1]).toBe('/staff/questions?limit=10');
+  });
+});
+
+describe('dependent taxonomy filters', () => {
+  const FULL =
+    'subjectId=bb100001&chapterId=cc100001&topicId=dd100001&boardId=ee100001&collegeId=ff100001&limit=10&cursor=cur-x';
+
+  it('changing the subject clears chapter and topic — URL, API params, chips and controls', async () => {
+    nav.params = new URLSearchParams(FULL);
+    mockFetchSequence(apiList([]), apiList([]));
+    renderScreen();
+
+    expect(await screen.findByLabelText(/^subject$/i)).toHaveValue('bb100001');
+    expect(screen.getByLabelText(/^chapter$/i)).toHaveValue('cc100001');
+    expect(screen.getByLabelText(/^topic$/i)).toHaveValue('dd100001');
+
+    fireEvent.change(screen.getByLabelText(/^subject$/i), { target: { value: 'a1000001' } });
+
+    const replaced = nav.replaced[nav.replaced.length - 1]!;
+    expect(replaced).toBe(
+      '/staff/questions?subjectId=a1000001&boardId=ee100001&collegeId=ff100001&limit=10',
+    );
+    expect(replaced).not.toContain('chapterId');
+    expect(replaced).not.toContain('topicId');
+    expect(replaced).not.toContain('cursor');
+    // API request matches the URL exactly.
+    expect(lastFetchUrl()).toBe(
+      '/api/v1/staff/questions?subjectId=a1000001&boardId=ee100001&collegeId=ff100001&limit=10',
+    );
+    // The visible controls follow the reset.
+    expect(screen.getByLabelText(/^chapter$/i)).toHaveValue('');
+    expect(screen.getByLabelText(/^topic$/i)).toHaveValue('');
+    // Active chips: Subject/Board/College remain, Chapter/Topic are gone.
+    expect(
+      screen.queryByRole('button', { name: /remove chapter filter/i }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /remove topic filter/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /remove subject filter/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /remove board filter/i })).toBeInTheDocument();
+  });
+
+  it('removing the subject also cascades to chapter and topic', async () => {
+    nav.params = new URLSearchParams(FULL);
+    mockFetchSequence(apiList([]), apiList([]));
+    renderScreen();
+
+    fireEvent.click(await screen.findByRole('button', { name: /remove subject filter/i }));
+    const replaced = nav.replaced[nav.replaced.length - 1]!;
+    expect(replaced).toBe('/staff/questions?boardId=ee100001&collegeId=ff100001&limit=10');
+    expect(screen.getByLabelText(/^chapter$/i)).toHaveValue('');
+    expect(screen.getByLabelText(/^topic$/i)).toHaveValue('');
+  });
+
+  it('changing the chapter clears only the topic and keeps the subject', async () => {
+    nav.params = new URLSearchParams(FULL);
+    mockFetchSequence(apiList([]), apiList([]));
+    renderScreen();
+
+    fireEvent.change(screen.getByLabelText(/^chapter$/i), { target: { value: 'c1c10001' } });
+
+    const replaced = nav.replaced[nav.replaced.length - 1]!;
+    expect(replaced).toContain('subjectId=bb100001');
+    expect(replaced).toContain('chapterId=c1c10001');
+    expect(replaced).not.toContain('topicId');
+    expect(lastFetchUrl()).toContain('chapterId=c1c10001');
+    expect(lastFetchUrl()).not.toContain('topicId');
+    expect(screen.getByLabelText(/^topic$/i)).toHaveValue('');
+    expect(screen.getByLabelText(/^subject$/i)).toHaveValue('bb100001');
+  });
+
+  it('changing the topic keeps both valid parents', async () => {
+    nav.params = new URLSearchParams(FULL);
+    mockFetchSequence(apiList([]), apiList([]));
+    renderScreen();
+
+    fireEvent.change(screen.getByLabelText(/^topic$/i), { target: { value: 'd2d20001' } });
+
+    const replaced = nav.replaced[nav.replaced.length - 1]!;
+    expect(replaced).toContain('subjectId=bb100001');
+    expect(replaced).toContain('chapterId=cc100001');
+    expect(replaced).toContain('topicId=d2d20001');
+    expect(lastFetchUrl()).toContain('topicId=d2d20001');
+    expect(screen.getByLabelText(/^subject$/i)).toHaveValue('bb100001');
+    expect(screen.getByLabelText(/^chapter$/i)).toHaveValue('cc100001');
+  });
+
+  it('unrelated filters (board, college) are untouched by a subject reset', async () => {
+    nav.params = new URLSearchParams(FULL);
+    mockFetchSequence(apiList([]), apiList([]));
+    renderScreen();
+
+    fireEvent.change(screen.getByLabelText(/^subject$/i), { target: { value: 'a1000001' } });
+    const replaced = nav.replaced[nav.replaced.length - 1]!;
+    expect(replaced).toContain('boardId=ee100001');
+    expect(replaced).toContain('collegeId=ff100001');
+    expect(lastFetchUrl()).toContain('boardId=ee100001');
+    expect(lastFetchUrl()).toContain('collegeId=ff100001');
+  });
+
+  it('restores subject → chapter → topic from the URL on a cold load (URL-driven)', async () => {
+    nav.params = new URLSearchParams(FULL);
+    mockFetchSequence(apiList([]));
+    renderScreen();
+
+    expect(await screen.findByLabelText(/^subject$/i)).toHaveValue('bb100001');
+    expect(screen.getByLabelText(/^chapter$/i)).toHaveValue('cc100001');
+    expect(screen.getByLabelText(/^topic$/i)).toHaveValue('dd100001');
+    expect(lastFetchUrl()).toBe(
+      '/api/v1/staff/questions?subjectId=bb100001&chapterId=cc100001&topicId=dd100001&boardId=ee100001&collegeId=ff100001&limit=10&cursor=cur-x',
+    );
+  });
+
+  it('browser back/forward restores dependent selections consistently', async () => {
+    nav.params = new URLSearchParams(FULL);
+    mockFetchSequence(apiList([]), apiList([]), apiList([]));
+    renderScreen();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+    // Forward in the app: pick the other subject (children are invalidated).
+    fireEvent.change(screen.getByLabelText(/^subject$/i), { target: { value: 'a1000001' } });
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(lastFetchUrl()).toContain('subjectId=a1000001');
+    expect(lastFetchUrl()).not.toContain('chapterId');
+
+    // Browser back: the pre-change URL — a consistent full selection — is restored.
+    nav.reset(FULL);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    expect(lastFetchUrl()).toBe(
+      '/api/v1/staff/questions?subjectId=bb100001&chapterId=cc100001&topicId=dd100001&boardId=ee100001&collegeId=ff100001&limit=10&cursor=cur-x',
+    );
+    expect(screen.getByLabelText(/^subject$/i)).toHaveValue('bb100001');
+    expect(screen.getByLabelText(/^chapter$/i)).toHaveValue('cc100001');
+    expect(screen.getByLabelText(/^topic$/i)).toHaveValue('dd100001');
+
+    // Browser forward again: the other subject, with children still cleared.
+    nav.reset('boardId=ee100001&collegeId=ff100001&subjectId=a1000001&limit=10');
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(4));
+    expect(screen.getByLabelText(/^subject$/i)).toHaveValue('a1000001');
+    expect(screen.getByLabelText(/^chapter$/i)).toHaveValue('');
+    expect(screen.getByLabelText(/^topic$/i)).toHaveValue('');
   });
 });
