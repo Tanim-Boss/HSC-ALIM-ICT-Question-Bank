@@ -5,7 +5,11 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { Prisma } from '@/lib/generated/prisma/client';
 import { getPrisma } from '@/lib/db';
 import { DomainError } from '@/server/shared/errors';
-import { enforceRateLimit, type RateLimiterPort } from '@/server/shared/rate-limit';
+import {
+  enforceRateLimit,
+  type RateLimitDecision,
+  type RateLimiterPort,
+} from '@/server/shared/rate-limit';
 import { PostgresRateLimiter } from '@/server/shared/postgres-rate-limiter';
 import { PrismaPostgresRateLimitCounterStore } from '@/server/shared/postgres-rate-limit-store';
 import {
@@ -13,6 +17,10 @@ import {
   staffWriteRejectionResponse,
   writeRejection,
 } from '@/server/questions/write-api/errors';
+import { loadStaffWriteComposition } from '@/server/questions/write-api/composition';
+import { guardStaffWriteRequest } from '@/server/questions/write-api/guard';
+import { STAFF_WRITE_ENV } from '@/server/questions/write-api/transport-config';
+import { PERSISTENT_RATE_LIMIT_ENV } from '@/server/shared/persistent-rate-limit-config';
 
 type Namespace = 'staff-write-ip' | 'staff-write-actor-action';
 
@@ -497,4 +505,484 @@ describeDb('Phase 04L — PostgreSQL persistent rate limiter', () => {
     `;
     expect(remaining[0]?.count).toBe(1n);
   }, 20_000);
+
+  it('consumes the maximum approved 24-hour window and bounds denied Retry-After within the window duration', async () => {
+    const windowMs = 86_400_000;
+    const maxRetrySeconds = windowMs / 1_000;
+    await waitForFreshWindow(windowMs, 5_000);
+
+    const key = `ip:max-window:${randomUUID()}`;
+    const keyHash = keyHashFor('staff-write-ip', key);
+    const fixedWindow = limiter({
+      limit: 1,
+      windowMs,
+      statementTimeoutMs: 5_000,
+      cleanupBatchSize: 50,
+    });
+
+    try {
+      expect(await fixedWindow.consume({ key })).toEqual({ outcome: 'allowed' });
+
+      const rows = await prisma.$queryRaw<
+        Array<{ window_ms: bigint; window_start: Date; window_end: Date; count: bigint }>
+      >`
+        SELECT window_ms, window_start, window_end, count
+        FROM rate_limit_counters
+        WHERE key_hash = ${keyHash}
+      `;
+      expect(rows).toHaveLength(1);
+      const row = rows[0];
+      expect(row).toBeDefined();
+      if (!row) return;
+      expect(row.window_ms).toBe(86_400_000n);
+      expect(row.count).toBe(1n);
+      expect(row.window_end.getTime() - row.window_start.getTime()).toBe(windowMs);
+
+      const denied = await fixedWindow.consume({ key });
+      expect(denied.outcome).toBe('denied');
+      const retry = denied.outcome === 'denied' ? denied.retryAfterSeconds : undefined;
+      expect(retry).toBeDefined();
+      if (retry === undefined) return;
+      expect(Number.isSafeInteger(retry)).toBe(true);
+      expect(retry).toBeGreaterThan(0);
+      expect(retry).toBeLessThanOrEqual(maxRetrySeconds);
+
+      const stageBResponse = staffWriteRejectionResponse(
+        writeRejection('limiter_denied', { retryAfterSeconds: retry }),
+        'test-request-id',
+        '/test',
+      );
+      expect(stageBResponse.status).toBe(429);
+      const stageBRetry = Number(stageBResponse.headers.get('Retry-After'));
+      expect(stageBRetry).toBe(retry);
+      expect(stageBRetry).toBeLessThanOrEqual(maxRetrySeconds);
+
+      const port: RateLimiterPort = { consume: async () => denied };
+      let stageEError: unknown;
+      try {
+        await enforceRateLimit(port, { key: 'actor:test:question.publish' });
+      } catch (error) {
+        stageEError = error;
+      }
+      expect(stageEError).toBeInstanceOf(DomainError);
+      const stageEResponse = staffWriteErrorResponse(stageEError, 'test-request-id', '/test');
+      expect(stageEResponse.status).toBe(429);
+      const stageERetry = Number(stageEResponse.headers.get('Retry-After'));
+      expect(stageERetry).toBe(retry);
+      expect(stageERetry).toBeLessThanOrEqual(maxRetrySeconds);
+    } finally {
+      await prisma.$executeRaw`DELETE FROM rate_limit_counters WHERE key_hash = ${keyHash}`;
+    }
+  }, 20_000);
+
+  it('enforces the minimum approved 1-second window accurately across its boundary', async () => {
+    const windowMs = 1_000;
+    await waitForFreshWindow(windowMs, 800);
+
+    const key = `ip:min-window:${randomUUID()}`;
+    const keyHash = keyHashFor('staff-write-ip', key);
+    const fixedWindow = limiter({
+      limit: 1,
+      windowMs,
+      statementTimeoutMs: 2_000,
+      cleanupBatchSize: 50,
+    });
+
+    try {
+      expect(await fixedWindow.consume({ key })).toEqual({ outcome: 'allowed' });
+
+      const denied = await fixedWindow.consume({ key });
+      expect(denied).toEqual({ outcome: 'denied', retryAfterSeconds: 1 });
+
+      const firstRows = await prisma.$queryRaw<
+        Array<{ window_ms: bigint; window_start: Date; window_end: Date; count: bigint }>
+      >`
+        SELECT window_ms, window_start, window_end, count
+        FROM rate_limit_counters
+        WHERE key_hash = ${keyHash}
+      `;
+      expect(firstRows).toHaveLength(1);
+      const firstRow = firstRows[0];
+      expect(firstRow).toBeDefined();
+      if (!firstRow) return;
+      expect(firstRow.window_ms).toBe(1_000n);
+      expect(firstRow.count).toBe(2n);
+      expect(firstRow.window_end.getTime() - firstRow.window_start.getTime()).toBe(windowMs);
+
+      for (;;) {
+        const clockRows = await prisma.$queryRaw<Array<{ past: boolean }>>`
+          SELECT clock_timestamp() > (${firstRow.window_end.toISOString()}::timestamptz(3) + interval '25 milliseconds') AS past
+        `;
+        if (clockRows[0]?.past) break;
+        await delay(25);
+      }
+
+      expect(await fixedWindow.consume({ key })).toEqual({ outcome: 'allowed' });
+
+      const nextRows = await prisma.$queryRaw<Array<{ window_start: Date; count: bigint }>>`
+        SELECT window_start, count
+        FROM rate_limit_counters
+        WHERE key_hash = ${keyHash}
+        ORDER BY window_start
+      `;
+      expect(nextRows).toHaveLength(1);
+      expect(nextRows[0]?.count).toBe(1n);
+      expect(nextRows[0]?.window_start.getTime()).toBeGreaterThan(firstRow.window_start.getTime());
+    } finally {
+      await prisma.$executeRaw`DELETE FROM rate_limit_counters WHERE key_hash = ${keyHash}`;
+    }
+  }, 15_000);
+
+  it('handles the maximum approved cleanup batch of 50 while remaining bounded and skipping locked rows', async () => {
+    const runId = randomUUID();
+    const baseEpochMs = Date.UTC(2000, 0, 1, 0, 0, 0);
+    const expiredHashes = Array.from({ length: 65 }, (_, index) =>
+      keyHashFor('staff-write-ip', `batch50:${runId}:expired:${index}`),
+    );
+    const expiredHexes = expiredHashes.map((hash) => hash.toString('hex'));
+    const windowStarts = expiredHashes.map((_, index) =>
+      new Date(baseEpochMs + index * 1_000).toISOString(),
+    );
+    const windowEnds = expiredHashes.map((_, index) =>
+      new Date(baseEpochMs + (index + 1) * 1_000).toISOString(),
+    );
+    const activeKey = `batch50:${runId}:active`;
+    const activeHash = keyHashFor('staff-write-ip', activeKey);
+    const allHexes = [...expiredHexes, activeHash.toString('hex')];
+
+    const batchLimiter = limiter({
+      limit: 5,
+      windowMs: 60_000,
+      statementTimeoutMs: 5_000,
+      cleanupBatchSize: 50,
+    });
+
+    try {
+      await prisma.$executeRawUnsafe(
+        `
+        INSERT INTO rate_limit_counters (key_hash, window_ms, window_start, window_end, count)
+        SELECT decode(h, 'hex'), 1000, ws::timestamptz(3), we::timestamptz(3), 1
+        FROM UNNEST($1::text[], $2::text[], $3::text[]) AS t(h, ws, we)
+        `,
+        expiredHexes,
+        windowStarts,
+        windowEnds,
+      );
+
+      let releaseHold!: () => void;
+      let holdAcquired!: () => void;
+      const holdGate = new Promise<void>((resolve) => {
+        releaseHold = resolve;
+      });
+      const acquired = new Promise<void>((resolve) => {
+        holdAcquired = resolve;
+      });
+      let holdTxError: unknown;
+      const holdTx = prisma.$transaction(
+        async (tx: Prisma.TransactionClient) => {
+          try {
+            await tx.$queryRawUnsafe(
+              'SELECT 1 FROM rate_limit_counters WHERE key_hash = $1 FOR UPDATE',
+              expiredHashes[0],
+            );
+            holdAcquired();
+          } catch (error) {
+            holdTxError = error;
+            throw error;
+          }
+          await holdGate;
+          return 'released' as const;
+        },
+        { timeout: 15_000, maxWait: 5_000 },
+      );
+
+      try {
+        const holdState = await Promise.race([
+          acquired.then(() => 'acquired' as const),
+          delay(9_000).then(() => 'hold-timeout' as const),
+        ]);
+        if (holdState !== 'acquired') {
+          throw new Error(
+            `batch-50 hold transaction did not acquire the row lock in time: ${String(
+              (holdTxError as Error | undefined)?.message ?? 'no error captured',
+            )}`,
+          );
+        }
+
+        const pass1 = await Promise.race([
+          batchLimiter.consume({ key: activeKey }),
+          delay(4_500).then(() => 'blocked' as const),
+        ]);
+        expect(pass1).toEqual({ outcome: 'allowed' });
+      } finally {
+        releaseHold();
+        await holdTx;
+      }
+
+      const afterPass1 = await prisma.$queryRawUnsafe<Array<{ hex: string }>>(
+        `SELECT encode(key_hash, 'hex') AS hex FROM rate_limit_counters WHERE encode(key_hash, 'hex') = ANY($1::text[])`,
+        expiredHexes,
+      );
+      const survivingSet1 = new Set(afterPass1.map((row: { hex: string }) => row.hex));
+      // Locked index 0 (skipped by SKIP LOCKED) + indices 51..64 (outside LIMIT 50) = 15 rows.
+      expect(survivingSet1.size).toBe(15);
+      expect(survivingSet1.has(expiredHexes[0] ?? '')).toBe(true);
+      for (let index = 1; index <= 50; index += 1) {
+        expect(survivingSet1.has(expiredHexes[index] ?? '')).toBe(false);
+      }
+      for (let index = 51; index < 65; index += 1) {
+        expect(survivingSet1.has(expiredHexes[index] ?? '')).toBe(true);
+      }
+
+      const activeRows = await prisma.$queryRaw<Array<{ count: bigint }>>`
+        SELECT count FROM rate_limit_counters WHERE key_hash = ${activeHash}
+      `;
+      expect(activeRows).toHaveLength(1);
+      expect(activeRows[0]?.count).toBe(1n);
+
+      expect(await batchLimiter.consume({ key: activeKey })).toEqual({ outcome: 'allowed' });
+      const afterPass2 = await prisma.$queryRawUnsafe<Array<{ count: bigint }>>(
+        `SELECT count(*)::bigint AS count FROM rate_limit_counters WHERE encode(key_hash, 'hex') = ANY($1::text[])`,
+        expiredHexes,
+      );
+      expect(afterPass2[0]?.count).toBe(0n);
+    } finally {
+      await prisma.$executeRawUnsafe(
+        `DELETE FROM rate_limit_counters WHERE encode(key_hash, 'hex') = ANY($1::text[])`,
+        allHexes,
+      );
+    }
+  }, 25_000);
+
+  it('fails closed on a cleanup statement timeout/transaction abort without deleting expired rows or allowing writes', async () => {
+    const runId = randomUUID();
+    const expiredKey = `cleanup-abort:expired:${runId}`;
+    const expiredHash = keyHashFor('staff-write-ip', expiredKey);
+    const writeKey = `cleanup-abort:write:${runId}`;
+    const writeHash = keyHashFor('staff-write-ip', writeKey);
+    const expiredStart = new Date(Date.UTC(2000, 0, 1, 0, 0, 0));
+    const expiredEnd = new Date(Date.UTC(2000, 0, 1, 0, 0, 1));
+
+    try {
+      await prisma.$executeRaw`
+        INSERT INTO rate_limit_counters (key_hash, window_ms, window_start, window_end, count)
+        VALUES (${expiredHash}, 1000, ${expiredStart}, ${expiredEnd}, 1)
+      `;
+
+      let releaseHold!: () => void;
+      let holdAcquired!: () => void;
+      const holdGate = new Promise<void>((resolve) => {
+        releaseHold = resolve;
+      });
+      const acquired = new Promise<void>((resolve) => {
+        holdAcquired = resolve;
+      });
+      let holdTxError: unknown;
+      const holdTx = prisma.$transaction(
+        async (tx: Prisma.TransactionClient) => {
+          try {
+            await tx.$executeRaw`LOCK TABLE rate_limit_counters IN EXCLUSIVE MODE`;
+            holdAcquired();
+          } catch (error) {
+            holdTxError = error;
+            throw error;
+          }
+          await holdGate;
+          return 'released' as const;
+        },
+        { timeout: 15_000, maxWait: 5_000 },
+      );
+
+      let decision: RateLimitDecision | undefined;
+      try {
+        const holdState = await Promise.race([
+          acquired.then(() => 'acquired' as const),
+          delay(9_000).then(() => 'hold-timeout' as const),
+        ]);
+        if (holdState !== 'acquired') {
+          throw new Error(
+            `lock hold transaction did not acquire EXCLUSIVE lock in time: ${String(
+              (holdTxError as Error | undefined)?.message ?? 'no error captured',
+            )}`,
+          );
+        }
+
+        decision = await limiter({
+          limit: 10,
+          windowMs: 60_000,
+          statementTimeoutMs: 1_000,
+          cleanupBatchSize: 50,
+        }).consume({ key: writeKey });
+      } finally {
+        releaseHold();
+        await holdTx;
+      }
+
+      expect(decision).toEqual({ outcome: 'unavailable' });
+      if (decision === undefined) return;
+      const lockedDecision = decision;
+
+      const stageBResponse = staffWriteRejectionResponse(
+        writeRejection('limiter_unavailable'),
+        'test-request-id',
+        '/test',
+      );
+      expect(stageBResponse.status).toBe(503);
+
+      let stageEError: unknown;
+      try {
+        await enforceRateLimit(
+          { consume: async () => lockedDecision },
+          { key: 'actor:test:question.publish' },
+        );
+      } catch (error) {
+        stageEError = error;
+      }
+      expect(stageEError).toBeInstanceOf(DomainError);
+      expect((stageEError as DomainError).code).toBe('RATE_LIMIT_UNAVAILABLE');
+      const stageEResponse = staffWriteErrorResponse(stageEError, 'test-request-id', '/test');
+      expect(stageEResponse.status).toBe(503);
+
+      const expiredRemaining = await prisma.$queryRaw<Array<{ count: bigint }>>`
+        SELECT count(*)::bigint AS count FROM rate_limit_counters WHERE key_hash = ${expiredHash}
+      `;
+      expect(expiredRemaining[0]?.count).toBe(1n);
+
+      const writeRows = await prisma.$queryRaw<Array<{ count: bigint }>>`
+        SELECT count(*)::bigint AS count FROM rate_limit_counters WHERE key_hash = ${writeHash}
+      `;
+      expect(writeRows[0]?.count).toBe(0n);
+    } finally {
+      await prisma.$executeRaw`
+        DELETE FROM rate_limit_counters WHERE key_hash IN (${expiredHash}, ${writeHash})
+      `;
+    }
+  }, 20_000);
+
+  it('composes real Stage B and Stage E PostgreSQL limiters at approved T3 bounds and fails closed when out of bounds', async () => {
+    const suffix1 = randomUUID().slice(0, 3);
+    const suffix2 = randomUUID().slice(0, 3);
+    const clientIp = `2001:db8:1${suffix1}:1${suffix2}::1`;
+    const actorKey = `actor:${randomUUID()}:question.publish`;
+    const ipHash = keyHashFor('staff-write-ip', `ip:${clientIp}`);
+    const actorHash = keyHashFor('staff-write-actor-action', actorKey);
+
+    const baseEnv: Record<string, string> = {
+      DATABASE_URL: DATABASE_URL as string,
+      [STAFF_WRITE_ENV.trustedOrigins]: 'https://atlas.test',
+      [STAFF_WRITE_ENV.trustedHosts]: 'atlas.test',
+      [STAFF_WRITE_ENV.maxBodyBytes]: '4096',
+      [STAFF_WRITE_ENV.trustedProxyHops]: '1',
+      [PERSISTENT_RATE_LIMIT_ENV.keySecret]: KEY_SECRET,
+      [PERSISTENT_RATE_LIMIT_ENV.ipLimit]: '1',
+      [PERSISTENT_RATE_LIMIT_ENV.ipWindowMs]: '86400000',
+      [PERSISTENT_RATE_LIMIT_ENV.actorLimit]: '1',
+      [PERSISTENT_RATE_LIMIT_ENV.actorWindowMs]: '1000',
+      [PERSISTENT_RATE_LIMIT_ENV.statementTimeoutMs]: '5000',
+      [PERSISTENT_RATE_LIMIT_ENV.cleanupBatchSize]: '50',
+    };
+
+    const makeStageRequest = () =>
+      new Request('https://atlas.test/api/v1/staff/questions', {
+        method: 'POST',
+        headers: {
+          host: 'atlas.test',
+          origin: 'https://atlas.test',
+          'sec-fetch-site': 'same-origin',
+          'content-type': 'application/json',
+          'x-forwarded-for': clientIp,
+        },
+        body: '{"ok":true}',
+      });
+
+    try {
+      const composed = loadStaffWriteComposition({ env: baseEnv });
+      expect(composed.ok).toBe(true);
+      if (!composed.ok) return;
+      expect(composed.composition.guard.ipLimiter).toBeInstanceOf(PostgresRateLimiter);
+      expect(composed.composition.actorLimiter).toBeInstanceOf(PostgresRateLimiter);
+
+      await waitForFreshWindow(86_400_000, 5_000);
+      const stageBAllow = await guardStaffWriteRequest(
+        makeStageRequest(),
+        composed.composition.guard,
+      );
+      expect(stageBAllow.ok).toBe(true);
+
+      const stageBDeny = await guardStaffWriteRequest(
+        makeStageRequest(),
+        composed.composition.guard,
+      );
+      expect(stageBDeny.ok).toBe(false);
+      if (!stageBDeny.ok) {
+        expect(stageBDeny.rejection.code).toBe('RATE_LIMITED');
+        expect(stageBDeny.rejection.status).toBe(429);
+        expect(stageBDeny.rejection.retryAfterSeconds).toBeGreaterThan(0);
+        expect(stageBDeny.rejection.retryAfterSeconds).toBeLessThanOrEqual(86_400);
+        const res = staffWriteRejectionResponse(
+          stageBDeny.rejection,
+          stageBDeny.requestId,
+          '/api/v1/staff/questions',
+        );
+        expect(res.status).toBe(429);
+        expect(Number(res.headers.get('Retry-After'))).toBeLessThanOrEqual(86_400);
+      }
+
+      await waitForFreshWindow(1_000, 800);
+      await expect(
+        enforceRateLimit(composed.composition.actorLimiter, { key: actorKey }),
+      ).resolves.toBeUndefined();
+
+      let actorDenyError: unknown;
+      try {
+        await enforceRateLimit(composed.composition.actorLimiter, { key: actorKey });
+      } catch (error) {
+        actorDenyError = error;
+      }
+      expect(actorDenyError).toBeInstanceOf(DomainError);
+      expect((actorDenyError as DomainError).code).toBe('RATE_LIMITED');
+      expect((actorDenyError as DomainError).retryAfterSeconds).toBe(1);
+      const stageERes = staffWriteErrorResponse(
+        actorDenyError,
+        'test-request-id',
+        '/api/v1/staff/questions',
+      );
+      expect(stageERes.status).toBe(429);
+      expect(stageERes.headers.get('Retry-After')).toBe('1');
+
+      // Out-of-bounds T3 values invalidate composition so both Stage B and Stage E fail closed (503).
+      for (const [badKey, badVal] of [
+        [PERSISTENT_RATE_LIMIT_ENV.ipLimit, '1001'],
+        [PERSISTENT_RATE_LIMIT_ENV.ipWindowMs, '86400001'],
+        [PERSISTENT_RATE_LIMIT_ENV.statementTimeoutMs, '5001'],
+        [PERSISTENT_RATE_LIMIT_ENV.cleanupBatchSize, '51'],
+      ] as const) {
+        const invalidComposed = loadStaffWriteComposition({
+          env: { ...baseEnv, [badKey]: badVal },
+        });
+        expect(invalidComposed.ok).toBe(true);
+        if (!invalidComposed.ok) continue;
+        expect(invalidComposed.composition.guard.ipLimiter).toBeUndefined();
+        expect(invalidComposed.composition.actorLimiter).toBeUndefined();
+
+        const stageBFailClosed = await guardStaffWriteRequest(
+          makeStageRequest(),
+          invalidComposed.composition.guard,
+        );
+        expect(stageBFailClosed.ok).toBe(false);
+        if (!stageBFailClosed.ok) {
+          expect(stageBFailClosed.rejection.code).toBe('RATE_LIMIT_UNAVAILABLE');
+          expect(stageBFailClosed.rejection.status).toBe(503);
+        }
+
+        await expect(
+          enforceRateLimit(invalidComposed.composition.actorLimiter, { key: actorKey }),
+        ).rejects.toMatchObject({ code: 'RATE_LIMIT_UNAVAILABLE' });
+      }
+    } finally {
+      await prisma.$executeRaw`
+        DELETE FROM rate_limit_counters WHERE key_hash IN (${ipHash}, ${actorHash})
+      `;
+    }
+  }, 25_000);
 });

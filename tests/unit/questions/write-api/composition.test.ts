@@ -25,7 +25,7 @@ const PERSISTENT_ENV: Record<string, string> = {
   [PERSISTENT_RATE_LIMIT_ENV.ipWindowMs]: '30000',
   [PERSISTENT_RATE_LIMIT_ENV.actorLimit]: '4',
   [PERSISTENT_RATE_LIMIT_ENV.actorWindowMs]: '60000',
-  [PERSISTENT_RATE_LIMIT_ENV.statementTimeoutMs]: '800',
+  [PERSISTENT_RATE_LIMIT_ENV.statementTimeoutMs]: '1500',
   [PERSISTENT_RATE_LIMIT_ENV.cleanupBatchSize]: '12',
 };
 
@@ -50,6 +50,30 @@ describe('Phase 04L composition', () => {
     expect(actorLimiter).toBeInstanceOf(PostgresRateLimiter);
     expect(ipLimiter).not.toBe(actorLimiter);
   });
+
+  it.each([
+    [PERSISTENT_RATE_LIMIT_ENV.ipLimit, '0'],
+    [PERSISTENT_RATE_LIMIT_ENV.ipLimit, '1001'],
+    [PERSISTENT_RATE_LIMIT_ENV.ipWindowMs, '999'],
+    [PERSISTENT_RATE_LIMIT_ENV.ipWindowMs, '86400001'],
+    [PERSISTENT_RATE_LIMIT_ENV.actorLimit, '1001'],
+    [PERSISTENT_RATE_LIMIT_ENV.actorWindowMs, '86400001'],
+    [PERSISTENT_RATE_LIMIT_ENV.statementTimeoutMs, '800'],
+    [PERSISTENT_RATE_LIMIT_ENV.statementTimeoutMs, '5001'],
+    [PERSISTENT_RATE_LIMIT_ENV.cleanupBatchSize, '51'],
+    [PERSISTENT_RATE_LIMIT_ENV.ipLimit, '008'],
+  ])(
+    'fails closed (leaves both limiters absent) when %s is out of bounds or non-canonical (%j)',
+    (key, value) => {
+      const result = loadStaffWriteComposition({
+        env: { ...PERSISTENT_ENV, [key]: value },
+      });
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.composition.guard.ipLimiter).toBeUndefined();
+      expect(result.composition.actorLimiter).toBeUndefined();
+    },
+  );
 
   it('does not fill a missing explicitly injected test port from production configuration', () => {
     const result = loadStaffWriteComposition({ env: PERSISTENT_ENV, ipLimiter: fakeLimiter });
