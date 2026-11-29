@@ -611,7 +611,7 @@ describeDb('Phase 04L — PostgreSQL persistent rate limiter', () => {
 
       for (;;) {
         const clockRows = await prisma.$queryRaw<Array<{ past: boolean }>>`
-          SELECT clock_timestamp() > ${firstRow.window_end} + interval '25 milliseconds' AS past
+          SELECT clock_timestamp() > (${firstRow.window_end.toISOString()}::timestamptz(3) + interval '25 milliseconds') AS past
         `;
         if (clockRows[0]?.past) break;
         await delay(25);
