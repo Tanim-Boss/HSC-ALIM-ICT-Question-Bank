@@ -17,6 +17,8 @@ This addendum records the state of the technical findings after the Phase 04N re
 - **G-1 — FAILED and unresolved.** Untouched; not weakened, skipped, bypassed or re-scored.
 - The overall operational readiness verdict remains **BLOCKED — TECHNICAL REMEDIATION REQUIRED**; it is **not** changed to READY by this addendum. No migration, deployment, activation or workflow dispatch occurred.
 
+**CI note (2026-11-29):** on PR #33, the Phase 04A integration job against real PostgreSQL 16, the unit/typecheck/lint job, the production build, and the Phase 03 browser smoke all reported green. CI evidence does not by itself close T1: T1 remains pending independent review, and this CI outcome does not modify G-1, does not authorize migration/deployment/activation, and does not change the verdict.
+
 ## Executive verdict
 
 **BLOCKED — TECHNICAL REMEDIATION REQUIRED**
