@@ -5,8 +5,11 @@
  *
  * OD-17 (`docs/api/od-17-api-wire-contract-decision-brief.md`) §9 fixes one
  * stable JSON error envelope and a status mapping for the existing domain
- * vocabulary. This module is the ONE place that translation happens, so both
- * Route Handlers cannot drift apart.
+ * vocabulary. Since Phase 04J the envelope, the no-store headers and the status
+ * table are defined once in `server/shared/http.ts` and shared with the staff
+ * write transport guard, so the read and write slices cannot drift apart. This
+ * module remains the read routes' single translation site and re-exports the
+ * primitives those routes import.
  *
  * What this module deliberately does NOT do
  * -----------------------------------------
@@ -16,12 +19,13 @@
  *     TRANSPORT codes with no `DomainError` counterpart.
  *   · It does not change any domain semantic. An error keeps its code and its
  *     user-safe message; only the HTTP status is attached.
- *   · It does not map domain codes that these two GET routes cannot produce.
- *     OD-17 §9 explicitly warns that "other named `*_CONFLICT` and invariant
- *     codes require an explicit status table; do not assume every domain code
- *     has this mapping". An unmapped code is therefore treated as an unexpected
- *     failure — logged and answered with a generic 500 — rather than guessed
- *     into a status a caller might act on.
+ *   · It does not guess a status for an unmapped domain code. OD-17 §9
+ *     explicitly warns that "other named `*_CONFLICT` and invariant codes
+ *     require an explicit status table; do not assume every domain code has
+ *     this mapping", so an unmapped code is treated as an unexpected failure —
+ *     logged and answered with a generic 500 — rather than guessed.
+ *   · It does not emit `Retry-After` unless the error carries a truthful,
+ *     validated retry duration (`retryAfterHeaderFor`). No wait is invented.
  *
  * Leak rules (OD-17 §9, §11): the response body never carries SQL, driver text,
  * constraint names, stack traces, internal paths, secrets or authorization
@@ -30,41 +34,32 @@
  */
 
 import { DomainError, type DomainErrorCode } from '@/server/shared/errors';
-import { describeError, logger, newRequestId } from '@/server/shared/logger';
+import {
+  MAX_ERROR_MESSAGE_LENGTH,
+  NO_STORE_CACHE_CONTROL,
+  REQUEST_ID_HEADER,
+  errorEnvelope,
+  jsonResponse,
+  newRequestId,
+  responseHeaders,
+  retryAfterHeaderFor,
+  statusForDomainCode,
+  truncateMessage,
+  type ApiErrorEnvelopeBase,
+} from '@/server/shared/http';
+import { describeError, logger } from '@/server/shared/logger';
 
+/**
+ * Re-exported so the read routes keep one import site. The primitives
+ * themselves live in `server/shared/http.ts` because the Phase 04J write
+ * transport projects the same envelope and the same no-store headers; a second
+ * copy would be a second policy.
+ */
 export { newRequestId };
-
-/** Stack traces, SQL and connection text never reach a client. */
-const MAX_ERROR_MESSAGE_LENGTH = 500;
+export { NO_STORE_CACHE_CONTROL, REQUEST_ID_HEADER, responseHeaders, jsonResponse };
 
 /** What a caller sees when nothing safe can be said. */
 const INTERNAL_ERROR_MESSAGE = 'The request could not be completed.';
-
-/**
- * The status table OD-17 §9 approves, restricted to the codes these read
- * boundaries can actually raise:
- *
- * | Domain code          | Status | Why it is reachable here                       |
- * |----------------------|-------:|------------------------------------------------|
- * | `UNAUTHENTICATED`    |    401 | `requireActor()` — no verified Supabase session |
- * | `INACTIVE`           |    403 | `requireActor()` — deactivated profile          |
- * | `FORBIDDEN`          |    403 | `authorize(…, 'question.read_staff')`           |
- * | `NOT_FOUND`          |    404 | `getQuestionForStaff` — absent question         |
- * | `VALIDATION_FAILED`  |    422 | Zod input validation (filters, id, cursor)      |
- * | `CONFLICT`           |    409 | approved mapping; stale-write code is a write concern, so an unexpected read-path `CONFLICT` keeps its meaning |
- *
- * `RATE_LIMITED` (429) is absent on purpose: no limiter is implemented and no
- * thresholds or provider are approved (OD-17 §13), so this build cannot emit
- * it. Publishing a 429 without a real limiter would be a claim, not a control.
- */
-const STATUS_BY_DOMAIN_CODE: Partial<Record<DomainErrorCode, number>> = {
-  UNAUTHENTICATED: 401,
-  INACTIVE: 403,
-  FORBIDDEN: 403,
-  NOT_FOUND: 404,
-  CONFLICT: 409,
-  VALIDATION_FAILED: 422,
-};
 
 /**
  * A malformed HTTP request: an unparseable URL, an unsupported query parameter,
@@ -85,46 +80,20 @@ export class TransportError extends Error {
   }
 }
 
-/** The OD-17 §9 error envelope. Exactly these three keys. */
-export interface ApiErrorEnvelope {
-  readonly error: {
-    readonly code: DomainErrorCode | 'INVALID_REQUEST' | 'INTERNAL_ERROR';
-    readonly message: string;
-    readonly requestId: string;
-  };
-}
+/** The OD-17 §9 error envelope. Exactly these three keys, plus optional details. */
+export type ApiErrorEnvelope = ApiErrorEnvelopeBase<
+  DomainErrorCode | 'INVALID_REQUEST' | 'INTERNAL_ERROR'
+>;
 
-/** Every response — success or failure — forbids shared/public caching. */
-export const NO_STORE_CACHE_CONTROL = 'private, no-store';
-
-/** Header carrying the per-request correlation id. */
-export const REQUEST_ID_HEADER = 'X-Request-Id';
-
-/** The headers every response from these routes carries. */
-export function responseHeaders(requestId: string): Headers {
-  return new Headers({
-    'Cache-Control': NO_STORE_CACHE_CONTROL,
-    [REQUEST_ID_HEADER]: requestId,
-  });
-}
-
-/** A JSON success response with the mandatory private/no-store headers. */
-export function jsonResponse(body: unknown, status: number, requestId: string): Response {
-  return Response.json(body, { status, headers: responseHeaders(requestId) });
-}
-
-function truncate(message: string): string {
-  return message.length > MAX_ERROR_MESSAGE_LENGTH
-    ? `${message.slice(0, MAX_ERROR_MESSAGE_LENGTH)}…`
-    : message;
-}
+/** Kept for callers that referenced the old constant; the value is shared. */
+export const MAX_MESSAGE_LENGTH = MAX_ERROR_MESSAGE_LENGTH;
 
 function envelope(
-  code: ApiErrorEnvelope['error']['code'],
+  code: DomainErrorCode | 'INVALID_REQUEST' | 'INTERNAL_ERROR',
   message: string,
   requestId: string,
 ): ApiErrorEnvelope {
-  return { error: { code, message: truncate(message), requestId } };
+  return errorEnvelope(code, truncateMessage(message), requestId);
 }
 
 /**
@@ -142,7 +111,10 @@ function boundaryRequestIdOf(error: unknown): string | undefined {
  *
  * `route` is a fixed literal supplied by the handler (e.g.
  * `'GET /api/v1/staff/questions'`) — never caller input — so log lines stay
- * safe and greppable.
+ * safe and greppable. The domain-code → status table now lives in
+ * `server/shared/http.ts` and includes `RATE_LIMITED` (429) and
+ * `RATE_LIMIT_UNAVAILABLE` (503) for the Phase 04J write transport; the read
+ * path itself never emits either.
  */
 export function errorResponse(error: unknown, requestId: string, route: string): Response {
   if (error instanceof TransportError) {
@@ -150,11 +122,17 @@ export function errorResponse(error: unknown, requestId: string, route: string):
   }
 
   if (error instanceof DomainError) {
-    const status = STATUS_BY_DOMAIN_CODE[error.code];
+    const status = statusForDomainCode(error.code);
     if (status !== undefined) {
       // The domain message is user-safe by contract (no SQL, no index names,
       // no driver text) — see `DomainErrorInit` in server/shared/errors.ts.
-      return jsonResponse(envelope(error.code, error.message, requestId), status, requestId);
+      const retryAfter = retryAfterHeaderFor(error);
+      return jsonResponse(
+        envelope(error.code, error.message, requestId),
+        status,
+        requestId,
+        retryAfter === undefined ? undefined : { 'Retry-After': retryAfter },
+      );
     }
     // A domain code with no approved HTTP status. OD-17 §9: do not guess.
     logger.error('staff_read_api.unmapped_domain_error', {

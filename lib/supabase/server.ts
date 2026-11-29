@@ -2,6 +2,7 @@ import 'server-only';
 
 import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
+import { SUPABASE_AUTH_COOKIE_OPTIONS } from '@/lib/supabase/cookie-policy';
 import { getSupabaseConfig } from '@/lib/supabase/shared';
 
 /**
@@ -23,6 +24,10 @@ export async function createClient() {
   const cookieStore = await cookies();
 
   return createServerClient(config.url, config.anonKey, {
+    // Phase 04J: Secure, HttpOnly, SameSite=Lax, host-only (no Domain).
+    // The library defaults are httpOnly:false with no `secure` attribute, which
+    // is not a defensible basis for a cookie-authenticated write API.
+    cookieOptions: SUPABASE_AUTH_COOKIE_OPTIONS,
     cookies: {
       getAll() {
         return cookieStore.getAll();

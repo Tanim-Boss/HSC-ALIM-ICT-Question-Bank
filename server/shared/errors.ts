@@ -91,7 +91,18 @@ export type DomainErrorCode =
   // Generic, deliberately last: an unmapped unique violation is a conflict the
   // user can act on ("that value is already taken") without learning which
   // index it was. Never silently coerced into a specific field (V-5 requirement).
-  | 'UNIQUE_CONFLICT';
+  | 'UNIQUE_CONFLICT'
+  // ── Phase 04J: staff write transport guard (limiter seams) ───────────────
+  // A limiter refused the request. The refusal is a domain outcome, not an
+  // infrastructure failure, so it must never surface as a 500. A truthful
+  // `Retry-After` is attached only when the limiter supplied a valid duration
+  // (see `retryAfterSeconds`). P12.
+  | 'RATE_LIMITED'
+  // The limiter could not be consulted at all — unconfigured dependency, or an
+  // adapter error. Fail closed: the request is refused and (for the actor
+  // limiter) the domain service is never entered. Distinct from RATE_LIMITED so
+  // an outage is never misreported to a caller as "you sent too many requests".
+  | 'RATE_LIMIT_UNAVAILABLE';
 
 export interface DomainErrorInit {
   readonly code: DomainErrorCode;
@@ -107,6 +118,16 @@ export interface DomainErrorInit {
    * correlate a mapped error with the database fact.
    */
   readonly constraintNames?: readonly string[];
+  /**
+   * How long the caller should wait before retrying (whole seconds), for
+   * `RATE_LIMITED` only.
+   *
+   * Supplied by the limiter decision; this module never invents a value. It is
+   * never serialized by `toPublicError`; the HTTP projections use it solely to
+   * emit a `Retry-After` header, and only when `normalizeRetryAfterSeconds`
+   * accepts it.
+   */
+  readonly retryAfterSeconds?: number;
 }
 
 /**
@@ -118,6 +139,7 @@ export class DomainError extends Error {
   readonly invariant?: string;
   readonly field?: string;
   readonly constraintNames?: readonly string[];
+  readonly retryAfterSeconds?: number;
 
   constructor(init: DomainErrorInit) {
     super(init.message);
@@ -126,7 +148,25 @@ export class DomainError extends Error {
     this.invariant = init.invariant;
     this.field = init.field;
     this.constraintNames = init.constraintNames;
+    this.retryAfterSeconds = init.retryAfterSeconds;
   }
+}
+
+/**
+ * A retry duration that may honestly be sent as `Retry-After`.
+ *
+ * `Retry-After` (delta-seconds form) is a whole number of seconds. A duration
+ * of zero, a negative, a fraction, `NaN` or `Infinity` is not a duration a
+ * caller can act on, so it is rejected rather than rounded or replaced. The
+ * caller — never this function — decides what to do with `undefined`: the HTTP
+ * projections OMIT the header instead of inventing a wait.
+ *
+ * Kept here, dependency-free, so the limiter port, the domain error and both
+ * HTTP projections share one definition instead of three.
+ */
+export function normalizeRetryAfterSeconds(value: unknown): number | undefined {
+  if (typeof value === 'number' && Number.isSafeInteger(value) && value > 0) return value;
+  return undefined;
 }
 
 /** What a route handler may return to a client. No internals. */
@@ -140,7 +180,8 @@ export interface PublicError {
 /**
  * Strips everything internal. `constraintNames` is intentionally dropped: an
  * index name is schema detail, and V-5 requires that raw database detail never
- * reaches a user.
+ * reaches a user. `retryAfterSeconds` is also dropped: it is a header concern,
+ * not part of the error body, and the HTTP projections validate it separately.
  */
 export function toPublicError(error: DomainError): PublicError {
   return {
