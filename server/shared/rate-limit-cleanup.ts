@@ -379,12 +379,12 @@ export async function runScheduledRateLimitCleanup(
 
   let handle: RateLimitCleanupDatabaseHandle | undefined;
   try {
-    const db =
-      options.db ??
-      (await (options.createDb ?? createDefaultPrismaCleanupClient)(env).then((created) => {
-        handle = created;
-        return created.db;
-      }));
+    let db = options.db;
+    if (db === undefined) {
+      const factory = options.createDb ?? createDefaultPrismaCleanupClient;
+      handle = await factory(env);
+      db = handle.db;
+    }
 
     const { deletedCount } = await cleanupExpiredRateLimitCounters(db, parsed.config);
     const durationMs = measureDurationMs(startedAt);

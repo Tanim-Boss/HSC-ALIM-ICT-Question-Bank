@@ -133,7 +133,7 @@ describeDb('Phase 04R — PostgreSQL scheduled rate-limit cleanup worker', () =>
       SELECT key_hash, count FROM rate_limit_counters ORDER BY count ASC
     `;
     expect(surviving).toHaveLength(2);
-    expect(surviving.map((r) => r.count)).toEqual([3n, 7n]);
+    expect(surviving.map((r: { count: bigint }) => r.count)).toEqual([3n, 7n]);
   });
 
   it('deletes <= batchSize oldest expired rows per run, keeps active rows intact, and drains on a second invocation', async () => {
@@ -171,7 +171,7 @@ describeDb('Phase 04R — PostgreSQL scheduled rate-limit cleanup worker', () =>
     const remainingAfterPass1 = await prisma.$queryRaw<Array<{ hex: string }>>`
       SELECT encode(key_hash, 'hex') AS hex FROM rate_limit_counters
     `;
-    const remainingSet1 = new Set(remainingAfterPass1.map((row) => row.hex));
+    const remainingSet1 = new Set(remainingAfterPass1.map((row: { hex: string }) => row.hex));
     // Oldest 5 expired rows (0..4) deleted; newer 4 expired rows (5..8) + 2 active rows survive.
     expect(remainingSet1.size).toBe(6);
     for (let i = 0; i < 5; i += 1) {
@@ -281,7 +281,7 @@ describeDb('Phase 04R — PostgreSQL scheduled rate-limit cleanup worker', () =>
     const afterHold = await prisma.$queryRaw<Array<{ hex: string }>>`
       SELECT encode(key_hash, 'hex') AS hex FROM rate_limit_counters
     `;
-    const surviving = new Set(afterHold.map((row) => row.hex));
+    const surviving = new Set(afterHold.map((row: { hex: string }) => row.hex));
     // Oldest row (0) was locked -> skipped; rows 1, 2, 3 deleted; row 4 beyond batch 3.
     expect(surviving).toEqual(
       new Set([expiredHashes[0]!.toString('hex'), expiredHashes[4]!.toString('hex')]),
@@ -350,7 +350,7 @@ describeDb('Phase 04R — PostgreSQL scheduled rate-limit cleanup worker', () =>
       ORDER BY count ASC
     `;
     expect(remainingRows).toHaveLength(5);
-    expect(remainingRows.map((r) => r.count)).toEqual([10n, 11n, 12n, 13n, 14n]);
+    expect(remainingRows.map((r: { count: bigint }) => r.count)).toEqual([10n, 11n, 12n, 13n, 14n]);
   }, 25_000);
 
   it('fails closed on a real PostgreSQL statement timeout without deleting expired rows', async () => {
@@ -536,7 +536,8 @@ describeDb('Phase 04R — PostgreSQL scheduled rate-limit cleanup worker', () =>
       { keyHash: activeHash, offsetEndMs: 120_000, count: 5n },
     ]);
 
-    const baseCliEnv = {
+    const baseCliEnv: NodeJS.ProcessEnv = {
+      NODE_ENV: 'test',
       PATH: process.env.PATH ?? '',
       DATABASE_URL: DATABASE_URL as string,
       [PERSISTENT_RATE_LIMIT_ENV.statementTimeoutMs]: '2000',

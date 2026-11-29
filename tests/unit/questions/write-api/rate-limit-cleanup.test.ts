@@ -333,7 +333,7 @@ describe('Phase 04R — scheduled rate-limit cleanup worker', () => {
     expect(consoleLogSpy).not.toHaveBeenCalled();
     expect(consoleErrorSpy).toHaveBeenCalledTimes(3);
 
-    const parsedEntries = consoleErrorSpy.mock.calls.map(
+    const parsedEntries: Array<Record<string, unknown>> = consoleErrorSpy.mock.calls.map(
       (call: unknown[]) => JSON.parse(String(call[0])) as Record<string, unknown>,
     );
     expect(parsedEntries[0]).toMatchObject({
@@ -406,6 +406,11 @@ describe('Phase 04R — scheduled rate-limit cleanup worker', () => {
   });
 
   it('can be imported and invoked directly under the supported Node runtime without browser globals', () => {
+    const minimalNodeEnv: NodeJS.ProcessEnv = {
+      NODE_ENV: 'test',
+      PATH: process.env.PATH ?? '',
+    };
+
     const importProbe = spawnSync(
       process.execPath,
       [
@@ -413,7 +418,7 @@ describe('Phase 04R — scheduled rate-limit cleanup worker', () => {
         '-e',
         "import('./scripts/db/cleanup-rate-limits.ts').then(m => { console.log(typeof m.runCleanupCli); })",
       ],
-      { encoding: 'utf8', env: { PATH: process.env.PATH ?? '' } },
+      { encoding: 'utf8', env: minimalNodeEnv },
     );
     expect(importProbe.status).toBe(0);
     expect(importProbe.stdout.trim()).toBe('function');
@@ -421,7 +426,7 @@ describe('Phase 04R — scheduled rate-limit cleanup worker', () => {
     const cliMissingEnv = spawnSync(
       process.execPath,
       ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', 'scripts/db/cleanup-rate-limits.ts'],
-      { encoding: 'utf8', env: { PATH: process.env.PATH ?? '' } },
+      { encoding: 'utf8', env: minimalNodeEnv },
     );
     expect(cliMissingEnv.status).toBe(1);
     expect(cliMissingEnv.stdout).toBe('');
@@ -440,7 +445,7 @@ describe('Phase 04R — scheduled rate-limit cleanup worker', () => {
         'scripts/db/cleanup-rate-limits.ts',
         '--unexpected',
       ],
-      { encoding: 'utf8', env: { PATH: process.env.PATH ?? '', ...VALID_CLEANUP_ENV } },
+      { encoding: 'utf8', env: { ...minimalNodeEnv, ...VALID_CLEANUP_ENV } },
     );
     expect(cliExtraArgs.status).toBe(2);
     expect(cliExtraArgs.stderr).not.toContain('--unexpected');
