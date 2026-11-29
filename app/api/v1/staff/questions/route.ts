@@ -37,7 +37,10 @@ import 'server-only';
  */
 
 import { listStaffQuestions } from '@/server/questions/staff-boundary';
+import { staffCreateQuestion } from '@/server/questions/staff-write-boundary';
 import { listQuestionsInputSchema } from '@/server/questions/authoring/schemas';
+import { handleStaffWrite } from '@/server/questions/write-api/handler';
+import { toCreateQuestionDto } from '@/server/questions/write-api/dto';
 
 import {
   decodeStaffListCursor,
@@ -58,6 +61,7 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 const ROUTE = 'GET /api/v1/staff/questions';
+const WRITE_ROUTE = 'POST /api/v1/staff/questions';
 
 /**
  * One sentence per rejection reason, so the caller learns what to do without
@@ -150,4 +154,52 @@ export async function GET(request: Request): Promise<Response> {
   } catch (error) {
     return errorResponse(error, requestId, ROUTE);
   }
+}
+
+/**
+ * `POST /api/v1/staff/questions` — Phase 04K staff question creation.
+ *
+ * Thin HTTP adapter over `staffCreateQuestion` (Phase 04F boundary). The
+ * request body is the existing `CreateQuestionInput` schema verbatim; the
+ * response is the existing `CreateQuestionResult` projected through an
+ * explicit DTO (ISO-8601 UTC timestamps, OD-17 §7). Success is 201 Created
+ * (a new question and version exist after this call).
+ *
+ * Security: Stages A–C run in the transport guard before the boundary is
+ * entered; identity (Stage D) and the actor budget (Stage E) run inside the
+ * boundary; authorization, validation, locking, audit and error mapping stay
+ * in the domain service (Stage F). Until P5b is authorized the guard fails
+ * closed with 503 and no write is attempted.
+ */
+export async function POST(request: Request): Promise<Response> {
+  return handleStaffWrite({
+    request,
+    route: WRITE_ROUTE,
+    allowedMethod: 'POST',
+    successStatus: 201,
+    params: {},
+    buildInput: (json) => json as Parameters<typeof staffCreateQuestion>[0],
+    execute: staffCreateQuestion,
+    toDto: toCreateQuestionDto,
+  });
+}
+
+/**
+ * `PATCH /api/v1/staff/questions` — refused with 405.
+ *
+ * This collection route accepts POST (create) only. The handler exists so a
+ * PATCH request receives the JSON 405 envelope with `Allow: POST` rather than
+ * a framework HTML page. The shared adapter performs the method check.
+ */
+export async function PATCH(request: Request): Promise<Response> {
+  return handleStaffWrite({
+    request,
+    route: WRITE_ROUTE,
+    allowedMethod: 'POST',
+    successStatus: 201,
+    params: {},
+    buildInput: (json) => json as Parameters<typeof staffCreateQuestion>[0],
+    execute: staffCreateQuestion,
+    toDto: toCreateQuestionDto,
+  });
 }
