@@ -185,9 +185,10 @@ export interface StaffWriteDependencies {
 }
 
 /**
- * The default composition: no limiter. Deliberately NOT an in-memory counter and
- * deliberately NOT permissive — P5b (the persistent adapter) is separately
- * gated, so until it is authorized an un-composed call cannot proceed.
+ * The default dependency value has no limiter. Deliberately NOT an in-memory
+ * counter and deliberately NOT permissive: an un-composed call cannot proceed.
+ * HTTP composition supplies the persistent adapter only when its configuration
+ * is valid; otherwise Stage E fails closed.
  */
 export const FAIL_CLOSED_STAFF_WRITE_DEPENDENCIES: StaffWriteDependencies = Object.freeze({});
 

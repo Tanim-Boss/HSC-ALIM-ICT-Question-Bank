@@ -15,28 +15,28 @@ import 'server-only';
  * single place that assembles them, so production wiring is knowable from one
  * file instead of scattered across eight handlers.
  *
- * FAIL CLOSED (P5b NOT AUTHORIZED)
- * --------------------------------
- * No limiter adapter is composed here, because none is authorized: P5b (the
- * persistent PostgreSQL adapter) is separately gated. Both limiters are left
- * undefined and every write fails closed:
- *
- *   · the guard refuses at Stage B with 503 (`RATE_LIMIT_UNAVAILABLE`) before
- *     the body is read and before identity is resolved;
- *   · the boundary would refuse at Stage E with 503 if it were ever reached.
- *
- * There is no in-memory production fallback and no permissive default. A
- * future deployment composes the real adapter at exactly this seam — neither
- * the guard, the boundary nor the handlers change.
+ * FAIL CLOSED
+ * ------------
+ * Production composition creates two stateless instances of the same
+ * PostgreSQL adapter, one for each existing injection point. Both use the
+ * shared database counter table, but have independent server-supplied policy
+ * and HMAC namespaces. Missing/invalid policy or database configuration leaves
+ * the corresponding port absent; the current guard/boundary then refuse with
+ * 503. Database errors also become unavailable in the adapter. There is no
+ * in-memory fallback or request-controlled selection.
  *
  * TEST SEAM
  * ---------
- * `loadStaffWriteComposition` accepts injectable limiters so tests can compose
- * deterministic fakes. Production calls it with no limiters. The code path is
- * identical in both cases; only the composition differs.
+ * Explicitly injected limiter ports remain available for deterministic unit
+ * tests. If either is injected, composition does not silently fill the other
+ * with a production adapter.
  */
 
+import { logger } from '@/server/shared/logger';
 import type { RateLimiterPort } from '@/server/shared/rate-limit';
+import { parsePersistentRateLimitConfig } from '@/server/shared/persistent-rate-limit-config';
+import { PostgresRateLimiter } from '@/server/shared/postgres-rate-limiter';
+import { PrismaPostgresRateLimitCounterStore } from '@/server/shared/postgres-rate-limit-store';
 
 import {
   loadStaffWriteGuardDependencies,
@@ -47,11 +47,7 @@ import type { WriteRejection } from './errors';
 /** Everything a write Route Handler needs, already validated. */
 export interface StaffWriteComposition {
   readonly guard: ComposedStaffWriteGuardDependencies;
-  /**
-   * The Stage E actor limiter. `undefined` until P5b is authorized — the
-   * boundary then refuses every write with 503 rather than substituting an
-   * in-memory counter.
-   */
+  /** The Stage E actor/action limiter; absent configuration fails closed. */
   readonly actorLimiter?: RateLimiterPort;
 }
 
@@ -62,9 +58,9 @@ export type StaffWriteCompositionResult =
 export interface ComposeStaffWriteOptions {
   /** Defaults to `process.env`; injectable so tests never mutate the process. */
   readonly env?: Record<string, string | undefined>;
-  /** Stage B IP limiter. Absent until P5b — absence is fail-closed, not an error. */
+  /** Stage B IP limiter override, used by tests; absent means production composition. */
   readonly ipLimiter?: RateLimiterPort;
-  /** Stage E actor limiter. Absent until P5b — absence is fail-closed, not an error. */
+  /** Stage E actor limiter override, used by tests; absent means production composition. */
   readonly actorLimiter?: RateLimiterPort;
 }
 
@@ -78,9 +74,48 @@ export interface ComposeStaffWriteOptions {
 export function loadStaffWriteComposition(
   options: ComposeStaffWriteOptions = {},
 ): StaffWriteCompositionResult {
+  const env = options.env ?? process.env;
+  let ipLimiter = options.ipLimiter;
+  let actorLimiter = options.actorLimiter;
+
+  // Fakes and explicitly supplied ports are never mixed with production
+  // adapters. Production uses two configured instances of the same adapter so
+  // the opaque key contract remains unchanged while IP and actor policies stay
+  // independently owner-configurable.
+  if (ipLimiter === undefined && actorLimiter === undefined) {
+    const parsed = parsePersistentRateLimitConfig(env);
+    if (parsed.ok) {
+      const store = new PrismaPostgresRateLimitCounterStore();
+      ipLimiter = new PostgresRateLimiter(
+        {
+          namespace: 'staff-write-ip',
+          keySecret: parsed.config.keySecret,
+          ...parsed.config.ip,
+          cleanupBatchSize: parsed.config.cleanupBatchSize,
+          statementTimeoutMs: parsed.config.statementTimeoutMs,
+        },
+        store,
+      );
+      actorLimiter = new PostgresRateLimiter(
+        {
+          namespace: 'staff-write-actor-action',
+          keySecret: parsed.config.keySecret,
+          ...parsed.config.actor,
+          cleanupBatchSize: parsed.config.cleanupBatchSize,
+          statementTimeoutMs: parsed.config.statementTimeoutMs,
+        },
+        store,
+      );
+    } else {
+      logger.error('staff_write_api.rate_limiter_configuration_invalid', {
+        issues: parsed.issues.join('; '),
+      });
+    }
+  }
+
   const guardResult = loadStaffWriteGuardDependencies({
-    env: options.env ?? process.env,
-    ...(options.ipLimiter === undefined ? {} : { ipLimiter: options.ipLimiter }),
+    env,
+    ...(ipLimiter === undefined ? {} : { ipLimiter }),
   });
 
   if (!guardResult.ok) {
@@ -89,7 +124,7 @@ export function loadStaffWriteComposition(
 
   const composition: StaffWriteComposition = Object.freeze({
     guard: guardResult.dependencies,
-    ...(options.actorLimiter === undefined ? {} : { actorLimiter: options.actorLimiter }),
+    ...(actorLimiter === undefined ? {} : { actorLimiter }),
   });
 
   return { ok: true, composition };

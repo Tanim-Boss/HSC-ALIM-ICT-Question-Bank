@@ -1,8 +1,6 @@
 # Phase 04J — Staff Write Transport Guard: Implementation Record
 
-**Status:** implemented in application code and tests. **No Route Handler, no UI, no migration, no
-database operation and no deployment were added.** P5b (the persistent PostgreSQL limiter adapter)
-remains separately gated and is **not** implemented.
+**Status at Phase 04J completion:** implemented in application code and tests. **No Route Handler, no UI, no migration, no database operation and no deployment were added in that phase.** P5b was then separately gated and not implemented. **Current status:** P5b is implemented by [Phase 04L](./phase-04l-persistent-rate-limiter.md); activation remains configuration- and operations-gated. The P5b limitations below describe the Phase 04J baseline.
 
 - **Date:** 2026-11-28 (UTC)
 - **Repository:** `Tanim-Boss/HSC-ALIM-ICT-Question-Bank`
@@ -102,8 +100,9 @@ type RateLimitDecision =
 ```
 
 - **Injected**, never a module-level mutable singleton, never selectable or configurable by a request.
-- **No in-memory production limiter.** No adapter is composed because P5b is not authorized; the
-  boundary's default dependencies are the empty (fail-closed) set and Stage B refuses without one.
+- **No in-memory production limiter.** At the Phase 04J baseline, no adapter was composed because
+  P5b was not authorized. Phase 04L now composes a persistent PostgreSQL adapter; missing
+  configuration or a failed database operation remains fail-closed.
 - **Denial** → `RATE_LIMITED` → HTTP 429; `Retry-After` only when a valid whole-second duration was
   supplied.
 - **Outage / absent port / malformed decision** → `RATE_LIMIT_UNAVAILABLE` → HTTP 503, domain service
@@ -188,10 +187,11 @@ change to any existing domain authorization decision.
 
 ## 10. Remaining limitations
 
-1. **No limiter adapter exists.** Until P5b is authorized, every staff write through a composed
-   application fails closed with 503. That is the intended state, not a defect.
-2. **No write transport is wired.** The guard is a tested library; a future Route Handler must call it
-   before the boundary and pass the boundary's dependencies from the same composition root.
+1. **Phase 04J had no limiter adapter.** Phase 04L adds the persistent adapter. The current
+   application still fails closed with 503 when required configuration is absent/invalid or the
+   PostgreSQL operation is unavailable.
+2. **At the Phase 04J baseline, no write transport was wired.** Phase 04K added the Route Handlers;
+   they call the guard before the boundary using the shared composition root.
 3. **Unmapped write-path domain codes are 500.** A full write status table (publish-gate invariant
    codes in particular) is a separate, explicit decision.
 4. **Proxy topology is configuration, not proof.** `STAFF_WRITE_TRUSTED_PROXY_HOPS` must match the real

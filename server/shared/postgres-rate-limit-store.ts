@@ -1,0 +1,123 @@
+import 'server-only';
+
+import type { Prisma } from '@/lib/generated/prisma/client';
+import { getPrisma } from '@/lib/db';
+
+import type {
+  AtomicRateLimitCounterInput,
+  AtomicRateLimitCounterResult,
+  AtomicRateLimitCounterStore,
+} from './postgres-rate-limiter';
+
+/**
+ * One request performs a single atomic upsert. The unique key serializes writers
+ * for the same hashed identity and bucket; the counter update and returned
+ * decision are one PostgreSQL statement inside a bounded transaction.
+ *
+ * A small, caller-configured batch of expired rows is removed on each operation.
+ * The `window_end` index bounds cleanup selection; SKIP LOCKED avoids cleanup
+ * workers contending on the same expired row.
+ */
+const INCREMENT_COUNTER_SQL = `
+WITH db_clock AS MATERIALIZED (
+  SELECT clock_timestamp() AS now
+), expired_rows AS (
+  DELETE FROM rate_limit_counters
+  WHERE ctid IN (
+    SELECT ctid
+    FROM rate_limit_counters
+    WHERE window_end <= (SELECT now FROM db_clock)
+    ORDER BY window_end
+    LIMIT $3::integer
+    FOR UPDATE SKIP LOCKED
+  )
+  RETURNING 1
+), bucket AS MATERIALIZED (
+  SELECT
+    to_timestamp(
+      floor(extract(epoch FROM db_clock.now) * 1000 / $2::numeric)
+      * $2::numeric / 1000
+    ) AS window_start,
+    $2::bigint AS window_ms,
+    db_clock.now
+  FROM db_clock
+), counter_update AS (
+  INSERT INTO rate_limit_counters AS current_counter
+    (key_hash, window_ms, window_start, window_end, count)
+  SELECT
+    $1::bytea,
+    bucket.window_ms,
+    bucket.window_start,
+    bucket.window_start + ($2::double precision * interval '1 millisecond'),
+    1
+  FROM bucket
+  ON CONFLICT (key_hash, window_ms, window_start)
+  DO UPDATE SET
+    count = current_counter.count + 1,
+    window_end = EXCLUDED.window_end
+  RETURNING current_counter.count::text AS count, current_counter.window_end
+)
+SELECT
+  counter_update.count,
+  GREATEST(
+    0,
+    CEIL(EXTRACT(EPOCH FROM (counter_update.window_end - db_clock.now)))
+  )::bigint AS retry_after_seconds
+FROM counter_update
+CROSS JOIN db_clock
+`;
+
+interface CounterRow {
+  readonly count: string | bigint;
+  readonly retry_after_seconds: number | bigint | null;
+}
+
+function counterResult(row: CounterRow): AtomicRateLimitCounterResult {
+  const count = BigInt(row.count);
+  const retry =
+    typeof row.retry_after_seconds === 'bigint'
+      ? Number(row.retry_after_seconds)
+      : row.retry_after_seconds;
+
+  return {
+    count,
+    ...(typeof retry === 'number' && Number.isSafeInteger(retry) && retry > 0
+      ? { retryAfterSeconds: retry }
+      : {}),
+  };
+}
+
+/** Runtime PostgreSQL store, reached only from the server-side composition. */
+export class PrismaPostgresRateLimitCounterStore implements AtomicRateLimitCounterStore {
+  async increment(input: AtomicRateLimitCounterInput): Promise<AtomicRateLimitCounterResult> {
+    const prisma = getPrisma();
+    const result = await prisma.$transaction(
+      async (transaction: Prisma.TransactionClient) => {
+        // Transaction-local setting; it cannot leak onto a pooled connection.
+        await transaction.$queryRawUnsafe(
+          'SELECT set_config($1, $2, true)',
+          'statement_timeout',
+          `${input.statementTimeoutMs}ms`,
+        );
+        const rows = await transaction.$queryRawUnsafe<CounterRow[]>(
+          INCREMENT_COUNTER_SQL,
+          input.keyHash,
+          input.windowMs,
+          input.cleanupBatchSize,
+        );
+        if (!Array.isArray(rows) || rows.length !== 1) {
+          throw new Error('Rate-limit counter upsert returned an unexpected row count');
+        }
+        return counterResult(rows[0] as CounterRow);
+      },
+      {
+        maxWait: input.statementTimeoutMs,
+        // Leave bounded time for the transaction to unwind after PostgreSQL's
+        // statement_timeout has canceled the statement.
+        timeout: input.statementTimeoutMs * 2,
+      },
+    );
+
+    return result;
+  }
+}

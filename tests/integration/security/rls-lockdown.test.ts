@@ -300,6 +300,44 @@ describeDb('Migration 0004 — RLS and grant lockdown on a simulated Supabase da
       ).toBe('0');
     });
 
+    it('the new rate-limit store is not readable or writable by Data API roles', () => {
+      const hash = randomUUID().replaceAll('-', '').padEnd(64, 'a').slice(0, 64);
+      psql(target, [
+        '-c',
+        `INSERT INTO rate_limit_counters (key_hash, window_ms, window_start, window_end, count)
+         VALUES (decode('${hash}', 'hex'), 60000, now(), now() + interval '60 seconds', 1)`,
+      ]);
+
+      try {
+        for (const role of API_ROLES) {
+          const readError = psqlError(
+            target,
+            `SET ROLE ${role}; SELECT count(*) FROM rate_limit_counters WHERE key_hash = decode('${hash}', 'hex')`,
+          );
+          if (readError === null) {
+            expect(
+              psql(target, [
+                '-c',
+                `SET ROLE ${role}; SELECT count(*) FROM rate_limit_counters WHERE key_hash = decode('${hash}', 'hex')`,
+              ]).trim(),
+            ).toBe('0');
+          }
+
+          const writeError = psqlError(
+            target,
+            `SET ROLE ${role}; INSERT INTO rate_limit_counters (key_hash, window_ms, window_start, window_end, count)
+             VALUES (decode('${hash}', 'hex'), 60000, now(), now() + interval '60 seconds', 1)`,
+          );
+          expect(writeError, `${role} must not insert rate-limit state`).not.toBeNull();
+        }
+      } finally {
+        psql(target, [
+          '-c',
+          `DELETE FROM rate_limit_counters WHERE key_hash = decode('${hash}', 'hex')`,
+        ]);
+      }
+    });
+
     it('default privileges: a table the owner creates later is not granted to the API roles', () => {
       psql(target, ['-c', 'CREATE TABLE rls_probe_future (id int)']);
       try {

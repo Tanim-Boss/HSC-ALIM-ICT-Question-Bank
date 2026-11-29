@@ -596,3 +596,19 @@ model AuditEvent {
   @@index([actorId, occurredAt], map: "ix_audit_events_actor")
   @@map("audit_events")
 }
+
+/// Phase 04L — server-only persistent fixed-window rate-limit counters.
+/// `key_hash` is a keyed HMAC of a trusted server-composed limiter key plus a
+/// fixed namespace; raw client IPs and actor identifiers are never persisted.
+/// Expired rows are deleted in a bounded batch by each limiter operation.
+model RateLimitCounter {
+  keyHash     Bytes    @map("key_hash") @db.ByteA
+  windowMs    BigInt   @map("window_ms")
+  windowStart DateTime @map("window_start") @db.Timestamptz(3)
+  windowEnd   DateTime @map("window_end") @db.Timestamptz(3)
+  count       BigInt
+
+  @@id([keyHash, windowMs, windowStart], map: "pk_rate_limit_counters")
+  @@index([windowEnd], map: "ix_rate_limit_counters_window_end")
+  @@map("rate_limit_counters")
+}

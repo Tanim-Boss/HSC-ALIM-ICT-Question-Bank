@@ -46,4 +46,4 @@ Every API operation depends on [authentication](../security/authentication.md), 
 
 ## Related documentation
 
-[API contracts](api-contracts.md) · [Exam engine](../modules/examination-engine.md) · [Security guidelines](../security/security-guidelines.md) · [Testing strategy](../development/testing-strategy.md)
+[API contracts](api-contracts.md) · [Phase 04L persistent staff-write limiter](phase-04l-persistent-rate-limiter.md) · [Exam engine](../modules/examination-engine.md) · [Security guidelines](../security/security-guidelines.md) · [Testing strategy](../development/testing-strategy.md)
