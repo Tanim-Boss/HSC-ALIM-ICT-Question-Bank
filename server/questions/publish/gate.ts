@@ -32,9 +32,12 @@ import 'server-only';
  * on every write path in this module, including the ones that do not publish.
  */
 
+import { z } from 'zod';
+
 import { getPrisma } from '@/lib/db';
 import { authorize, type Actor } from '@/server/auth/authorize';
 import { writeAuditEvent } from '@/server/auth/audit';
+import { parseInput } from '@/server/questions/authoring/schemas';
 import { DomainError, ViolationCollector } from './errors';
 import { mapUniqueViolation } from './db-errors';
 import {
@@ -121,6 +124,27 @@ export interface PublishVersionInput {
 }
 
 /**
+ * Shape validation for the publish input (Phase 04K security-ordering
+ * correction).
+ *
+ * This runs INSIDE the domain service, AFTER `authorize` — never at the
+ * transport. Phase 04I §4.6 requires authorization to precede semantic
+ * validation, so an unauthorized caller is refused before any input-shape
+ * information is disclosed.
+ *
+ * Deliberately NON-strict (`z.object`, not `z.strictObject`): unknown
+ * properties are stripped, not rejected. The service reads only the three
+ * declared fields from the parsed data, so a caller-supplied extra property
+ * is inert. The security-relevant checks — UUID format for both ids — are
+ * identical to the strict schemas used by the other six write operations.
+ */
+const publishVersionInputSchema = z.object({
+  questionId: z.uuid(),
+  versionId: z.uuid(),
+  requestId: z.string().trim().min(1).max(128).optional(),
+});
+
+/**
  * Publishes a version, or refuses with every reason.
  *
  * `ver` is not taken from the caller: the gate reads it from inside the
@@ -142,6 +166,11 @@ export async function publishVersion(
   // lock is taken on their behalf.
   authorize(actor, 'question.publish');
 
+  // Phase 04I §4.6: semantic validation AFTER authorization. An unauthorized
+  // caller is refused above and never reaches this parse, so no input-shape
+  // information leaks before the authorization decision.
+  const data = parseInput(publishVersionInputSchema, input);
+
   const prisma = getPrisma();
 
   try {
@@ -155,7 +184,7 @@ export async function publishVersion(
       const db = tx as unknown as TransactionClient;
 
       // 1. serialise concurrent publishes of the same question
-      await db.$queryRaw`SELECT id FROM questions WHERE id = ${input.questionId}::uuid FOR UPDATE`;
+      await db.$queryRaw`SELECT id FROM questions WHERE id = ${data.questionId}::uuid FOR UPDATE`;
 
       // 1b. lock the version row BEFORE reading its children (migration 0005
       //     protocol). Every child write locks this row FOR SHARE, which
@@ -165,7 +194,7 @@ export async function publishVersion(
       //     version is PUBLISHED. Without this, the gate could validate a child
       //     state that a concurrent writer changes before the publish commits.
       //     Order: question, then version — the same order every command uses.
-      await db.$queryRaw`SELECT id FROM question_versions WHERE id = ${input.versionId}::uuid AND question_id = ${input.questionId}::uuid FOR NO KEY UPDATE`;
+      await db.$queryRaw`SELECT id FROM question_versions WHERE id = ${data.versionId}::uuid AND question_id = ${data.questionId}::uuid FOR NO KEY UPDATE`;
 
       // 2. read through the SAME client that holds the lock (D2).
       //
@@ -173,9 +202,9 @@ export async function publishVersion(
       // connection, which sees only the pre-transaction committed state and
       // would make step 1's lock meaningless. Every read whose consistency
       // depends on the lock goes through `db` for the rest of this callback.
-      const snapshot = await loadQuestionSnapshot(db, input.questionId);
+      const snapshot = await loadQuestionSnapshot(db, data.questionId);
 
-      const target = snapshot.versions.find((v) => v.id === input.versionId);
+      const target = snapshot.versions.find((v) => v.id === data.versionId);
       if (target === undefined) {
         throw new DomainError({
           code: 'CONTENT_PROFILE_INVALID',
@@ -195,7 +224,7 @@ export async function publishVersion(
 
       // Separation of duties, read under the lock through the same client.
       const authorship = await tx.questionVersion.findUniqueOrThrow({
-        where: { id: input.versionId },
+        where: { id: data.versionId },
         select: { createdById: true, updatedById: true },
       });
       authorize(actor, 'question.publish', {
@@ -206,7 +235,7 @@ export async function publishVersion(
       const prospective: QuestionSnapshot = {
         ...snapshot,
         versions: snapshot.versions.map((v) =>
-          v.id === input.versionId ? { ...v, status: 'PUBLISHED' as VersionStatus } : v,
+          v.id === data.versionId ? { ...v, status: 'PUBLISHED' as VersionStatus } : v,
         ),
       };
 
@@ -235,37 +264,37 @@ export async function publishVersion(
       // 4. write: version status + publisher, then the I-3 rollup, then the
       //    audit row, then commit. All on `tx`, so all or nothing.
       await tx.questionVersion.update({
-        where: { id: input.versionId },
+        where: { id: data.versionId },
         data: { status: 'PUBLISHED', publishedById: actor.userId, publishedAt: new Date() },
       });
       await tx.question.update({
-        where: { id: input.questionId },
+        where: { id: data.questionId },
         data: { status: questionStatus },
       });
       await writeAuditEvent(tx, {
         actorId: actor.userId,
         action: 'question.publish',
         resourceType: 'question_version',
-        resourceId: input.versionId,
+        resourceId: data.versionId,
         before: {
-          questionId: input.questionId,
+          questionId: data.questionId,
           versionNumber: target.versionNumber,
           status: target.status,
           questionStatus: snapshot.status,
         },
         after: {
-          questionId: input.questionId,
+          questionId: data.questionId,
           versionNumber: target.versionNumber,
           status: 'PUBLISHED',
           questionStatus,
           publishedBy: actor.userId,
         },
-        ...(input.requestId === undefined ? {} : { requestId: input.requestId }),
+        ...(data.requestId === undefined ? {} : { requestId: data.requestId }),
       });
 
       return {
-        questionId: input.questionId,
-        versionId: input.versionId,
+        questionId: data.questionId,
+        versionId: data.versionId,
         versionNumber: target.versionNumber,
         questionStatus,
       };
