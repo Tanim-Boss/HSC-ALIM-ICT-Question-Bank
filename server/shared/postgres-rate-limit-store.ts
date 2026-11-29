@@ -14,6 +14,19 @@ import type {
  * for the same hashed identity and bucket; the counter update and returned
  * decision are one PostgreSQL statement inside a bounded transaction.
  *
+ * `db_clock` is sampled once up front and selects the fixed window the
+ * counter is charged to. A same-key upsert can then wait on another
+ * transaction's row lock; the wait is unbounded by that sample. The bucket
+ * assignment deliberately follows the sampled database time (the documented
+ * linearization point for fixed windows), but the returned retry hint is
+ * NOT taken from the sample: it is computed from a fresh `clock_timestamp()`
+ * evaluated after the row lock — and therefore after any wait — has been
+ * resolved. A wait that crosses the sampled bucket boundary therefore yields
+ * `retry_after_seconds = 0` (rendered as no `Retry-After` header) instead of
+ * a positive duration whose window has already passed, and a wait within the
+ * window yields the duration remaining from the response time, not from the
+ * sample. The counter decision itself never depends on that hint.
+ *
  * A small, caller-configured batch of expired rows is removed on each operation.
  * The `window_end` index bounds cleanup selection; SKIP LOCKED avoids cleanup
  * workers contending on the same expired row.
@@ -57,14 +70,18 @@ WITH db_clock AS MATERIALIZED (
     window_end = EXCLUDED.window_end
   RETURNING current_counter.count::text AS count, current_counter.window_end
 )
+-- The retry hint is measured against a FRESH clock reading taken after any
+-- same-key row lock has been released: the wait may push the response past
+-- the sampled window boundary, in which case the remaining time is zero
+-- (the client may retry immediately into a new bucket) rather than the
+-- stale remainder computed from the earlier sample.
 SELECT
   counter_update.count,
   GREATEST(
     0,
-    CEIL(EXTRACT(EPOCH FROM (counter_update.window_end - db_clock.now)))
+    CEIL(EXTRACT(EPOCH FROM (counter_update.window_end - clock_timestamp())))
   )::bigint AS retry_after_seconds
 FROM counter_update
-CROSS JOIN db_clock
 `;
 
 interface CounterRow {
