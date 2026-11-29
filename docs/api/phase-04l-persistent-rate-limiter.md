@@ -20,17 +20,19 @@ The six declared action classes and their eight operation mappings remain in `se
 
 The selected policy is a **fixed window**. For one request, PostgreSQL:
 
-- captures `clock_timestamp()` once;
+- captures `clock_timestamp()` once up front — this sample selects the fixed window (the linearization point) for the counter charge;
 - computes the bucket boundary from that database clock and the configured duration;
 - removes at most the configured cleanup batch of expired rows using the `window_end` index and `FOR UPDATE SKIP LOCKED`;
 - executes one `INSERT … ON CONFLICT … DO UPDATE … RETURNING` counter operation; and
-- returns the counter and remaining seconds to the bucket boundary from that same database clock.
+- returns the counter, and the remaining seconds to the bucket boundary measured against a fresh `clock_timestamp()` evaluated after any same-key row lock — and therefore after any lock wait — resolves. A wait that crosses the sampled window boundary yields `0` remaining seconds (no `Retry-After`), not a stale positive duration; a wait within the window yields the duration remaining at completion time.
+
+A same-key upsert may wait on another transaction's row lock. The fixed-window bucket assignment deliberately follows the sampled database time — moving the charge to the post-wait bucket would change enforcement semantics. The counter decision (count vs. limit) is atomic either way. Only the retry hint is sampled post-wait, because a hint issued at response time must describe the time the caller can actually retry, not the earlier sample.
 
 The unique key is `(key_hash, window_ms, window_start)`. Concurrent requests for the same identity and window contend on PostgreSQL's unique index; the conflict update increments the existing row atomically. There is no read-then-write gap. A count up to and including the configured limit is allowed; subsequent attempts in that bucket are denied. Each denied attempt still increments the bucket, preserving the existing consume-before-decision behavior if the configured allowance changes during a window. The row grows by one counter value only; PostgreSQL overflow is treated as unavailable and therefore fails closed. Different identifiers, action keys, namespaces, or configured window lengths do not share a counter.
 
 `key_hash` is HMAC-SHA-256 over the opaque server-composed key and a fixed namespace. The table never stores raw IP addresses, actor identifiers, action strings or request IDs. The HMAC secret is server-only; rotating it resets effective counters, so rotation must be planned and monitored.
 
-The composite primary-key index serves conflict detection and per-key upsert. A separate B-tree on `window_end` serves bounded expiry selection. Queries run through the existing Prisma client in `lib/db.ts`, in a transaction with a transaction-local PostgreSQL `statement_timeout`, a bounded connection-acquisition wait and a Prisma transaction timeout. No separate infrastructure or in-memory store is introduced.
+The composite primary-key index serves conflict detection and per-key upsert. A separate B-tree on `window_end` serves bounded expiry selection. Queries run through the existing Prisma client in `lib/db.ts`, in a transaction with a transaction-local PostgreSQL `statement_timeout`, a bounded connection-acquisition wait (`maxWait`) and a Prisma transaction `timeout`. The `maxWait` and transaction `timeout` both use the configured statement timeout directly, unmultiplied: the transaction timeout is armed when the transaction begins — before the counter statement and its own PostgreSQL `statement_timeout` start — and Node's `setTimeout` clamps delays above `2,147,483,647` ms (a 32-bit signed integer) to 1 ms. The configured value is accepted through exactly that bound, so the derived timer is always representable. No separate infrastructure or in-memory store is introduced.
 
 ## Schema and migration
 
@@ -53,7 +55,7 @@ There are deliberately no defaults for any rate-limit policy or operational sett
 | `STAFF_WRITE_IP_WINDOW_MS`                    | Owner-supplied IP fixed-window duration.                                                      |
 | `STAFF_WRITE_ACTOR_LIMIT`                     | Owner-supplied actor/action allowance per fixed window.                                       |
 | `STAFF_WRITE_ACTOR_WINDOW_MS`                 | Owner-supplied actor/action fixed-window duration.                                            |
-| `STAFF_WRITE_RATE_LIMIT_STATEMENT_TIMEOUT_MS` | Database statement timeout; positive integer within PostgreSQL's int32-millisecond range.     |
+| `STAFF_WRITE_RATE_LIMIT_STATEMENT_TIMEOUT_MS` | Database statement timeout; positive integer within PostgreSQL's int32-millisecond range. The same value bounds the Prisma transaction `maxWait` and `timeout` (unmultiplied). |
 | `STAFF_WRITE_RATE_LIMIT_CLEANUP_BATCH_SIZE`   | Maximum expired rows selected for cleanup per limiter operation; positive PostgreSQL integer. |
 | `DATABASE_URL`                                | Existing application PostgreSQL URL, server-side only.                                        |
 
@@ -73,4 +75,4 @@ Missing or malformed values prevent limiter composition. The Stage B guard then 
 
 ## Verification
 
-The unit suite covers missing/invalid policy configuration, separate adapter namespaces, limit boundaries, truthful retry data, and fail-closed store errors. Real PostgreSQL integration tests cover the migration catalog, concurrent same-key contention (exactly the allowance succeeds), different keys, cross-instance persistence, bucket expiry/cleanup and a real table-lock timeout. Existing Phase 04I–04K tests remain in place for action mapping, IP provenance, guard ordering, actor gating, route envelopes, request IDs and failure translation. PostgreSQL integration claims are valid only when the PostgreSQL 16 integration workflow executes them without a skip.
+The unit suite covers missing/invalid policy configuration (including the largest accepted int32 statement timeout and its rejection one millisecond above), separate adapter namespaces, limit boundaries, truthful retry data, and fail-closed store errors. A dedicated store suite asserts the actual Prisma transaction options generated by the store at the int32 boundary — a `timeout` equal to the configured statement timeout, never a multiple — and the absence of Node `TimeoutOverflowWarning` for the derived delay. Real PostgreSQL integration tests cover the migration catalog, concurrent same-key contention (exactly the allowance succeeds), different keys, cross-instance persistence, bucket expiry/cleanup, a real table-lock timeout, a consume under the maximum accepted int32 statement timeout, and deterministic same-key row-lock waits: a wait crossing the sampled window boundary (asserting no stale `Retry-After` and correct bucket/counter behavior), a wait inside the window, a delayed transaction charging the committed value, cleanup skipping a locked expired row, and both HTTP 429 paths' `Retry-After` projection. Existing Phase 04I–04K tests remain in place for action mapping, IP provenance, guard ordering, actor gating, route envelopes, request IDs and failure translation. PostgreSQL integration claims are valid only when the PostgreSQL 16 integration workflow executes them without a skip.

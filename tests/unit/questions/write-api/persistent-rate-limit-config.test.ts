@@ -31,6 +31,26 @@ describe('persistent rate-limit configuration', () => {
     });
   });
 
+  it('accepts the largest PostgreSQL int32 statement timeout', () => {
+    const result = parsePersistentRateLimitConfig({
+      ...VALID_ENV,
+      [PERSISTENT_RATE_LIMIT_ENV.statementTimeoutMs]: '2147483647',
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.config.statementTimeoutMs).toBe(2_147_483_647);
+  });
+
+  it('rejects statement timeouts above the int32 range and above the safe-integer range', () => {
+    for (const value of ['2147483648', '4294967295', '9007199254740991']) {
+      const result = parsePersistentRateLimitConfig({
+        ...VALID_ENV,
+        [PERSISTENT_RATE_LIMIT_ENV.statementTimeoutMs]: value,
+      });
+      expect(result.ok).toBe(false);
+    }
+  });
+
   it('rejects a missing store/configuration without manufacturing policy values', () => {
     const result = parsePersistentRateLimitConfig({});
     expect(result.ok).toBe(false);
