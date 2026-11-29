@@ -63,12 +63,12 @@ describeDb('Phase 04L — PostgreSQL persistent rate limiter', () => {
       SELECT
         c.relrowsecurity AS rls_enabled,
         ARRAY(
-          SELECT indexname FROM pg_indexes
+          SELECT indexname::text FROM pg_indexes
           WHERE schemaname = 'public' AND tablename = 'rate_limit_counters'
           ORDER BY indexname
         ) AS index_names,
         ARRAY(
-          SELECT conname FROM pg_constraint
+          SELECT conname::text FROM pg_constraint
           WHERE conrelid = 'public.rate_limit_counters'::regclass AND contype = 'c'
           ORDER BY conname
         ) AS check_names
