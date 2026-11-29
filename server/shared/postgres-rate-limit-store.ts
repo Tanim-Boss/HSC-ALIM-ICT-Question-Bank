@@ -112,9 +112,17 @@ export class PrismaPostgresRateLimitCounterStore implements AtomicRateLimitCount
       },
       {
         maxWait: input.statementTimeoutMs,
-        // Leave bounded time for the transaction to unwind after PostgreSQL's
-        // statement_timeout has canceled the statement.
-        timeout: input.statementTimeoutMs * 2,
+        // The Prisma transaction timeout bounds the transaction itself and is
+        // armed when the transaction begins — before the counter statement
+        // and its own PostgreSQL statement_timeout start. It therefore uses
+        // the configured statement timeout directly; it must never be
+        // derived by multiplying it, because any multiple greater than one
+        // can exceed Node's 32-bit signed setTimeout ceiling
+        // (2,147,483,647 ms), and an overflowing value is clamped by Node to
+        // a 1 ms timer, which would close a transaction almost immediately.
+        // The value passes through unchanged, so a configuration accepted by
+        // the parser always yields a representable timer.
+        timeout: input.statementTimeoutMs,
       },
     );
 

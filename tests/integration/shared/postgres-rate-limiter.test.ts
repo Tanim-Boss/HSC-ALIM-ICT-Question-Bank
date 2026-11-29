@@ -172,4 +172,17 @@ describeDb('Phase 04L — PostgreSQL persistent rate limiter', () => {
 
     expect(result).toEqual({ outcome: 'unavailable' });
   });
+
+  it('consumes under the maximum accepted int32 statement timeout on the real path', async () => {
+    // The parser accepts PostgreSQL's int32-millisecond statement_timeout. The
+    // Prisma transaction timeout derived from it must stay inside Node's
+    // 32-bit signed setTimeout ceiling, otherwise Node clamps the delay to
+    // 1 ms and the transaction closes almost immediately. This runs one cheap
+    // consume against the real table — it does not wait anywhere near the
+    // configured duration.
+    const key = `max-timeout:${randomUUID()}`;
+    const fixedWindow = limiter({ limit: 1, statementTimeoutMs: 2_147_483_647 });
+
+    expect(await fixedWindow.consume({ key })).toEqual({ outcome: 'allowed' });
+  });
 });
