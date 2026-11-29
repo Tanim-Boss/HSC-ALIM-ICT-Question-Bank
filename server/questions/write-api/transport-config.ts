@@ -20,8 +20,8 @@
  *
  * WHAT IT DELIBERATELY DOES NOT CONTAIN
  * -------------------------------------
- *   · No rate-limit threshold, window or burst. Those belong to the limiter
- *     adapter (P5b, separately gated); the application never invents a number.
+ *   · No rate-limit threshold or window. Those are parsed separately by the
+ *     persistent adapter configuration and remain release-supplied values.
  *   · No derived origin. Host and `X-Forwarded-Host` are never used to compute
  *     an expected Origin, because an attacker who controls the Host header
  *     would then control the expectation as well.

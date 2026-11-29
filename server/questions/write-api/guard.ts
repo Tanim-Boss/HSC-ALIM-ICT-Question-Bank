@@ -79,9 +79,9 @@ export interface StaffWriteRequest {
 export interface StaffWriteGuardDependencies {
   readonly config: StaffWriteTransportConfig;
   /**
-   * The Stage B limiter. `undefined` is the honest production state until P5b
-   * (the persistent adapter) is separately authorized: the guard then refuses
-   * every write instead of substituting an in-memory counter.
+   * The Stage B limiter, injected by the composition root. `undefined` means
+   * unavailable and refuses before the body is read; no in-memory fallback is
+   * used.
    */
   readonly ipLimiter?: RateLimiterPort;
 }

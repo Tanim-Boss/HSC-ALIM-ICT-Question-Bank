@@ -12,20 +12,21 @@ import 'server-only';
  * the production wiring is knowable from one file instead of scattered across
  * call sites.
  *
- * NO FALLBACK, NO SINGLETON
- * -------------------------
- *   · A missing or invalid configuration produces a typed failure; the caller
- *     answers 503 and no write is attempted. There is no `http://localhost`
+ * NO FALLBACK, NO MUTABLE SINGLETON
+ * ---------------------------------
+ *   · Missing or invalid transport configuration produces a typed failure; the
+ *     caller answers 503 and no write is attempted. There is no `localhost`
  *     default and no "permit all" mode.
- *   · No limiter adapter is composed here, because none is authorized: P5b (the
- *     persistent PostgreSQL adapter) is separately gated. `ipLimiter` is left
- *     undefined and the guard fails closed at Stage B (503) rather than using an
- *     in-memory counter that would reset on deploy and differ per instance.
- *   · Nothing is stored in a module-level mutable binding. The returned object is
- *     a frozen value passed down by the caller.
+ *   · This lower-level composer accepts an optional Stage B port. The staff
+ *     write composition root supplies the persistent PostgreSQL adapter when
+ *     all limiter configuration is valid; if no port is supplied, the guard
+ *     fails closed rather than using an in-memory counter.
+ *   · Nothing is stored in a module-level mutable binding. The returned object
+ *     is a frozen value passed down by the caller.
  *
- * A future deployment composes the real adapter at exactly this seam —
- * `loadStaffWriteGuardDependencies`. Neither the guard nor the boundary changes.
+ * Production adapter composition is centralized in
+ * `write-api/composition.ts`; neither the guard nor the boundary constructs a
+ * database client.
  */
 
 import { logger } from '@/server/shared/logger';
@@ -47,10 +48,7 @@ export type StaffWriteGuardCompositionResult =
 export interface ComposeStaffWriteGuardOptions {
   /** Defaults to `process.env`; injectable so tests never mutate the process. */
   readonly env?: Record<string, string | undefined>;
-  /**
-   * The Stage B limiter, supplied by whoever composes the application. Absent
-   * until P5b is authorized — absence is a fail-closed state, not an error.
-   */
+  /** The Stage B limiter supplied by the higher-level composition root. */
   readonly ipLimiter?: RateLimiterPort;
 }
 

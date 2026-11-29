@@ -112,6 +112,7 @@ jobs:
             "tests/unit/tooling/**/*.ts" \
             "tests/integration/questions/**/*.ts" \
             "tests/integration/security/**/*.ts" \
+            "tests/integration/shared/**/*.ts" \
             "tests/fixtures/questions/**/*.ts" || {
               echo "::error title=format::run 'npx prettier --write' on these files"
               exit 1
@@ -233,17 +234,14 @@ jobs:
       # `migrate dev`, no `db push`, no `migrate reset` (all prohibited).
       # Phase 04B: 0002 (identity, roles, audit) is applied on top, in order,
       # exactly as committed. Phase 04D: 0003 (staff-list indexes + the search
-      # projection and its pg_trgm GIN index) is applied last, because the
-      # authoring service now writes `question_versions.search_text` and the
-      # search tests require the function the migration defines. The inventory
-      # is asserted, not just printed — 0003 adds no table, enum, FK or CHECK,
-      # so the 21/8/33/54 assertion below is unchanged by it. 0004 (RLS and
-      # Data API grant lockdown) adds no table, enum, FK or CHECK either, and
-      # 0005 (published-content triggers) replaces one FK under the same name.
-      - name: Apply migrations 0001 … 0005
+      # projection and its pg_trgm GIN index) is applied before later migrations,
+      # because the search tests require the function it defines. Migrations
+      # 0003–0005 preserve the previous inventory. 0006 adds only the dedicated
+      # limiter table and four checks; it does not alter protected FKs.
+      - name: Apply migrations 0001 … 0006
         run: |
           set -euo pipefail
-          for m in 0001_phase04a_question_bank 0002_identity_audit 0003_staff_list_search_performance 0004_rls_lockdown 0005_published_immutability; do
+          for m in 0001_phase04a_question_bank 0002_identity_audit 0003_staff_list_search_performance 0004_rls_lockdown 0005_published_immutability 0006_persistent_rate_limit; do
             psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "prisma/migrations/$m/migration.sql"
           done
           inv="$(psql "$DATABASE_URL" -tAc "
@@ -251,8 +249,8 @@ jobs:
               ||'/'||(SELECT count(*) FROM pg_type WHERE typtype='e' AND typnamespace='public'::regnamespace)
               ||'/'||(SELECT count(*) FROM pg_constraint WHERE contype='f' AND connamespace='public'::regnamespace)
               ||'/'||(SELECT count(*) FROM pg_constraint WHERE contype='c' AND connamespace='public'::regnamespace AND conname LIKE 'ck\_%')")"
-          echo "inventory tables/enums/fks/checks = $inv (expected 21/8/33/54)"
-          [ "$inv" = "21/8/33/54" ] || { echo "::error title=04B::inventory is $inv, expected 21/8/33/54"; exit 1; }
+          echo "inventory tables/enums/fks/checks = $inv (expected 22/8/33/58)"
+          [ "$inv" = "22/8/33/58" ] || { echo "::error title=04L::inventory is $inv, expected 22/8/33/58"; exit 1; }
 
       # Records what Prisma actually reports for an expression-index violation,
       # so the report can quote reality instead of a guess.

@@ -1,9 +1,6 @@
 # Phase 04K — Staff Write API Route Handlers: Implementation Record
 
-**Status:** implemented in application code and tests. **No migration, no schema change, no RLS/grant
-change, no database operation and no deployment were added.** P5b (the persistent PostgreSQL limiter
-adapter) remains separately gated and is **not** implemented; every write fails closed with 503 until
-it is authorized.
+**Status at Phase 04K completion:** implemented in application code and tests. **No migration, schema change, RLS/grant change, database operation or deployment was added in that phase.** P5b was then separately gated and not implemented. **Current status:** P5b is implemented by [Phase 04L](./phase-04l-persistent-rate-limiter.md); writes still fail closed unless required policy configuration is supplied and the persistent database operation succeeds.
 
 - **Date:** 2026-11-29 (UTC)
 - **Repository:** `Tanim-Boss/HSC-ALIM-ICT-Question-Bank`
@@ -18,7 +15,7 @@ it is authorized.
 | Component | Path | Purpose |
 |---|---|---|
 | Shared adapter | `server/questions/write-api/handler.ts` | One implementation of guard → boundary → projection for all eight handlers |
-| Composition root | `server/questions/write-api/composition.ts` | Assembles guard deps + actor limiter; fail-closed until P5b |
+| Composition root | `server/questions/write-api/composition.ts` | Assembles guard deps + configured persistent IP and actor/action limiters; missing/invalid config fails closed |
 | Wire DTOs | `server/questions/write-api/dto.ts` | Explicit field-by-field mappers; `Date` → ISO-8601 UTC |
 | Route Handlers | `app/api/v1/staff/questions/**/route.ts` | Eight thin adapters (see §2) |
 | Tests | `tests/unit/questions/write-api/write-routes.test.ts` | 49 HTTP-contract cases driving the real handlers |
@@ -122,11 +119,12 @@ boundary; it adds no branch of its own):
 | Secure/HttpOnly/SameSite=Lax cookies | `lib/supabase/cookie-policy.ts` (Phase 04J) | unchanged |
 | Separation of duties + authorization | domain services (Stage F) | 403 `FORBIDDEN` |
 
-**P5b fail-closed state.** `loadStaffWriteComposition()` composes no limiter (none is authorized).
-The guard therefore refuses every write at Stage B with 503 before the body is read and before
-identity is resolved. The endpoints are wired and tested against injected fakes, but in production
-they return 503 until P5b is authorized, built and provisioned. This is the intended state, not a
-defect, and it was preserved rather than weakened to make the endpoints appear operational.
+**Phase 04K baseline.** At completion of this phase, `loadStaffWriteComposition()` composed no
+limiter because P5b had not yet been authorized. The guard therefore refused writes at Stage B with
+503 before reading the body or resolving identity. Phase 04L now supplies the persistent adapter at
+this seam. Under the current implementation, writes still fail closed unless valid policy
+configuration is supplied and each PostgreSQL operation succeeds. An in-memory counter is never a
+fallback.
 
 ## 5. Security-ordering correction (authorization precedes validation)
 
@@ -192,15 +190,15 @@ limiter (P5b).
 
 ## 7. Explicit non-goals honoured
 
-No P5b adapter, no migration, no Prisma schema/index/constraint change, no RLS/grant change, no
-hosted database access, no G-1 change, no deployment or workflow dispatch, no change to Phase
-04I/04J decisions, no change to domain authorization rules, no student/guest/public write API, no
-unrelated refactor, no merge/approve/close of this PR. No production deployment authorization is
-implied.
+In Phase 04K there was no P5b adapter, migration, Prisma schema/index/constraint change, RLS/grant
+change, hosted database access, G-1 change, deployment or workflow dispatch. Phase 04L adds the
+separately reviewed adapter and migration; it does not change Phase 04I/04J decisions, domain
+authorization rules, or add a student/guest/public write API. No production deployment authorization
+is implied.
 
 ## 8. Remaining limitations
 
-1. **No limiter adapter exists.** Until P5b is authorized, every staff write fails closed with 503.
+1. **Phase 04K had no limiter adapter.** Phase 04L adds the adapter; current writes remain fail-closed without valid configuration or successful PostgreSQL operations.
 2. **Unmapped write-path domain codes are 500.** The shared status table covers the codes these
    operations raise (`UNAUTHENTICATED`, `INACTIVE`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`,
    `VALIDATION_FAILED`, `CONTENT_PROFILE_INVALID`, `RATE_LIMITED`, `RATE_LIMIT_UNAVAILABLE`); other

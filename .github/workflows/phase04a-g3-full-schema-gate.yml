@@ -61,7 +61,8 @@ jobs:
             prisma/migrations/0002_identity_audit/migration.sql \
             prisma/migrations/0003_staff_list_search_performance/migration.sql \
             prisma/migrations/0004_rls_lockdown/migration.sql \
-            prisma/migrations/0005_published_immutability/migration.sql
+            prisma/migrations/0005_published_immutability/migration.sql \
+            prisma/migrations/0006_persistent_rate_limit/migration.sql
 
   g3-full:
     name: G-3 full-schema gate (node ${{ matrix.node }}, postgres 16)
@@ -222,10 +223,10 @@ jobs:
                       (SELECT count(*) FROM pg_type WHERE typtype='e' AND typnamespace='public'::regnamespace) || '/' ||
                       (SELECT count(*) FROM pg_constraint WHERE contype='f' AND connamespace='public'::regnamespace) || '/' ||
                       (SELECT count(*) FROM pg_constraint WHERE contype='c' AND connamespace='public'::regnamespace AND conname LIKE 'ck\_%');")"
-            # Phase 04B: 0001 (18/7/26/47) + 0002 (+3 tables, +1 enum, +7 FKs, +7 CHECKs).
-            echo "--- inventory tables/enums/fks/checks = $inv (expected 21/8/33/54)"
-            if [ "$inv" != "21/8/33/54" ]; then
-              echo "::error::$db inventory is $inv, expected 21/8/33/54"
+            # 0006 adds one limiter table and four storage checks to the 04A–04B baseline.
+            echo "--- inventory tables/enums/fks/checks = $inv (expected 22/8/33/58)"
+            if [ "$inv" != "22/8/33/58" ]; then
+              echo "::error::$db inventory is $inv, expected 22/8/33/58"
               rc=1
             fi
           done
@@ -275,8 +276,8 @@ jobs:
             echo "| Node | ${{ matrix.node }} |"
             echo "| Prisma (pinned) | $PRISMA_VERSION |"
             echo "| PostgreSQL | 16 |"
-            echo "| Schema | \`prisma/schema.prisma\` (21 tables: 0001 + 0002) |"
-            echo "| Migrations | \`0001_phase04a_question_bank\`, \`0002_identity_audit\`, \`0003_staff_list_search_performance\`, \`0004_rls_lockdown\`, \`0005_published_immutability\` |"
+            echo "| Schema | \`prisma/schema.prisma\` (22 tables through 0006) |"
+            echo "| Migrations | \`0001_phase04a_question_bank\` through \`0006_persistent_rate_limit\` |"
             echo "| Result | ${{ job.status }} |"
             echo
             echo "G-1 remains **FAILED** and is not re-scored by this workflow."

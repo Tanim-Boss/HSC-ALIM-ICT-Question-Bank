@@ -26,13 +26,14 @@ SPIKE_DIR="$(cd "$OC_DIR/.." && pwd)"
 REPO_ROOT="$(cd "$SPIKE_DIR/../../.." && pwd)"
 PSQL="${PSQL:-psql}"
 GUARD="$OC_DIR/guard.py"
-# The committed history, in order (04B added 0002, 04D added 0003, 0004 RLS lockdown, 0005 published immutability).
+# The committed history, in order through 04L (0006 persistent rate-limit counters).
 MIGS=(
   "$REPO_ROOT/prisma/migrations/0001_phase04a_question_bank/migration.sql"
   "$REPO_ROOT/prisma/migrations/0002_identity_audit/migration.sql"
   "$REPO_ROOT/prisma/migrations/0003_staff_list_search_performance/migration.sql"
   "$REPO_ROOT/prisma/migrations/0004_rls_lockdown/migration.sql"
   "$REPO_ROOT/prisma/migrations/0005_published_immutability/migration.sql"
+  "$REPO_ROOT/prisma/migrations/0006_persistent_rate_limit/migration.sql"
 )
 
 fail() { printf '\n[local] FAIL: %s\n' "$*" >&2; exit 1; }
@@ -64,7 +65,7 @@ for MIG in "${MIGS[@]}"; do
 done
 ok "migration applies cleanly to PostgreSQL $("$PSQL" "$URL" -Atc 'SHOW server_version;' | cut -d' ' -f1)"
 
-printf '\n=== 2. schema shape (21 / 8 / 33 / 54 / 6) ===\n'
+printf '\n=== 2. schema shape (22 / 8 / 33 / 58 / 6) ===\n'
 shape="$("$PSQL" "$URL" -Atc "
 SELECT (SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> '_prisma_migrations') || '/' ||
        (SELECT count(*) FROM pg_type WHERE typtype='e' AND typnamespace='public'::regnamespace) || '/' ||
@@ -75,8 +76,8 @@ SELECT (SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <
            'uq_topics_chapter_order','uq_tags_name_lower','uq_colleges_name_lower',
            'ix_question_assets_checksum'));")"
 info "tables/enums/fks/checks/hand_indexes = $shape"
-[ "$shape" = "21/8/33/54/6" ] || fail "shape is $shape, expected 21/8/33/54/6"
-ok "shape is exactly 21 tables / 8 enums / 33 FKs (28+5) / 54 CHECKs / 6 hand indexes"
+[ "$shape" = "22/8/33/58/6" ] || fail "shape is $shape, expected 22/8/33/58/6"
+ok "shape is exactly 22 tables / 8 enums / 33 FKs (28+5) / 58 CHECKs / 6 hand indexes"
 
 printf '\n=== 3. live-catalog assertion, positive and negative ===\n'
 Q="$(python3 -c "import sys;sys.path.insert(0,'$OC_DIR');import guard;print(guard.CATALOG_QUERY)")"

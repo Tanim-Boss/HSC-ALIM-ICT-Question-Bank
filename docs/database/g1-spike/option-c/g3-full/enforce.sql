@@ -1,11 +1,10 @@
 -- =====================================================================
 -- G-3 FULL-SCHEMA enforcement suite — 32 machine-checked cases
 --
--- Runs against the REAL Phase 04A 18-table schema produced by
--- prisma/migrations/0001_phase04a_question_bank/migration.sql. Unlike the
--- reduced 10-table prototype suite, every table here has its full NOT NULL
--- columns, every enum is a real PostgreSQL type, and there are 47 CHECK
--- constraints plus 6 hand-written indexes present.
+-- Runs against the real Phase 04A-based schema through migration 0006, produced by
+-- the committed migration history. Unlike the reduced 10-table prototype suite,
+-- every table here has its full NOT NULL columns, every enum is a real PostgreSQL
+-- type, and there are 58 CHECK constraints plus 6 hand-written indexes present.
 --
 -- MACHINE-CHECKED by run.sh:
 --   * exactly one row per expected case
@@ -701,15 +700,15 @@ END $$;
 --     reduced prototype had. A schema where a CHECK silently failed to be
 --     created would otherwise look healthy.
 -- =====================================================================
---     Phase 04B: 47 from migration 0001 + 7 from 0002_identity_audit = 54.
+--     Phase 04L adds four rate-limit checks to the Phase 04A–04B total: 58.
 --     The case keeps its historical label so earlier evidence stays comparable.
 INSERT INTO g3f_results VALUES (33, 'S10-all-47-checks-present',
   CASE WHEN (SELECT count(*) FROM pg_constraint
              WHERE connamespace = current_schema::regnamespace
                AND contype = 'c'
-               AND conname LIKE 'ck\_%') = 54
+               AND conname LIKE 'ck\_%') = 58
        THEN 'PASS'
-       ELSE 'FAIL: expected 54 ck_ constraints (47 + 7), found '
+       ELSE 'FAIL: expected 58 ck_ constraints (54 baseline + 4 rate-limit), found '
             || (SELECT count(*) FROM pg_constraint
                 WHERE connamespace = current_schema::regnamespace
                   AND contype = 'c' AND conname LIKE 'ck\_%')::text END);
