@@ -58,6 +58,20 @@ export type PersistentRateLimitConfigResult =
   | { readonly ok: true; readonly config: PersistentRateLimitConfig }
   | { readonly ok: false; readonly issues: readonly string[] };
 
+/**
+ * Minimal operational configuration for the standalone Phase 04R rate-limit
+ * cleanup worker. Intentionally excludes deferred IP/actor quotas and the
+ * request-path HMAC secret so cleanup can run independently.
+ */
+export interface PersistentRateLimitCleanupConfig {
+  readonly statementTimeoutMs: number;
+  readonly cleanupBatchSize: number;
+}
+
+export type PersistentRateLimitCleanupConfigResult =
+  | { readonly ok: true; readonly config: PersistentRateLimitCleanupConfig }
+  | { readonly ok: false; readonly issues: readonly string[] };
+
 /** Canonical positive decimal integer string (no leading zeros, signs, spaces, or exponents). */
 const CANONICAL_POSITIVE_INTEGER_PATTERN = /^[1-9][0-9]*$/;
 
@@ -82,14 +96,95 @@ function rangeIssue(name: string, bounds: RateLimitNumericBounds): string {
   return `${name}: required canonical positive whole number between ${bounds.min} and ${bounds.max}`;
 }
 
+function isValidPostgresDatabaseUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    const isPostgresProtocol = parsed.protocol === 'postgresql:' || parsed.protocol === 'postgres:';
+    const hasEndpoint = parsed.hostname.length > 0 || parsed.searchParams.has('host');
+    return isPostgresProtocol && hasEndpoint;
+  } catch {
+    return false;
+  }
+}
+
+function validateDatabaseUrl(
+  env: Record<string, string | undefined>,
+  issues: string[],
+  validatePostgresUrlFormat: boolean,
+): void {
+  const trimmed = env.DATABASE_URL?.trim();
+  if (!trimmed) {
+    issues.push('DATABASE_URL: required for the PostgreSQL rate-limit store');
+    return;
+  }
+  if (validatePostgresUrlFormat && !isValidPostgresDatabaseUrl(trimmed)) {
+    issues.push('DATABASE_URL: must be a valid PostgreSQL connection URL');
+  }
+}
+
+function parseOperationalTimingAndBatch(
+  env: Record<string, string | undefined>,
+  issues: string[],
+): { readonly statementTimeoutMs?: number; readonly cleanupBatchSize?: number } {
+  const statementTimeoutMs = boundedPositiveInteger(
+    env[PERSISTENT_RATE_LIMIT_ENV.statementTimeoutMs],
+    PERSISTENT_RATE_LIMIT_BOUNDS.statementTimeoutMs,
+  );
+  if (statementTimeoutMs === undefined) {
+    issues.push(
+      rangeIssue(
+        PERSISTENT_RATE_LIMIT_ENV.statementTimeoutMs,
+        PERSISTENT_RATE_LIMIT_BOUNDS.statementTimeoutMs,
+      ),
+    );
+  }
+
+  const cleanupBatchSize = boundedPositiveInteger(
+    env[PERSISTENT_RATE_LIMIT_ENV.cleanupBatchSize],
+    PERSISTENT_RATE_LIMIT_BOUNDS.cleanupBatchSize,
+  );
+  if (cleanupBatchSize === undefined) {
+    issues.push(
+      rangeIssue(
+        PERSISTENT_RATE_LIMIT_ENV.cleanupBatchSize,
+        PERSISTENT_RATE_LIMIT_BOUNDS.cleanupBatchSize,
+      ),
+    );
+  }
+
+  return { statementTimeoutMs, cleanupBatchSize };
+}
+
+/**
+ * Parse server-only cleanup worker settings using the approved operational
+ * bounds without requiring deferred IP/actor quotas or the HMAC secret.
+ */
+export function parsePersistentRateLimitCleanupConfig(
+  env: Record<string, string | undefined>,
+): PersistentRateLimitCleanupConfigResult {
+  const issues: string[] = [];
+  validateDatabaseUrl(env, issues, true);
+  const { statementTimeoutMs, cleanupBatchSize } = parseOperationalTimingAndBatch(env, issues);
+
+  if (issues.length > 0 || statementTimeoutMs === undefined || cleanupBatchSize === undefined) {
+    return { ok: false, issues: Object.freeze(issues) };
+  }
+
+  return {
+    ok: true,
+    config: Object.freeze({
+      statementTimeoutMs,
+      cleanupBatchSize,
+    }),
+  };
+}
+
 /** Parse server-only, release-supplied values without silently supplying policy. */
 export function parsePersistentRateLimitConfig(
   env: Record<string, string | undefined>,
 ): PersistentRateLimitConfigResult {
   const issues: string[] = [];
-  if (!env.DATABASE_URL?.trim()) {
-    issues.push('DATABASE_URL: required for the PostgreSQL rate-limit store');
-  }
+  validateDatabaseUrl(env, issues, false);
 
   const rawSecret = env[PERSISTENT_RATE_LIMIT_ENV.keySecret];
   const keySecret = rawSecret?.trim();
@@ -143,31 +238,7 @@ export function parsePersistentRateLimitConfig(
     );
   }
 
-  const statementTimeoutMs = boundedPositiveInteger(
-    env[PERSISTENT_RATE_LIMIT_ENV.statementTimeoutMs],
-    PERSISTENT_RATE_LIMIT_BOUNDS.statementTimeoutMs,
-  );
-  if (statementTimeoutMs === undefined) {
-    issues.push(
-      rangeIssue(
-        PERSISTENT_RATE_LIMIT_ENV.statementTimeoutMs,
-        PERSISTENT_RATE_LIMIT_BOUNDS.statementTimeoutMs,
-      ),
-    );
-  }
-
-  const cleanupBatchSize = boundedPositiveInteger(
-    env[PERSISTENT_RATE_LIMIT_ENV.cleanupBatchSize],
-    PERSISTENT_RATE_LIMIT_BOUNDS.cleanupBatchSize,
-  );
-  if (cleanupBatchSize === undefined) {
-    issues.push(
-      rangeIssue(
-        PERSISTENT_RATE_LIMIT_ENV.cleanupBatchSize,
-        PERSISTENT_RATE_LIMIT_BOUNDS.cleanupBatchSize,
-      ),
-    );
-  }
+  const { statementTimeoutMs, cleanupBatchSize } = parseOperationalTimingAndBatch(env, issues);
 
   if (
     issues.length > 0 ||
