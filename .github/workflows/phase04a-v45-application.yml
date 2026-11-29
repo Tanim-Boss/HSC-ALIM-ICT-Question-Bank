@@ -629,14 +629,14 @@ jobs:
           set -euo pipefail
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -c "
             DELETE FROM rate_limit_counters;
-            INSERT INTO rate_limit_counters (key_hash, count, window_end) VALUES
-              (decode('0101010101010101010101010101010101010101010101010101010101010101', 'hex'), 1, now() - interval '2 minutes'),
-              (decode('0202020202020202020202020202020202020202020202020202020202020202', 'hex'), 1, now() - interval '1 minute'),
-              (decode('0303030303030303030303030303030303030303030303030303030303030303', 'hex'), 9, now() + interval '5 minutes');
+            INSERT INTO rate_limit_counters (key_hash, window_ms, window_start, window_end, count) VALUES
+              (decode('0101010101010101010101010101010101010101010101010101010101010101', 'hex'), 60000, now() - interval '3 minutes', now() - interval '2 minutes', 1),
+              (decode('0202020202020202020202020202020202020202020202020202020202020202', 'hex'), 60000, now() - interval '2 minutes', now() - interval '1 minute', 1),
+              (decode('0303030303030303030303030303030303030303030303030303030303030303', 'hex'), 60000, now() - interval '1 minute', now() + interval '5 minutes', 9);
           "
           out1="$(npm run --silent db:cleanup-rate-limits 2>/tmp/cli-min-pass1.stderr)"
           cat /tmp/cli-min-pass1.stderr
-          [ -z "$out1" ]
+          [ -z "$out1" ] || { echo "::error title=cli-runtime::expected empty stdout on pass1"; exit 1; }
           node -e "
             const e = JSON.parse(require('node:fs').readFileSync('/tmp/cli-min-pass1.stderr', 'utf8').trim());
             if (e.outcome !== 'deleted' || e.deletedCount !== 2) throw new Error('unexpected pass1: ' + JSON.stringify(e));
@@ -644,22 +644,22 @@ jobs:
 
           out2="$(npm run --silent db:cleanup-rate-limits 2>/tmp/cli-min-pass2.stderr)"
           cat /tmp/cli-min-pass2.stderr
-          [ -z "$out2" ]
+          [ -z "$out2" ] || { echo "::error title=cli-runtime::expected empty stdout on pass2"; exit 1; }
           node -e "
             const e = JSON.parse(require('node:fs').readFileSync('/tmp/cli-min-pass2.stderr', 'utf8').trim());
             if (e.outcome !== 'no_eligible_rows' || e.deletedCount !== 0) throw new Error('unexpected pass2: ' + JSON.stringify(e));
           "
 
           surviving="$(psql "$DATABASE_URL" -tAc "SELECT count(*)::int || ':' || coalesce(min(count), 0) FROM rate_limit_counters")"
-          [ "$surviving" = "1:9" ]
+          [ "$surviving" = "1:9" ] || { echo "::error title=cli-runtime::unexpected surviving rows=$surviving"; exit 1; }
 
           arg_rc=0
           npm run --silent db:cleanup-rate-limits -- --unexpected 2>/dev/null || arg_rc=$?
-          [ "$arg_rc" -eq 2 ]
+          [ "$arg_rc" -eq 2 ] || { echo "::error title=cli-runtime::expected exit 2 on extra arg, got $arg_rc"; exit 1; }
 
           cfg_rc=0
           env -u STAFF_WRITE_RATE_LIMIT_CLEANUP_BATCH_SIZE npm run --silent db:cleanup-rate-limits 2>/dev/null || cfg_rc=$?
-          [ "$cfg_rc" -eq 1 ]
+          [ "$cfg_rc" -eq 1 ] || { echo "::error title=cli-runtime::expected exit 1 on missing batch size, got $cfg_rc"; exit 1; }
 
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -c "DELETE FROM rate_limit_counters"
           echo "OK: Node 22.18.0 minimum runtime verified end-to-end against PostgreSQL 16"
