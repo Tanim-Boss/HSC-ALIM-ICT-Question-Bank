@@ -10,9 +10,12 @@
  * (`statementTimeoutMs` 1,000–5,000 ms, `cleanupBatchSize` 1–50). Deferred IP/actor
  * quotas and `STAFF_WRITE_RATE_LIMIT_KEY_SECRET` are NOT required.
  *
- * Runs under plain Node 22 (built-in TypeScript type stripping), so every local
- * import in its graph uses relative `.ts` paths and avoids `server-only` /
- * browser APIs.
+ * Runtime contract: requires Node.js >=22.18.0 (`22.18+` LTS, `23.6+`, or `24+`)
+ * for unflagged built-in TypeScript type stripping and `@prisma/client@7.10.1`
+ * support (`package.json#engines` stays `>=20.9.0` for the Next.js app).
+ * `npm run db:cleanup-rate-limits` invokes `scripts/db/cleanup-rate-limits-cli.mjs`
+ * so unsupported Node runtimes fail closed before TypeScript loading; direct `.ts`
+ * invocation also checks the same runtime contract prior to DB initialization.
  */
 
 import { realpathSync } from 'node:fs';
@@ -25,6 +28,11 @@ import {
   type RateLimitCleanupResult,
   type RunRateLimitCleanupOptions,
 } from '../../server/shared/rate-limit-cleanup.ts';
+import { checkCleanupNodeRuntime } from './cleanup-rate-limits-cli.mjs';
+
+export interface CleanupCliOptions extends RunRateLimitCleanupOptions {
+  readonly nodeVersion?: string;
+}
 
 export interface CleanupCliRun {
   readonly exitCode: number;
@@ -33,8 +41,31 @@ export interface CleanupCliRun {
 
 export async function runCleanupCli(
   argv: readonly string[] = [],
-  options: RunRateLimitCleanupOptions = {},
+  options: CleanupCliOptions = {},
 ): Promise<CleanupCliRun> {
+  const runtime = checkCleanupNodeRuntime(options.nodeVersion ?? process.versions.node);
+  if (!runtime.ok) {
+    logger.error('rate_limit_cleanup.failed', {
+      outcome: 'failed',
+      errorCategory: 'configuration_invalid',
+      durationMs: 0,
+      errorName: 'UnsupportedNodeRuntimeError',
+      requiredNode: runtime.requiredNode,
+      actualNode: runtime.actualNode,
+      invalidConfigCount: 1,
+      issues: runtime.issues,
+    });
+    return {
+      exitCode: 1,
+      result: {
+        ok: false,
+        outcome: 'failed',
+        errorCategory: 'configuration_invalid',
+        durationMs: 0,
+      },
+    };
+  }
+
   const args = argv.filter((arg) => arg !== '--');
   if (args.length > 0) {
     logger.error('rate_limit_cleanup.failed', {

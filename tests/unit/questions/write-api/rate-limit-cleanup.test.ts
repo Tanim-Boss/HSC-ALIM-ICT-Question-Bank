@@ -13,6 +13,13 @@ import {
   type RateLimitCleanupDatabaseClient,
 } from '@/server/shared/rate-limit-cleanup';
 import { runCleanupCli } from '@/scripts/db/cleanup-rate-limits';
+import {
+  CLEANUP_CLI_MIN_NODE_VERSION,
+  checkCleanupNodeRuntime,
+  isSupportedCleanupNodeVersion,
+  parseCleanupNodeVersion,
+  runCleanupLauncher,
+} from '@/scripts/db/cleanup-rate-limits-cli.mjs';
 
 const VALID_CLEANUP_ENV: Record<string, string> = {
   DATABASE_URL: 'postgresql://local:test-password-secret@localhost:5432/ict_atlas_test',
@@ -377,12 +384,22 @@ describe('Phase 04R — scheduled rate-limit cleanup worker', () => {
       'server/shared/rate-limit-cleanup.ts',
       'server/shared/logger.ts',
       'scripts/db/cleanup-rate-limits.ts',
+      'scripts/db/cleanup-rate-limits-cli.mjs',
     ]) {
       const source = readFileSync(join(repoRoot, rel), 'utf8');
       expect(source).not.toMatch(
         /\b(window\.|document\.|localStorage|sessionStorage|navigator\.|HTMLElement)\b/,
       );
     }
+
+    const pkg = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8')) as {
+      engines?: { node?: string };
+      scripts?: Record<string, string>;
+    };
+    expect(pkg.engines?.node).toBe('>=20.9.0');
+    expect(pkg.scripts?.['db:cleanup-rate-limits']).toBe(
+      'node scripts/db/cleanup-rate-limits-cli.mjs',
+    );
 
     const { db: okDb } = createFakeDb(() => [{ deleted_count: 3 }]);
     const okRun = await runCleanupCli(['--'], { env: VALID_CLEANUP_ENV, db: okDb });
@@ -405,13 +422,118 @@ describe('Phase 04R — scheduled rate-limit cleanup worker', () => {
     expect(argLogs).not.toContain('secret-arg');
   });
 
+  it('declares and enforces the CLI minimum Node runtime contract before DB initialization', async () => {
+    expect(CLEANUP_CLI_MIN_NODE_VERSION).toBe('22.18.0');
+    expect(parseCleanupNodeVersion('v22.18.0-rc.1')).toEqual({ major: 22, minor: 18, patch: 0 });
+    expect(parseCleanupNodeVersion('not-a-version')).toBeNull();
+
+    for (const unsupported of [
+      '20.9.0',
+      '20.19.0',
+      '21.7.0',
+      '22.0.0',
+      '22.6.0',
+      '22.12.0',
+      '22.17.9',
+      '23.0.0',
+      '23.5.0',
+      '',
+      undefined,
+    ]) {
+      expect(isSupportedCleanupNodeVersion(unsupported)).toBe(false);
+    }
+
+    for (const supported of ['22.18.0', 'v22.18.0', '22.22.3', '23.6.0', '24.0.0']) {
+      expect(isSupportedCleanupNodeVersion(supported)).toBe(true);
+      expect(checkCleanupNodeRuntime(supported)).toMatchObject({
+        ok: true,
+        requiredNode: '22.18.0',
+      });
+    }
+
+    const createDb = vi.fn();
+    const runCliStub = vi.fn();
+    const loggedFailures: Array<Record<string, unknown>> = [];
+
+    const launcherRejected = await runCleanupLauncher(['--unexpected'], {
+      nodeVersion: '20.9.0',
+      env: VALID_CLEANUP_ENV,
+      createDb,
+      runCli: runCliStub,
+      logError: (fields: Record<string, unknown>) => {
+        loggedFailures.push(fields);
+      },
+    });
+    expect(launcherRejected.exitCode).toBe(1);
+    expect(launcherRejected.result).toMatchObject({
+      ok: false,
+      outcome: 'failed',
+      errorCategory: 'configuration_invalid',
+    });
+    expect(runCliStub).not.toHaveBeenCalled();
+    expect(createDb).not.toHaveBeenCalled();
+    expect(loggedFailures[0]).toMatchObject({
+      errorCategory: 'configuration_invalid',
+      errorName: 'UnsupportedNodeRuntimeError',
+      requiredNode: '22.18.0',
+      actualNode: '20.9.0',
+    });
+    expect(JSON.stringify(loggedFailures)).not.toContain('test-password-secret');
+
+    const cliRejected = await runCleanupCli(['--unexpected'], {
+      nodeVersion: '22.6.0',
+      env: VALID_CLEANUP_ENV,
+      createDb,
+    });
+    expect(cliRejected.exitCode).toBe(1);
+    expect(cliRejected.result).toMatchObject({
+      ok: false,
+      outcome: 'failed',
+      errorCategory: 'configuration_invalid',
+    });
+    expect(createDb).not.toHaveBeenCalled();
+
+    const launcherAccepted = await runCleanupLauncher(['--dry-run'], {
+      nodeVersion: '22.18.0',
+      env: VALID_CLEANUP_ENV,
+      runCli: (argv: readonly string[], options?: Record<string, unknown>) =>
+        runCleanupCli(argv, options),
+    });
+    expect(launcherAccepted.exitCode).toBe(2);
+
+    const { db: okDb } = createFakeDb(() => [{ deleted_count: 2 }]);
+    const cliMinSupported = await runCleanupCli([], {
+      nodeVersion: '22.18.0',
+      env: VALID_CLEANUP_ENV,
+      db: okDb,
+    });
+    expect(cliMinSupported.exitCode).toBe(0);
+    expect(cliMinSupported.result).toMatchObject({
+      ok: true,
+      outcome: 'deleted',
+      deletedCount: 2,
+    });
+  });
+
   it('can be imported and invoked directly under the supported Node runtime without browser globals', () => {
     const minimalNodeEnv: NodeJS.ProcessEnv = {
       NODE_ENV: 'test',
       PATH: process.env.PATH ?? '',
     };
 
-    const importProbe = spawnSync(
+    const importMjsProbe = spawnSync(
+      process.execPath,
+      [
+        '-e',
+        "import('./scripts/db/cleanup-rate-limits-cli.mjs').then(m => { console.log(typeof m.runCleanupLauncher); })",
+      ],
+      { encoding: 'utf8', env: minimalNodeEnv },
+    );
+    expect(importMjsProbe.status).toBe(0);
+    expect(importMjsProbe.stderr).toBe('');
+    expect(importMjsProbe.stdout.trim()).toBe('function');
+
+    const importTsProbe = spawnSync(
       process.execPath,
       [
         '--disable-warning=MODULE_TYPELESS_PACKAGE_JSON',
@@ -420,8 +542,23 @@ describe('Phase 04R — scheduled rate-limit cleanup worker', () => {
       ],
       { encoding: 'utf8', env: minimalNodeEnv },
     );
-    expect(importProbe.status).toBe(0);
-    expect(importProbe.stdout.trim()).toBe('function');
+    expect(importTsProbe.status).toBe(0);
+    expect(importTsProbe.stdout.trim()).toBe('function');
+
+    const mjsMissingEnv = spawnSync(process.execPath, ['scripts/db/cleanup-rate-limits-cli.mjs'], {
+      encoding: 'utf8',
+      env: minimalNodeEnv,
+    });
+    expect(mjsMissingEnv.status).toBe(1);
+    expect(mjsMissingEnv.stdout).toBe('');
+    expect(mjsMissingEnv.stderr.trim().split('\n')).toHaveLength(1);
+    const mjsEntry = JSON.parse(mjsMissingEnv.stderr.trim()) as Record<string, unknown>;
+    expect(mjsEntry).toMatchObject({
+      level: 'error',
+      event: 'rate_limit_cleanup.failed',
+      outcome: 'failed',
+      errorCategory: 'configuration_invalid',
+    });
 
     const cliMissingEnv = spawnSync(
       process.execPath,
@@ -438,16 +575,12 @@ describe('Phase 04R — scheduled rate-limit cleanup worker', () => {
       errorCategory: 'configuration_invalid',
     });
 
-    const cliExtraArgs = spawnSync(
+    const mjsExtraArgs = spawnSync(
       process.execPath,
-      [
-        '--disable-warning=MODULE_TYPELESS_PACKAGE_JSON',
-        'scripts/db/cleanup-rate-limits.ts',
-        '--unexpected',
-      ],
+      ['scripts/db/cleanup-rate-limits-cli.mjs', '--unexpected'],
       { encoding: 'utf8', env: { ...minimalNodeEnv, ...VALID_CLEANUP_ENV } },
     );
-    expect(cliExtraArgs.status).toBe(2);
-    expect(cliExtraArgs.stderr).not.toContain('--unexpected');
+    expect(mjsExtraArgs.status).toBe(2);
+    expect(mjsExtraArgs.stderr).not.toContain('--unexpected');
   });
 });

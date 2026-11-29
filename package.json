@@ -23,7 +23,7 @@
     "db:deploy": "bash scripts/db/deploy-gate.sh deploy",
     "db:verify-history": "bash scripts/db/deploy-gate.sh verify",
     "db:bootstrap-super-admin": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/db/bootstrap-super-admin.ts",
-    "db:cleanup-rate-limits": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/db/cleanup-rate-limits.ts",
+    "db:cleanup-rate-limits": "node scripts/db/cleanup-rate-limits-cli.mjs",
     "db:studio": "prisma studio"
   },
   "dependencies": {

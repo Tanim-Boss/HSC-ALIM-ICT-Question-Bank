@@ -544,11 +544,10 @@ describeDb('Phase 04R — PostgreSQL scheduled rate-limit cleanup worker', () =>
       [PERSISTENT_RATE_LIMIT_ENV.cleanupBatchSize]: '2',
     };
 
-    const pass1 = spawnSync(
-      process.execPath,
-      ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', 'scripts/db/cleanup-rate-limits.ts'],
-      { encoding: 'utf8', env: baseCliEnv },
-    );
+    const pass1 = spawnSync(process.execPath, ['scripts/db/cleanup-rate-limits-cli.mjs'], {
+      encoding: 'utf8',
+      env: baseCliEnv,
+    });
     expect(pass1.status).toBe(0);
     expect(pass1.stdout).toBe('');
     expect(JSON.parse(pass1.stderr.trim())).toMatchObject({
@@ -573,11 +572,10 @@ describeDb('Phase 04R — PostgreSQL scheduled rate-limit cleanup worker', () =>
       deletedCount: 2,
     });
 
-    const pass3 = spawnSync(
-      process.execPath,
-      ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', 'scripts/db/cleanup-rate-limits.ts'],
-      { encoding: 'utf8', env: baseCliEnv },
-    );
+    const pass3 = spawnSync(process.execPath, ['scripts/db/cleanup-rate-limits-cli.mjs'], {
+      encoding: 'utf8',
+      env: baseCliEnv,
+    });
     expect(pass3.status).toBe(0);
     expect(JSON.parse(pass3.stderr.trim())).toMatchObject({
       level: 'info',
@@ -586,17 +584,13 @@ describeDb('Phase 04R — PostgreSQL scheduled rate-limit cleanup worker', () =>
       deletedCount: 0,
     });
 
-    const failingCli = spawnSync(
-      process.execPath,
-      ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', 'scripts/db/cleanup-rate-limits.ts'],
-      {
-        encoding: 'utf8',
-        env: {
-          ...baseCliEnv,
-          DATABASE_URL: 'postgresql://v45app:SecretPassword@127.0.0.1:1/v45app',
-        },
+    const failingCli = spawnSync(process.execPath, ['scripts/db/cleanup-rate-limits-cli.mjs'], {
+      encoding: 'utf8',
+      env: {
+        ...baseCliEnv,
+        DATABASE_URL: 'postgresql://v45app:SecretPassword@127.0.0.1:1/v45app',
       },
-    );
+    });
     expect(failingCli.status).toBe(1);
     expect(failingCli.stderr).not.toContain('SecretPassword');
     expect(JSON.parse(failingCli.stderr.trim())).toMatchObject({
