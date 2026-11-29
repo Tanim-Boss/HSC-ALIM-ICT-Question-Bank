@@ -60,10 +60,13 @@ async function waitForFreshWindow(windowMs: number, minRemainingMs: number): Pro
   const deadline = Date.now() + windowMs + 10_000;
   for (;;) {
     const rows = await scratchPrisma().$queryRaw<Array<{ remaining_ms: number | string }>>`
-      SELECT (EXTRACT(EPOCH FROM (
-        to_timestamp(floor(extract(epoch FROM clock_timestamp()) * 1000 / ${windowMs}::numeric)
-          * ${windowMs}::numeric / 1000 + (${windowMs}::double precision * interval '1 millisecond'))
-        - clock_timestamp())) * 1000)::double precision AS remaining_ms
+      SELECT (EXTRACT(EPOCH FROM (bucket_end - clock_timestamp())) * 1000)::double precision AS remaining_ms
+      FROM (
+        SELECT to_timestamp(
+          floor(extract(epoch FROM clock_timestamp()) * 1000 / ${windowMs}::numeric)
+            * ${windowMs}::numeric / 1000
+        ) + (${windowMs}::double precision * interval '1 millisecond') AS bucket_end
+      ) b
     `;
     const remaining = Number(rows[0]?.remaining_ms ?? Number.NaN);
     if (remaining >= minRemainingMs) return;
