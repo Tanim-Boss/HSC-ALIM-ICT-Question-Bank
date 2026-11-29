@@ -448,16 +448,37 @@ describeDb('Phase 04L — PostgreSQL persistent rate limiter', () => {
     const acquired = new Promise<void>((resolve) => {
       holdAcquired = resolve;
     });
+    let holdTxError: unknown;
     const holdTx = prisma.$transaction(
       async (tx: Prisma.TransactionClient) => {
-        await tx.$queryRaw`SELECT ctid FROM rate_limit_counters WHERE key_hash = ${expiredHash} FOR UPDATE`;
-        holdAcquired();
+        try {
+          await tx.$queryRawUnsafe(
+            'SELECT 1 FROM rate_limit_counters WHERE key_hash = $1 FOR UPDATE',
+            expiredHash,
+          );
+          holdAcquired();
+        } catch (error) {
+          holdTxError = error;
+          throw error;
+        }
         await holdGate;
         return 'released' as const;
       },
-      { timeout: 10_000, maxWait: 5_000 },
+      { timeout: 15_000, maxWait: 5_000 },
     );
-    await acquired;
+    const holdState = await Promise.race([
+      acquired.then(() => 'acquired' as const),
+      delay(9_000).then(() => 'hold-timeout' as const),
+    ]);
+    if (holdState !== 'acquired') {
+      releaseHold();
+      await holdTx.catch(() => undefined);
+      throw new Error(
+        `cleanup hold transaction did not acquire the row lock in time: ${String(
+          (holdTxError as Error | undefined)?.message ?? 'no error captured',
+        )}`,
+      );
+    }
 
     const race = await Promise.race([
       limiter({ cleanupBatchSize: 8, statementTimeoutMs: 10_000 }).consume({
