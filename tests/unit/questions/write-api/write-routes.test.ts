@@ -737,30 +737,56 @@ describe('Phase 04K — actor limiter (Stage E, via the boundary)', () => {
   });
 });
 
-describe('Phase 04K — transport shape validation (changeType / publish)', () => {
-  it('an invalid nextType is 422 VALIDATION_FAILED and the boundary is not entered', async () => {
+describe('Phase 04K — no transport semantic validation (Phase 04I §4.6)', () => {
+  // Semantic validation (UUID/enum) lives in the domain service AFTER
+  // authorization. The transport must pass invalid values through to the
+  // boundary untouched, so an unauthorized caller learns nothing about the
+  // input shape. These tests prove `buildInput` does not validate: the
+  // boundary receives the raw, unvalidated value, and the domain's
+  // VALIDATION_FAILED (thrown by the fake here to simulate the real domain
+  // check after auth) projects as 422.
+
+  it('an invalid nextType reaches the boundary unvalidated', async () => {
+    h.state.boundaryErrors['changeQuestionType'] = new DomainError({
+      code: 'VALIDATION_FAILED',
+      message: 'nextType: Invalid input',
+      field: 'nextType',
+    });
     const response = await changeTypePATCH(
       writeRequest(`/api/v1/staff/questions/${QUESTION_ID}/type`, 'PATCH', {
         nextType: 'NOT_A_TYPE',
       }),
       { params: Promise.resolve({ id: QUESTION_ID }) },
     );
+    // The boundary WAS entered (the transport did not reject), and it received
+    // the raw, unvalidated value.
+    expect(h.state.boundaryCalls).toHaveLength(1);
+    const [op, input] = h.state.boundaryCalls[0] as unknown as [string, Record<string, unknown>];
+    expect(op).toBe('changeQuestionType');
+    expect(input).toMatchObject({ questionId: QUESTION_ID, nextType: 'NOT_A_TYPE' });
     expect(response.status).toBe(422);
     const body = await parseJson(response);
     expectEnvelope(body, 'VALIDATION_FAILED', response.headers.get('X-Request-Id') as string);
-    expect(h.state.boundaryCalls).toHaveLength(0);
     expectNoStore(response);
   });
 
-  it('an invalid questionId in the path is 422 for publish and the boundary is not entered', async () => {
+  it('an invalid questionId in the path reaches the boundary unvalidated', async () => {
+    h.state.boundaryErrors['publishVersion'] = new DomainError({
+      code: 'VALIDATION_FAILED',
+      message: 'questionId: Invalid input',
+      field: 'questionId',
+    });
     const response = await publishPOST(
       writeRequest(`/api/v1/staff/questions/not-a-uuid/versions/${VERSION_ID}/publish`, 'POST', {}),
       { params: Promise.resolve({ id: 'not-a-uuid', versionId: VERSION_ID }) },
     );
+    expect(h.state.boundaryCalls).toHaveLength(1);
+    const [op, input] = h.state.boundaryCalls[0] as unknown as [string, Record<string, unknown>];
+    expect(op).toBe('publishVersion');
+    expect(input).toMatchObject({ questionId: 'not-a-uuid', versionId: VERSION_ID });
     expect(response.status).toBe(422);
     const body = await parseJson(response);
     expectEnvelope(body, 'VALIDATION_FAILED', response.headers.get('X-Request-Id') as string);
-    expect(h.state.boundaryCalls).toHaveLength(0);
   });
 });
 
@@ -862,6 +888,19 @@ describe('Phase 04K — structural guarantees', () => {
     expect(code).not.toContain('authoring/commands');
     expect(code).not.toContain('change-type');
     expect(code).not.toContain('publish/gate');
+  });
+
+  it.each(ROUTE_FILES)('%s performs no semantic validation before the boundary', (file) => {
+    // Phase 04I §4.6: no Zod schema, no safeParse and no wire-input helper may
+    // run in `buildInput`. Validation (UUID/enum/required fields) lives in the
+    // domain service, after authorization. `buildInput` only combines path
+    // identifiers with the already-parsed JSON value.
+    const code = codeOnly(file);
+    expect(code).not.toContain('zod');
+    expect(code).not.toContain('safeParse');
+    expect(code).not.toContain('parseWireInput');
+    expect(code).not.toContain('WireSchema');
+    expect(code).not.toContain('write-api/input');
   });
 
   it('the shared handler imports no requireActor, Prisma or domain service', () => {

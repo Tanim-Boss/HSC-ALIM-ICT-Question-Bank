@@ -62,9 +62,13 @@ import 'server-only';
  *      this service. None exists in `server/` today.
  */
 
+import { z } from 'zod';
+
 import { getPrisma } from '@/lib/db';
+import { QuestionType as PrismaQuestionType } from '@/lib/generated/prisma/enums';
 import { authorize, type Actor } from '@/server/auth/authorize';
 import { writeAuditEvent } from '@/server/auth/audit';
+import { parseInput } from '@/server/questions/authoring/schemas';
 import { DomainError } from './publish/errors';
 import { mapUniqueViolation } from './publish/db-errors';
 import { loadQuestionSnapshot, type QuestionReader } from './publish/snapshot';
@@ -96,6 +100,31 @@ export interface ChangeQuestionTypeInput {
   /** Correlation id recorded on the audit row. Optional; never used for decisions. */
   readonly requestId?: string;
 }
+
+/**
+ * Shape validation for the type-change input (Phase 04K security-ordering
+ * correction).
+ *
+ * This runs INSIDE the domain service, AFTER `authorize` — never at the
+ * transport. Phase 04I §4.6 requires authorization to precede semantic
+ * validation, so an unauthorized caller is refused before any input-shape
+ * information is disclosed.
+ *
+ * Deliberately NON-strict (`z.object`, not `z.strictObject`): unknown
+ * properties are stripped, not rejected. The service reads only the three
+ * declared fields from the parsed data, so a caller-supplied extra property
+ * (e.g. a legacy bypass flag) is inert and the AMB-5 gate still runs. This
+ * preserves the behavioural proof in
+ * `tests/unit/questions/amb5-service-enforcement.test.ts`, which smuggles an
+ * extra property and asserts the gate refuses. The security-relevant checks —
+ * UUID format and enum membership — are identical to the strict schemas used
+ * by the other six write operations.
+ */
+const changeQuestionTypeInputSchema = z.object({
+  questionId: z.uuid(),
+  nextType: z.enum(PrismaQuestionType),
+  requestId: z.string().trim().min(1).max(128).optional(),
+});
 
 export interface ChangeQuestionTypeResult {
   readonly questionId: string;
@@ -131,6 +160,11 @@ export async function changeQuestionType(
   // Phase 04B: authorization comes before any lock or read.
   authorize(actor, 'question.change_type');
 
+  // Phase 04I §4.6: semantic validation AFTER authorization. An unauthorized
+  // caller is refused above and never reaches this parse, so no input-shape
+  // information leaks before the authorization decision.
+  const data = parseInput(changeQuestionTypeInputSchema, input);
+
   const prisma = getPrisma();
 
   try {
@@ -144,20 +178,20 @@ export async function changeQuestionType(
 
       // 1. Serialise concurrent type changes on the same question. Without this,
       //    two requests could each read "draft only" and each proceed.
-      await db.$queryRaw`SELECT id FROM questions WHERE id = ${input.questionId}::uuid FOR UPDATE`;
+      await db.$queryRaw`SELECT id FROM questions WHERE id = ${data.questionId}::uuid FOR UPDATE`;
 
       // 2. Read through the SAME client that holds the lock (D2). `snapshot` is
       //    the full snapshot, so the gates see every version's real status rather
       //    than the synthetic placeholders `assertQuestionTypeChangeAllowed` has
       //    to build when a caller hands it a bare client.
-      const snapshot = await loadQuestionSnapshot(db, input.questionId);
+      const snapshot = await loadQuestionSnapshot(db, data.questionId);
 
       const currentType = snapshot.type;
-      if (input.nextType === currentType) {
+      if (data.nextType === currentType) {
         // Not a change. Still inside the transaction, so the return value
         // reflects the state the lock protects.
         return {
-          questionId: input.questionId,
+          questionId: data.questionId,
           previousType: currentType,
           type: currentType,
           questionStatus: snapshot.status,
@@ -165,15 +199,15 @@ export async function changeQuestionType(
       }
 
       // 3. Both gates, before any write.
-      assertTypeChangeAllowed(input.nextType, currentType, snapshot.versions);
-      assertLegacyArchiveReviewRequired(input.nextType, currentType, snapshot.versions);
+      assertTypeChangeAllowed(data.nextType, currentType, snapshot.versions);
+      assertLegacyArchiveReviewRequired(data.nextType, currentType, snapshot.versions);
 
       // 4. Write. A type change touches `questions.type` only: versions, options,
       //    keys and marks are untouched, so the I-3 status rollup cannot change
       //    and is not re-derived here.
       await db.question.update({
-        where: { id: input.questionId },
-        data: { type: input.nextType },
+        where: { id: data.questionId },
+        data: { type: data.nextType },
       });
 
       // 5. Audit on the same transaction: if this insert fails, the type change
@@ -182,16 +216,16 @@ export async function changeQuestionType(
         actorId: actor.userId,
         action: 'question.change_type',
         resourceType: 'question',
-        resourceId: input.questionId,
+        resourceId: data.questionId,
         before: { type: currentType, questionStatus: snapshot.status },
-        after: { type: input.nextType, questionStatus: snapshot.status },
-        ...(input.requestId === undefined ? {} : { requestId: input.requestId }),
+        after: { type: data.nextType, questionStatus: snapshot.status },
+        ...(data.requestId === undefined ? {} : { requestId: data.requestId }),
       });
 
       return {
-        questionId: input.questionId,
+        questionId: data.questionId,
         previousType: currentType,
-        type: input.nextType,
+        type: data.nextType,
         questionStatus: snapshot.status,
       };
     });

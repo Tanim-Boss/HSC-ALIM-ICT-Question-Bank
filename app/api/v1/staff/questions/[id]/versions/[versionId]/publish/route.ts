@@ -13,7 +13,6 @@ import 'server-only';
 import { staffPublishVersion } from '@/server/questions/staff-write-boundary';
 import { handleStaffWrite } from '@/server/questions/write-api/handler';
 import { toPublishDto } from '@/server/questions/write-api/dto';
-import { parseWireInput, publishVersionWireSchema } from '@/server/questions/write-api/input';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -31,10 +30,11 @@ async function handle(request: Request, context: RouteContext): Promise<Response
     successStatus: 200,
     params: { id, versionId },
     buildInput: (_json, params) =>
-      // Shape validation for the path ids. The domain service has no Zod
-      // schema (see write-api/input.ts); without this an invalid UUID would
-      // reach a database cast and surface as 500.
-      parseWireInput(publishVersionWireSchema, {
+      // Combine path ids only. NO semantic validation here: Phase 04I §4.6
+      // requires the domain authorization decision (after identity
+      // resolution) to precede any UUID check. The domain validates the
+      // input; an invalid id is rejected there, not here.
+      ({
         questionId: params['id'] as string,
         versionId: params['versionId'] as string,
       }) as Parameters<typeof staffPublishVersion>[0],

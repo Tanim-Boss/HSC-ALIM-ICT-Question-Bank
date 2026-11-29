@@ -12,7 +12,6 @@ import 'server-only';
 import { staffChangeQuestionType } from '@/server/questions/staff-write-boundary';
 import { handleStaffWrite } from '@/server/questions/write-api/handler';
 import { toChangeQuestionTypeDto } from '@/server/questions/write-api/dto';
-import { changeQuestionTypeWireSchema, parseWireInput } from '@/server/questions/write-api/input';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -31,13 +30,14 @@ async function handle(request: Request, context: RouteContext): Promise<Response
     params: { id },
     buildInput: (json, params) => {
       const body = (json ?? {}) as Record<string, unknown>;
-      // Shape validation for the one field the body carries. The domain
-      // service has no Zod schema (see write-api/input.ts); without this an
-      // invalid enum would reach a database write and surface as 500.
-      return parseWireInput(changeQuestionTypeWireSchema, {
+      // Combine path id + body field only. NO semantic validation here:
+      // Phase 04I §4.6 requires the domain authorization decision (after
+      // identity resolution) to precede any UUID/enum check. The domain
+      // validates the input; an invalid value is rejected there, not here.
+      return {
         questionId: params['id'] as string,
         nextType: body['nextType'],
-      }) as Parameters<typeof staffChangeQuestionType>[0];
+      } as Parameters<typeof staffChangeQuestionType>[0];
     },
     execute: staffChangeQuestionType,
     toDto: toChangeQuestionTypeDto,

@@ -20,7 +20,6 @@ it is authorized.
 | Shared adapter | `server/questions/write-api/handler.ts` | One implementation of guard → boundary → projection for all eight handlers |
 | Composition root | `server/questions/write-api/composition.ts` | Assembles guard deps + actor limiter; fail-closed until P5b |
 | Wire DTOs | `server/questions/write-api/dto.ts` | Explicit field-by-field mappers; `Date` → ISO-8601 UTC |
-| Transport shape check | `server/questions/write-api/input.ts` | UUID/enum validation for the two operations with no domain Zod schema |
 | Route Handlers | `app/api/v1/staff/questions/**/route.ts` | Eight thin adapters (see §2) |
 | Tests | `tests/unit/questions/write-api/write-routes.test.ts` | 49 HTTP-contract cases driving the real handlers |
 
@@ -50,12 +49,13 @@ exists after the call); 200 for the six updates/actions. This follows REST conve
 defines error statuses but no success statuses, so the choice is recorded here as the 04K
 determination.
 
-**Request fields.** No field was invented. Six operations reuse the existing Zod schemas
-(`server/questions/authoring/schemas.ts`) verbatim through the domain service. The remaining two
-(`changeQuestionType`, `publishVersion`) have no domain Zod schema; their wire shape is the existing
-TypeScript interface (`{ questionId, nextType }` / `{ questionId, versionId }`), validated at the
-transport by `server/questions/write-api/input.ts` (UUID + enum, strict-object, same
-`VALIDATION_FAILED` 422 the domain throws). See §5.
+**Request fields.** No field was invented. All eight operations validate through Zod schemas inside
+the domain service, after authorization (Phase 04I §4.6). Six reuse the existing schemas
+(`server/questions/authoring/schemas.ts`) verbatim. The remaining two (`changeQuestionType`,
+`publishVersion`) now have co-located schemas (`changeQuestionTypeInputSchema`,
+`publishVersionInputSchema`) that validate the existing TypeScript interface
+(`{ questionId, nextType }` / `{ questionId, versionId }`) — UUID format and enum membership,
+same `VALIDATION_FAILED` 422 the other six throw. See §5.
 
 **Response DTOs.** No field was invented. Each response is the existing boundary result projected
 field-by-field (`server/questions/write-api/dto.ts`); the only transformation is `Date` →
@@ -128,41 +128,63 @@ identity is resolved. The endpoints are wired and tested against injected fakes,
 they return 503 until P5b is authorized, built and provisioned. This is the intended state, not a
 defect, and it was preserved rather than weakened to make the endpoints appear operational.
 
-## 5. The two operations without a domain Zod schema
+## 5. Security-ordering correction (authorization precedes validation)
 
-`changeQuestionType` and `publishVersion` take plain TypeScript interfaces with no runtime schema.
-An invalid UUID would reach a `::uuid` database cast and surface as a sanitized 500. Adding Zod
-validation to those domain services was considered and rejected: the existing AMB-5 unit suite
-drives them with non-UUID fake ids (`'q-1'`) against a mocked transaction client, and changing the
-domain would break those tests. The shape check therefore lives at the transport
-(`server/questions/write-api/input.ts`), validating only UUID format and enum membership with the
-same `VALIDATION_FAILED` 422 the other six operations throw. The domain services are byte-identical
-to Phase 04J.
+`changeQuestionType` and `publishVersion` originally took plain TypeScript interfaces with no
+runtime schema, so an invalid UUID would reach a `::uuid` database cast and surface as a sanitized
+500. The first Phase 04K implementation put the shape check at the transport
+(`server/questions/write-api/input.ts`), running it in `buildInput` **before** `requireActor()` and
+domain authorization. That violated Phase 04I §4.6: semantic validation must not precede identity
+resolution and authorization, because it discloses input-shape information to unauthorized callers.
 
-The trade-off is stated honestly: for these two operations the shape outcome is disclosed before
-identity (the handler validates before entering the boundary), whereas the other six validate after
-identity and authorization inside the domain. UUID format and enum membership are not sensitive
-parameter-set information, and the alternative (500 on invalid input) is worse. A future domain-side
-schema can replace the transport check without changing the wire contract.
+The correction moves the check into the domain services, immediately after `authorize` and before
+any lock or read:
+
+```text
+requireActor (D) → actor limiter (E) → authorize → validate → lock/write/audit (F)
+```
+
+`change-type.ts` and `gate.ts` now define co-located Zod schemas and call `parseInput` after
+`authorize`, exactly as the other six operations do in `authoring/commands.ts`. The transport
+performs no semantic validation: every `buildInput` only combines path identifiers with the
+already-parsed JSON value. `server/questions/write-api/input.ts` was deleted.
+
+The schemas are deliberately **non-strict** (`z.object`, not `z.strictObject`): unknown properties
+are stripped, not rejected. The service reads only the declared fields from the parsed data, so a
+caller-supplied extra property (e.g. a legacy bypass flag) is inert and the AMB-5 gate still runs.
+This preserves the behavioural proof in `tests/unit/questions/amb5-service-enforcement.test.ts`,
+which smuggles an extra property and asserts the gate refuses. The security-relevant checks —
+UUID format and enum membership — are identical to the strict schemas. The AMB-5 fixture ids were
+updated from non-UUID (`'q-1'`) to a valid UUID so the service reaches the gate; no assertion was
+changed.
 
 ## 6. Tests
 
-`tests/unit/questions/write-api/write-routes.test.ts` (49 cases) drives the real Route Handler
+`tests/unit/questions/write-api/write-routes.test.ts` (57 cases) drives the real Route Handler
 exports with real `Request` objects. Only the composition root and the boundary are faked; the
 guard, body reader, DTO mappers and error projection are production code.
 
 Covered: successful delegation for all eight operations (correct boundary function, correct input
 assembly, correct status, ISO DTO, request-id consistency, no-store headers); malformed JSON (400);
-transport shape validation for changeType/publish (422); `UNAUTHENTICATED` (401), `FORBIDDEN` (403),
-`VALIDATION_FAILED` (422), `CONFLICT` (409), generic 500 with no internal detail; Origin/Host/
-`Sec-Fetch-Site` rejection (403); Content-Type (415); Content-Encoding (415); oversized body (413);
-unusable configuration (503); IP limiter denial (429 + `Retry-After`), unavailable (503) and
-throwing (503); actor limiter denial (429) and outage (503) via the boundary; caller-supplied
-`X-Request-Id` and body `requestId` never reaching the audit correlation; method policy (405 +
-`Allow`); no boundary entry on any guard refusal; source scans pinning no Prisma/domain/`requireActor`
-import in handlers and exactly one boundary function per route.
+no transport semantic validation — invalid UUID/enum values reach the boundary unvalidated
+(Phase 04I §4.6); `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `VALIDATION_FAILED` (422),
+`CONFLICT` (409), generic 500 with no internal detail; Origin/Host/`Sec-Fetch-Site` rejection
+(403); Content-Type (415); Content-Encoding (415); oversized body (413); unusable configuration
+(503); IP limiter denial (429 + `Retry-After`), unavailable (503) and throwing (503); actor
+limiter denial (429) and outage (503) via the boundary; caller-supplied `X-Request-Id` and body
+`requestId` never reaching the audit correlation; method policy (405 + `Allow`); no boundary entry
+on any guard refusal; source scans pinning no Prisma/domain/`requireActor` import, no semantic
+validation (no Zod/`safeParse`) in any route, and exactly one boundary function per route.
 
-The full unit suite (63 files, 1697 tests) passes with no existing test weakened, deleted or
+`tests/unit/questions/write-api/validation-order.test.ts` (9 cases) proves the corrected execution
+order by driving the real boundary and real domain services (only session and database edges
+faked): unauthenticated + invalid input → `UNAUTHENTICATED` with no transaction; unauthorized +
+invalid input → `FORBIDDEN` with no validation and no transaction; authorized + invalid input →
+`VALIDATION_FAILED` with no transaction; authorized + valid input → the domain proceeds (write
+recorded for change-type, transaction opened for publish). The recorded database calls are the
+witness that validation ran only after authorization.
+
+The full unit suite (64 files, 1714 tests) passes with no existing test weakened, deleted or
 skipped. PostgreSQL integration tests for the boundary already exist
 (`tests/integration/questions/staff-write-boundary.test.ts`) and are unaffected; no new integration
 test was added because route integration would duplicate that coverage without a database-backed

@@ -116,12 +116,19 @@ const editor = {
   userId: '0b000000-0000-4000-8000-000000000002',
   roles: new Set([AppRole.EDITOR]),
 };
+
+/**
+ * A valid UUID for the question under test. The service validates `questionId`
+ * as a UUID after authorization (Phase 04I §4.6), so the fixture must be one;
+ * the fake transaction client ignores the value either way.
+ */
+const QUESTION_ID = '0b000000-0000-4000-8000-000000000001';
 const { assertQuestionTypeChangeAllowed } = await import('@/server/questions/publish/gate');
 
 /** A snapshot row of the shape `loadQuestionSnapshot` selects and maps. */
 function questionRow(type: string, statuses: readonly string[]) {
   return {
-    id: 'q-1',
+    id: QUESTION_ID,
     type,
     status: statuses[0] ?? 'DRAFT',
     marks: 1,
@@ -154,7 +161,7 @@ describe('the production service cannot be talked out of the AMB-5 gate', () => 
     // Both codes exist and mean different things. If the service ever collapsed
     // them, the distinction AMB-5 rests on would be gone.
     await expect(
-      changeQuestionType(editor, { questionId: 'q-1', nextType: 'CQ' }),
+      changeQuestionType(editor, { questionId: QUESTION_ID, nextType: 'CQ' }),
     ).rejects.toMatchObject({
       code: 'QUESTION_TYPE_CHANGE_REVIEW_REQUIRED',
     });
@@ -168,7 +175,7 @@ describe('the production service cannot be talked out of the AMB-5 gate', () => 
     // A swallowed error inside `$transaction` would let a half-applied change
     // commit. The fake client's `$transaction` simply returns the callback's
     // promise, so a rejected promise here means the same thing for Prisma.
-    const outcome = changeQuestionType(editor, { questionId: 'q-1', nextType: 'CQ' });
+    const outcome = changeQuestionType(editor, { questionId: QUESTION_ID, nextType: 'CQ' });
     await expect(outcome).rejects.toBeInstanceOf(Error);
     expect(h.calls).toEqual(['begin', 'lock', 'read']);
   });
@@ -177,7 +184,7 @@ describe('the production service cannot be talked out of the AMB-5 gate', () => 
     // The old rules-layer flag. A caller who passes it — through a cast, or from
     // plain JavaScript with no types at all — must change nothing.
     const smuggled = {
-      questionId: 'q-1',
+      questionId: QUESTION_ID,
       nextType: 'CQ',
       allowLegacyArchivedTypeChange: true,
     } as unknown as Parameters<typeof changeQuestionType>[1];
@@ -196,7 +203,7 @@ describe('the production service cannot be talked out of the AMB-5 gate', () => 
     h.reset(questionRow('MCQ', ['DRAFT']));
     const student = { userId: editor.userId, roles: new Set([AppRole.STUDENT]) };
     await expect(
-      changeQuestionType(student, { questionId: 'q-1', nextType: 'CQ' }),
+      changeQuestionType(student, { questionId: QUESTION_ID, nextType: 'CQ' }),
     ).rejects.toMatchObject({ code: 'FORBIDDEN' });
     expect(h.calls).toEqual([]);
   });
@@ -204,7 +211,7 @@ describe('the production service cannot be talked out of the AMB-5 gate', () => 
   it('still refuses a currently-published question with QUESTION_TYPE_IMMUTABLE', async () => {
     h.reset(questionRow('MCQ', ['PUBLISHED']));
     await expect(
-      changeQuestionType(editor, { questionId: 'q-1', nextType: 'CQ' }),
+      changeQuestionType(editor, { questionId: QUESTION_ID, nextType: 'CQ' }),
     ).rejects.toMatchObject({
       code: 'QUESTION_TYPE_IMMUTABLE',
     });
@@ -214,9 +221,9 @@ describe('the production service cannot be talked out of the AMB-5 gate', () => 
   it('permits a draft-only change and returns the new type', async () => {
     h.reset(questionRow('MCQ', ['DRAFT']));
     await expect(
-      changeQuestionType(editor, { questionId: 'q-1', nextType: 'CQ' }),
+      changeQuestionType(editor, { questionId: QUESTION_ID, nextType: 'CQ' }),
     ).resolves.toMatchObject({
-      questionId: 'q-1',
+      questionId: QUESTION_ID,
       previousType: 'MCQ',
       type: 'CQ',
     });
@@ -226,7 +233,7 @@ describe('the production service cannot be talked out of the AMB-5 gate', () => 
   it('treats a same-type request as a no-op with no write', async () => {
     h.reset(questionRow('MCQ', ['ARCHIVED']));
     await expect(
-      changeQuestionType(editor, { questionId: 'q-1', nextType: 'MCQ' }),
+      changeQuestionType(editor, { questionId: QUESTION_ID, nextType: 'MCQ' }),
     ).resolves.toMatchObject({
       type: 'MCQ',
     });
@@ -235,7 +242,7 @@ describe('the production service cannot be talked out of the AMB-5 gate', () => 
 
   it('locks, reads and writes through ONE transaction client, never the pool', async () => {
     h.reset(questionRow('MCQ', ['DRAFT']));
-    await changeQuestionType(editor, { questionId: 'q-1', nextType: 'CQ' });
+    await changeQuestionType(editor, { questionId: QUESTION_ID, nextType: 'CQ' });
 
     // Every operation the service performs went through the single `tx` object
     // handed to it by `$transaction`; any pool access would have recorded
@@ -249,7 +256,7 @@ describe('the production service cannot be talked out of the AMB-5 gate', () => 
     // INACTIVE_ROW_REFERENCED (snapshot.ts:206). That is existing, approved
     // behaviour and is asserted as-is rather than "corrected" here.
     await expect(
-      changeQuestionType(editor, { questionId: 'q-1', nextType: 'CQ' }),
+      changeQuestionType(editor, { questionId: QUESTION_ID, nextType: 'CQ' }),
     ).rejects.toMatchObject({
       code: 'INACTIVE_ROW_REFERENCED',
     });
@@ -301,19 +308,19 @@ describe('the older entry point enforces the same gate (injected client)', () =>
 
   it('refuses an all-archived type change', async () => {
     await expect(
-      assertQuestionTypeChangeAllowed('q-1', 'CQ', clientFor('MCQ', ['ARCHIVED'])),
+      assertQuestionTypeChangeAllowed(QUESTION_ID, 'CQ', clientFor('MCQ', ['ARCHIVED'])),
     ).rejects.toMatchObject({ code: 'QUESTION_TYPE_CHANGE_REVIEW_REQUIRED' });
   });
 
   it('still refuses a published question with QUESTION_TYPE_IMMUTABLE', async () => {
     await expect(
-      assertQuestionTypeChangeAllowed('q-1', 'CQ', clientFor('MCQ', ['PUBLISHED'])),
+      assertQuestionTypeChangeAllowed(QUESTION_ID, 'CQ', clientFor('MCQ', ['PUBLISHED'])),
     ).rejects.toMatchObject({ code: 'QUESTION_TYPE_IMMUTABLE' });
   });
 
   it('permits a draft-only change', async () => {
     await expect(
-      assertQuestionTypeChangeAllowed('q-1', 'CQ', clientFor('MCQ', ['DRAFT'])),
+      assertQuestionTypeChangeAllowed(QUESTION_ID, 'CQ', clientFor('MCQ', ['DRAFT'])),
     ).resolves.toBeUndefined();
   });
 });
