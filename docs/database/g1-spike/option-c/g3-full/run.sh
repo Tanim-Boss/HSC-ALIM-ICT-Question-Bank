@@ -1,23 +1,22 @@
 #!/usr/bin/env bash
 # =====================================================================
 # G-3 FULL-SCHEMA — production-readiness gate for the Option C workflow,
-# run against the REAL 18-table Phase 04A schema.
+# run against the real Phase 04A-based schema and committed additive migrations.
 #
 # The reduced 10-table prototype passed in CI run 45263567929, and the
 # proposal (§11.6) says explicitly that this does NOT close G-3: the prototype
 # used a local DDL transcription that had already diverged from Prisma's real
 # output twice. This driver removes that uncertainty by using:
 #
-#   * prisma/schema.prisma          — the real 18-table datamodel
+#   * prisma/schema.prisma          — the real datamodel through Phase 04L
 #   * prisma/migrations/0001_phase04a_question_bank/migration.sql — the real,
 #     committed baseline (Prisma-generated DDL + hand-written artifacts)
 #
-# PHASE 04B: the committed history now has a second migration,
-# 0002_identity_audit (profiles, user_roles, audit_events, authorship columns).
-# The gate deploys and replays the WHOLE committed history, so the expected
-# inventory is 21 tables / 8 enums / 33 FKs (28 single + 5 composite) /
-# 54 CHECKs / 6 hand-written Phase 04A indexes. The tamper test's own migration
-# is numbered 0003 so it sorts after the committed history.
+# PHASE 04L: the committed history now includes 0006_persistent_rate_limit,
+# adding one RLS-enabled counter table and four storage checks. The gate deploys
+# and replays the WHOLE committed history: 22 tables / 8 enums / 33 FKs (28
+# single + 5 composite) / 58 CHECKs / 6 hand-written Phase 04A indexes. The
+# tamper test uses a 0007 migration so it sorts after the committed history.
 #
 # and by DEPLOYING IT WITH `prisma migrate deploy`. No transcription, no
 # baseline_ddl.py, no hand-applied schema.
@@ -44,16 +43,16 @@ PROD_SCHEMA="$REPO_ROOT/prisma/schema.prisma"
 MIG_SRC="$REPO_ROOT/prisma/migrations/0001_phase04a_question_bank/migration.sql"
 MIG_ROOT="$REPO_ROOT/prisma/migrations"
 # Every committed migration, in order. The gate tests the history as committed.
-# Phase 04D added 0003_staff_list_search_performance. The gate fails if this
-# list and the directory disagree, so a new migration must be added here.
-COMMITTED_MIGRATIONS=(0001_phase04a_question_bank 0002_identity_audit 0003_staff_list_search_performance 0004_rls_lockdown 0005_published_immutability)
+# Phase 04L adds 0006_persistent_rate_limit. Keep this list synchronized with
+# every committed migration; the gate fails if it differs from the directory.
+COMMITTED_MIGRATIONS=(0001_phase04a_question_bank 0002_identity_audit 0003_staff_list_search_performance 0004_rls_lockdown 0005_published_immutability 0006_persistent_rate_limit)
 
 G3F_EXPECTED_CASES=33
-EXPECTED_TABLES=21          # 18 (0001) + profiles, user_roles, audit_events (0002)
+EXPECTED_TABLES=22          # 21 through 0005 + rate_limit_counters (0006)
 EXPECTED_ENUMS=8            # 7 (0001) + AppRole (0002)
 EXPECTED_FKS_SINGLE=28      # 21 (0001) + 7 references to profiles(id) (0002)
 EXPECTED_FKS_COMPOSITE=5
-EXPECTED_CHECKS=54          # 47 (0001) + 7 (0002)
+EXPECTED_CHECKS=58          # 54 through 0005 + 4 rate-limit storage checks (0006)
 EXPECTED_HAND_INDEXES=6
 
 # --- helpers ----------------------------------------------------------
@@ -597,7 +596,7 @@ info "--- 5b: a migration EDITED AFTER it was applied ---"
 info "Measured in CI run 45262383682: Prisma does NOT detect this. Both"
 info "'migrate deploy' and 'migrate status' exited 0 after the applied file was"
 info "rewritten. So the project supplies its own checksum control."
-EDIT_NAME="0003_g3f_edited"
+EDIT_NAME="0007_g3f_edited"
 EDIT_DIR="$MIGRATIONS/$EDIT_NAME"
 mkdir -p "$EDIT_DIR"
 cat > "$EDIT_DIR/migration.sql" <<'SQL'
@@ -716,7 +715,7 @@ fi
 # =====================================================================
 # Enforcement on the primary database
 # =====================================================================
-step "supporting check — full 18-table enforcement on the primary database"
+step "supporting check — full 22-table enforcement on the primary database"
 "$PSQL" "$URL" -v ON_ERROR_STOP=0 -q -f "$G3F_DIR/enforce.sql" > "$OUT_DIR/07-enforce.log" 2>&1 || true
 T="$(grep -oE 'G3F_TOTAL= *[0-9]+' "$OUT_DIR/07-enforce.log" | head -1 | sed 's/.*= *//' || true)"
 P="$(grep -oE 'G3F_PASS= *[0-9]+' "$OUT_DIR/07-enforce.log" | head -1 | sed 's/.*= *//' || true)"

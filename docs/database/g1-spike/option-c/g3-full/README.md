@@ -3,9 +3,11 @@
 **Status: G‑3 is PASSED for the full 18-table schema.** CI run
 [`45273840004`](https://github.com/Tanim-Boss/HSC-ALIM-ICT-Question-Bank/actions/runs/45273840004)
 passed all six criteria, plus `prisma validate` on the real datamodel and an independent
-(raw-SQL) inventory assertion that does not trust this driver. Two earlier runs failed on
-harness defects, both recorded in §11.9.8 and §11.9.9 and both fixed without weakening a
-criterion. See the proposal
+(raw-SQL) inventory assertion that does not trust this driver. This records the original
+04A–04B/04D–04K gate evidence. The live gate now also deploys migration 0006 and asserts the
+Phase 04L shape (22 tables, 8 enums, 33 FKs and 58 checks); G-1 remains a separate, unchanged
+failed decision. Two earlier runs failed on harness defects, both recorded in §11.9.8 and §11.9.9
+and both fixed without weakening a criterion. See the proposal
 [§11.6.8](../../../phase-04a-question-bank-physical-schema-proposal.md#1168-full-schema-g3--what-changed-in-revision-14)
 and [§11.9](../../../phase-04a-question-bank-physical-schema-proposal.md#119-pre-implementation-audit--what-the-full-schema-authoring-found).
 

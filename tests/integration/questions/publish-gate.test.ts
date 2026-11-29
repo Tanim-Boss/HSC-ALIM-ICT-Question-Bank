@@ -295,8 +295,8 @@ describeDb('publish gate against real PostgreSQL', () => {
     const rows = (await prisma.$queryRawUnsafe(
       `SELECT count(*)::bigint AS count FROM pg_tables WHERE schemaname='public' AND tablename <> '_prisma_migrations'`,
     )) as { count: bigint }[];
-    // 18 Phase 04A tables (0001) + profiles, user_roles, audit_events (0002).
-    expect(Number(rows[0]?.count)).toBe(21);
+    // 21 through migration 0005 + rate_limit_counters (0006).
+    expect(Number(rows[0]?.count)).toBe(22);
   });
 
   it('POSITIVE CONTROL: a fixture draft passes the gate before publication', async () => {
