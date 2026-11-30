@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  parsePersistentRateLimitCleanupConfig,
   parsePersistentRateLimitConfig,
   PERSISTENT_RATE_LIMIT_BOUNDS,
   PERSISTENT_RATE_LIMIT_ENV,
@@ -340,5 +341,143 @@ describe('persistent rate-limit configuration', () => {
     expect(Object.isFrozen(result.config)).toBe(true);
     expect(Object.isFrozen(result.config.ip)).toBe(true);
     expect(Object.isFrozen(result.config.actor)).toBe(true);
+  });
+});
+
+const VALID_CLEANUP_ENV: Record<string, string> = {
+  DATABASE_URL: 'postgresql://local:test@localhost:5432/ict_atlas_test',
+  [PERSISTENT_RATE_LIMIT_ENV.statementTimeoutMs]: '1500',
+  [PERSISTENT_RATE_LIMIT_ENV.cleanupBatchSize]: '17',
+};
+
+const CLEANUP_REQUIRED_KEYS = [
+  'DATABASE_URL',
+  PERSISTENT_RATE_LIMIT_ENV.statementTimeoutMs,
+  PERSISTENT_RATE_LIMIT_ENV.cleanupBatchSize,
+] as const;
+
+describe('Phase 04R — scheduled rate-limit cleanup configuration', () => {
+  it('accepts valid cleanup settings without deferred IP/actor quotas or the HMAC secret', () => {
+    const result = parsePersistentRateLimitCleanupConfig(VALID_CLEANUP_ENV);
+    expect(result).toEqual({
+      ok: true,
+      config: {
+        statementTimeoutMs: 1500,
+        cleanupBatchSize: 17,
+      },
+    });
+    if (result.ok) {
+      expect(Object.isFrozen(result.config)).toBe(true);
+      expect(result.config).not.toHaveProperty('databaseUrl');
+      expect(result.config).not.toHaveProperty('keySecret');
+    }
+  });
+
+  it('accepts inclusive min and max approved bounds without silent clamping or defaults', () => {
+    const atMin = parsePersistentRateLimitCleanupConfig({
+      DATABASE_URL: 'postgres://stub/db',
+      [PERSISTENT_RATE_LIMIT_ENV.statementTimeoutMs]: '1000',
+      [PERSISTENT_RATE_LIMIT_ENV.cleanupBatchSize]: '1',
+    });
+    expect(atMin).toEqual({
+      ok: true,
+      config: { statementTimeoutMs: 1_000, cleanupBatchSize: 1 },
+    });
+
+    const atMax = parsePersistentRateLimitCleanupConfig({
+      DATABASE_URL: 'postgresql:///ict_atlas?host=/var/run/postgresql',
+      [PERSISTENT_RATE_LIMIT_ENV.statementTimeoutMs]: '5000',
+      [PERSISTENT_RATE_LIMIT_ENV.cleanupBatchSize]: '50',
+    });
+    expect(atMax).toEqual({
+      ok: true,
+      config: { statementTimeoutMs: 5_000, cleanupBatchSize: 50 },
+    });
+
+    for (const [envKey, badValue] of [
+      [PERSISTENT_RATE_LIMIT_ENV.statementTimeoutMs, '999'],
+      [PERSISTENT_RATE_LIMIT_ENV.statementTimeoutMs, '5001'],
+      [PERSISTENT_RATE_LIMIT_ENV.cleanupBatchSize, '0'],
+      [PERSISTENT_RATE_LIMIT_ENV.cleanupBatchSize, '51'],
+    ] as const) {
+      const rejected = parsePersistentRateLimitCleanupConfig({
+        ...VALID_CLEANUP_ENV,
+        [envKey]: badValue,
+      });
+      expect(rejected.ok).toBe(false);
+      if (!rejected.ok) {
+        expect(rejected.issues).toHaveLength(1);
+        expect(rejected.issues[0]).toContain(envKey);
+      }
+    }
+  });
+
+  it('rejects empty env and each missing required cleanup variable without defaults', () => {
+    const empty = parsePersistentRateLimitCleanupConfig({});
+    expect(empty.ok).toBe(false);
+    if (!empty.ok) {
+      expect(empty.issues).toHaveLength(3);
+      expect(Object.isFrozen(empty.issues)).toBe(true);
+      for (const key of CLEANUP_REQUIRED_KEYS) {
+        expect(empty.issues.join('\n')).toContain(key);
+      }
+    }
+
+    for (const key of CLEANUP_REQUIRED_KEYS) {
+      const env: Record<string, string | undefined> = { ...VALID_CLEANUP_ENV };
+      delete env[key];
+      const missing = parsePersistentRateLimitCleanupConfig(env);
+      expect(missing.ok).toBe(false);
+      if (!missing.ok) {
+        expect(missing.issues).toHaveLength(1);
+        expect(missing.issues[0]).toContain(key);
+      }
+    }
+  });
+
+  it('rejects blank and malformed DATABASE_URL values without echoing credentials', () => {
+    const malformedUrls = [
+      '',
+      '   ',
+      '\t\n',
+      'not-a-url',
+      'http://user:SuperSecretPassword@localhost:5432/ict_atlas',
+      'mysql://user:SuperSecretPassword@localhost:3306/ict_atlas',
+      'postgresql://',
+      'postgres://',
+      'postgresql://@:5432/ict_atlas',
+    ];
+    for (const rawUrl of malformedUrls) {
+      const result = parsePersistentRateLimitCleanupConfig({
+        ...VALID_CLEANUP_ENV,
+        DATABASE_URL: rawUrl,
+      });
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.issues.join('\n')).toContain('DATABASE_URL');
+        expect(result.issues.join('\n')).not.toContain('SuperSecretPassword');
+      }
+    }
+  });
+
+  describe('rejects non-canonical numeric syntax and overflow values', () => {
+    const cleanupKeys = [
+      PERSISTENT_RATE_LIMIT_ENV.statementTimeoutMs,
+      PERSISTENT_RATE_LIMIT_ENV.cleanupBatchSize,
+    ] as const;
+    const cases = cleanupKeys.flatMap((envKey) =>
+      MALFORMED_SYNTAX_AND_OVERFLOW_VALUES.map(([kind, raw]) => ({ envKey, kind, raw })),
+    );
+
+    it.each(cases)('rejects $envKey when given $kind ($raw)', ({ envKey, raw }) => {
+      const result = parsePersistentRateLimitCleanupConfig({
+        ...VALID_CLEANUP_ENV,
+        [envKey]: raw,
+      });
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.issues.some((issue) => issue.includes(envKey))).toBe(true);
+      }
+    });
   });
 });

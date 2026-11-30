@@ -105,6 +105,7 @@ jobs:
             "server/auth/**/*.ts" \
             "server/shared/**/*.ts" \
             "scripts/db/*.ts" \
+            "scripts/db/*.mjs" \
             "tests/unit/questions/**/*.ts" \
             "tests/unit/auth/**/*.ts" \
             "tests/integration/auth/**/*.ts" \
@@ -507,3 +508,197 @@ jobs:
           # not from this retention setting — stated so the artifact is never
           # mistaken for the 12-month mechanism.
           retention-days: 90
+
+  cli-runtime:
+    name: Cleanup CLI runtime contract (20.9.0, 22.6.0, 23.6.0 refuse; 22.18.0 minimum PG16)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: v45app
+          POSTGRES_PASSWORD: v45app
+          POSTGRES_DB: v45app
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U v45app"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      DATABASE_URL: postgresql://v45app:v45app@localhost:5432/v45app
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Negative check 1: project baseline Node 20.9.0 must fail cleanly via the
+      # launcher runtime guard before TypeScript parsing or DB initialization.
+      - name: Verify Node 20.9.0 fails closed before TS/DB initialization
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.9.0'
+
+      - run: |
+          set -euo pipefail
+          echo "node=$(node --version)"
+          [ "$(node -p "process.versions.node")" = "20.9.0" ]
+          rc=0
+          out="$(npm run --silent db:cleanup-rate-limits 2>/tmp/cli-20.stderr)" || rc=$?
+          cat /tmp/cli-20.stderr
+          [ "$rc" -eq 1 ] || { echo "::error title=cli-runtime::expected exit 1 on Node 20.9.0, got $rc"; exit 1; }
+          [ -z "$out" ] || { echo "::error title=cli-runtime::expected empty stdout on Node 20.9.0"; exit 1; }
+          node -e "
+            const fs = require('node:fs');
+            const entry = JSON.parse(fs.readFileSync('/tmp/cli-20.stderr', 'utf8').trim());
+            if (entry.errorCategory !== 'configuration_invalid' || entry.errorName !== 'UnsupportedNodeRuntimeError' || entry.requiredNode !== '22.18.0' || entry.actualNode !== '20.9.0') {
+              throw new Error('unexpected error payload: ' + JSON.stringify(entry));
+            }
+          "
+
+      # Negative check 2: Node 22.6.0 lacks unflagged TS stripping and Prisma 7's
+      # declared Node 22 floor (>=22.12.0), so it must also fail closed cleanly.
+      - name: Verify Node 22.6.0 fails closed before TS/DB initialization
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.6.0'
+
+      - run: |
+          set -euo pipefail
+          echo "node=$(node --version)"
+          [ "$(node -p "process.versions.node")" = "22.6.0" ]
+          rc=0
+          out="$(npm run --silent db:cleanup-rate-limits 2>/tmp/cli-22-6.stderr)" || rc=$?
+          cat /tmp/cli-22-6.stderr
+          [ "$rc" -eq 1 ] || { echo "::error title=cli-runtime::expected exit 1 on Node 22.6.0, got $rc"; exit 1; }
+          [ -z "$out" ] || { echo "::error title=cli-runtime::expected empty stdout on Node 22.6.0"; exit 1; }
+          node -e "
+            const fs = require('node:fs');
+            const entry = JSON.parse(fs.readFileSync('/tmp/cli-22-6.stderr', 'utf8').trim());
+            if (entry.errorCategory !== 'configuration_invalid' || entry.errorName !== 'UnsupportedNodeRuntimeError' || entry.requiredNode !== '22.18.0' || entry.actualNode !== '22.6.0') {
+              throw new Error('unexpected error payload: ' + JSON.stringify(entry));
+            }
+          "
+
+      # Negative check 3: Node 23.6.0 supports unflagged TS stripping, but all
+      # Node 23.x releases fall outside @prisma/client@7.10.1's declared engine
+      # range (^20.19 || ^22.12 || >=24.0) and must fail closed cleanly before TS/DB init.
+      - name: Verify Node 23.6.0 fails closed before TS/DB initialization
+        uses: actions/setup-node@v4
+        with:
+          node-version: '23.6.0'
+
+      - run: |
+          set -euo pipefail
+          echo "node=$(node --version)"
+          [ "$(node -p "process.versions.node")" = "23.6.0" ]
+          rc=0
+          out="$(npm run --silent db:cleanup-rate-limits 2>/tmp/cli-23-6.stderr)" || rc=$?
+          cat /tmp/cli-23-6.stderr
+          [ "$rc" -eq 1 ] || { echo "::error title=cli-runtime::expected exit 1 on Node 23.6.0, got $rc"; exit 1; }
+          [ -z "$out" ] || { echo "::error title=cli-runtime::expected empty stdout on Node 23.6.0"; exit 1; }
+          node -e "
+            const fs = require('node:fs');
+            const entry = JSON.parse(fs.readFileSync('/tmp/cli-23-6.stderr', 'utf8').trim());
+            if (entry.errorCategory !== 'configuration_invalid' || entry.errorName !== 'UnsupportedNodeRuntimeError' || entry.requiredNode !== '22.18.0' || entry.actualNode !== '23.6.0') {
+              throw new Error('unexpected error payload: ' + JSON.stringify(entry));
+            }
+          "
+
+      # Positive check: test the exact declared minimum CLI runtime (Node 22.18.0)
+      # across unit suites, real PostgreSQL 16 integration suites, and direct CLI runs.
+      - name: Set up declared minimum CLI runtime (Node 22.18.0)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.18.0'
+          cache: 'npm'
+
+      - name: Verify exact Node 22.18.0 and install dependencies
+        run: |
+          set -euo pipefail
+          echo "node=$(node --version)"
+          [ "$(node -p "process.versions.node")" = "22.18.0" ]
+          npm ci
+
+      - name: Generate Prisma client and prepare PostgreSQL 16
+        run: |
+          set -euo pipefail
+          ./node_modules/.bin/prisma generate
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-16 >/dev/null
+          for m in 0001_phase04a_question_bank 0002_identity_audit 0003_staff_list_search_performance 0004_rls_lockdown 0005_published_immutability 0006_persistent_rate_limit; do
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "prisma/migrations/$m/migration.sql"
+          done
+
+      - name: Run cleanup CLI unit suite on Node 22.18.0
+        run: npx vitest run tests/unit/questions/write-api/rate-limit-cleanup.test.ts --reporter=verbose
+
+      - name: Run cleanup PostgreSQL 16 integration suite on Node 22.18.0
+        run: |
+          set -uo pipefail
+          npx vitest run --config vitest.integration.config.ts tests/integration/shared/rate-limit-cleanup.test.ts --reporter=verbose 2>&1 | tee /tmp/cli-int.log
+          rc=${PIPESTATUS[0]}
+          if grep -qE "SKIPPED|Tests .*skipped" /tmp/cli-int.log; then
+            echo "::error title=cli-runtime::integration tests were skipped on Node 22.18.0"
+            exit 1
+          fi
+          exit "$rc"
+
+      - name: Exercise npm run db:cleanup-rate-limits directly against PostgreSQL 16 on Node 22.18.0
+        env:
+          STAFF_WRITE_RATE_LIMIT_STATEMENT_TIMEOUT_MS: '2000'
+          STAFF_WRITE_RATE_LIMIT_CLEANUP_BATCH_SIZE: '2'
+        run: |
+          set -euo pipefail
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -c "
+            DELETE FROM rate_limit_counters;
+            INSERT INTO rate_limit_counters (key_hash, window_ms, window_start, window_end, count) VALUES
+              (decode('0101010101010101010101010101010101010101010101010101010101010101', 'hex'), 60000, now() - interval '3 minutes', now() - interval '2 minutes', 1),
+              (decode('0202020202020202020202020202020202020202020202020202020202020202', 'hex'), 60000, now() - interval '2 minutes', now() - interval '1 minute', 1),
+              (decode('0303030303030303030303030303030303030303030303030303030303030303', 'hex'), 60000, now() - interval '1 minute', now() + interval '5 minutes', 9);
+          "
+          out1="$(npm run --silent db:cleanup-rate-limits 2>/tmp/cli-min-pass1.stderr)"
+          cat /tmp/cli-min-pass1.stderr
+          [ -z "$out1" ] || { echo "::error title=cli-runtime::expected empty stdout on pass1"; exit 1; }
+          node -e "
+            const e = JSON.parse(require('node:fs').readFileSync('/tmp/cli-min-pass1.stderr', 'utf8').trim());
+            if (e.outcome !== 'deleted' || e.deletedCount !== 2) throw new Error('unexpected pass1: ' + JSON.stringify(e));
+          "
+
+          out2="$(npm run --silent db:cleanup-rate-limits 2>/tmp/cli-min-pass2.stderr)"
+          cat /tmp/cli-min-pass2.stderr
+          [ -z "$out2" ] || { echo "::error title=cli-runtime::expected empty stdout on pass2"; exit 1; }
+          node -e "
+            const e = JSON.parse(require('node:fs').readFileSync('/tmp/cli-min-pass2.stderr', 'utf8').trim());
+            if (e.outcome !== 'no_eligible_rows' || e.deletedCount !== 0) throw new Error('unexpected pass2: ' + JSON.stringify(e));
+          "
+
+          surviving="$(psql "$DATABASE_URL" -tAc "SELECT count(*)::int || ':' || coalesce(min(count), 0) FROM rate_limit_counters")"
+          [ "$surviving" = "1:9" ] || { echo "::error title=cli-runtime::unexpected surviving rows=$surviving"; exit 1; }
+
+          arg_rc=0
+          npm run --silent db:cleanup-rate-limits -- --unexpected 2>/dev/null || arg_rc=$?
+          [ "$arg_rc" -eq 2 ] || { echo "::error title=cli-runtime::expected exit 2 on extra arg, got $arg_rc"; exit 1; }
+
+          cfg_rc=0
+          env -u STAFF_WRITE_RATE_LIMIT_CLEANUP_BATCH_SIZE npm run --silent db:cleanup-rate-limits 2>/dev/null || cfg_rc=$?
+          [ "$cfg_rc" -eq 1 ] || { echo "::error title=cli-runtime::expected exit 1 on missing batch size, got $cfg_rc"; exit 1; }
+
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -c "DELETE FROM rate_limit_counters"
+
+          node --no-experimental-strip-types --input-type=module -e "
+            import { runCleanupLauncher } from './scripts/db/cleanup-rate-limits-cli.mjs';
+            for (const ver of ['22.18.0-rc.1', '22.18.0-nightly.20261130', '24.0.0-rc.1']) {
+              const logs = [];
+              const res = await runCleanupLauncher([], {
+                nodeVersion: ver,
+                logError: (fields) => logs.push(fields),
+              });
+              if (res.exitCode !== 1 || logs[0]?.errorName !== 'UnsupportedNodeRuntimeError' || logs[0]?.actualNode !== ver) {
+                throw new Error('Expected prerelease rejection for ' + ver + ': ' + JSON.stringify(logs));
+              }
+            }
+          "
+          echo "OK: Node 22.18.0 minimum runtime verified end-to-end against PostgreSQL 16"

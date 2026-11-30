@@ -82,7 +82,7 @@ export function describeError(error: unknown): LogFields {
   };
 }
 
-function write(level: 'error' | 'warn', event: string, fields: LogFields): void {
+function write(level: 'info' | 'warn' | 'error', event: string, fields: LogFields): void {
   const entry: Record<string, LogFieldValue> = {};
   for (const [key, value] of Object.entries(fields)) {
     if (value !== undefined) entry[key] = value;
@@ -95,6 +95,9 @@ function write(level: 'error' | 'warn', event: string, fields: LogFields): void 
 }
 
 export const logger = {
+  info(event: string, fields: LogFields = {}): void {
+    write('info', event, fields);
+  },
   error(event: string, fields: LogFields = {}): void {
     write('error', event, fields);
   },

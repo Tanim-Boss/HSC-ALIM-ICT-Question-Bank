@@ -76,6 +76,19 @@ describe('logger', () => {
   });
   afterEach(() => spy.mockRestore());
 
+  it('writes info JSON lines to stderr with fixed level, time, and event fields', () => {
+    logger.info('cleanup.completed', { outcome: 'deleted', deletedCount: 5 });
+    expect(spy).toHaveBeenCalledTimes(1);
+    const entry = JSON.parse(String(spy.mock.calls[0]?.[0])) as Record<string, unknown>;
+    expect(entry).toMatchObject({
+      level: 'info',
+      event: 'cleanup.completed',
+      outcome: 'deleted',
+      deletedCount: 5,
+    });
+    expect(Number.isNaN(Date.parse(String(entry['time'])))).toBe(false);
+  });
+
   it('writes one JSON line to stderr, dropping undefined fields', () => {
     logger.error('test.event', { requestId: 'r1', count: 2, absent: undefined });
     expect(spy).toHaveBeenCalledTimes(1);
