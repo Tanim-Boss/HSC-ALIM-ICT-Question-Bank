@@ -6,6 +6,8 @@
 - **Branch (revision 1):** `arena/cd130aab-hsc-alim-ict-question-bank`
 - **Baseline (revision 2):** `origin/main` @ `557d604e111a7b10e5cc8d73f185246b348efd70` (merge of PR #38, *Phase 02 Owner Decision & Design Approval Pack*)
 - **Branch (revision 2):** `arena/073eafde-hsc-alim-ict-question-bank`
+- **Baseline (revision 3):** `origin/main` @ `dd4a7d422582359d2f87fb9d2018eba5d24f59e5` (merge of PR #39, *docs(design): record owner-approved theme policy as DEC-P02-09*)
+- **Branch (revision 3):** `arena/0ba677fb-hsc-alim-ict-question-bank`
 - **Status:** **`DEC-P02-09` (Theme Policy) `OWNER-APPROVED`; ALL OTHER 8 DECISIONS `OPEN` — NO IMPLEMENTATION AUTHORIZED**
 
 > **Purpose.** The Phase 02 Core Component Foundation Gate returned **BLOCKED**. This pack consolidates the minimum owner decisions required to unblock reusable Core Component implementation (`components/ui/`) without guessing, fabricating approvals, or delegating design authority to AI. **Recommendations below are proposals, not approvals.** Every decision remains `OPEN` until explicitly signed off by the project owner. The single exception is `DEC-P02-09`, which the owner explicitly approved on 2026-11-30; it authorizes no implementation and closes no other decision.
@@ -25,6 +27,7 @@
   - [Foundations, Brand & Dark Primary Button Contrast Brief](phase-02-contrast-and-foundations-brief.md)
   - [Core Components, Figma Gate & Open Decisions Brief](phase-02-components-and-open-decisions-brief.md)
   - [Typography Licensing & WCAG 2.2 AA Accessibility Brief](phase-02-typography-and-accessibility-brief.md)
+  - [DEC-P02-02 Dark Primary Button Contrast — Owner Decision Brief](phase-02-dec-p02-02-dark-primary-button-contrast-decision-brief.md) (revision 3; decision preparation only — `DEC-P02-02` remains `OPEN`/`BLOCKED`; no approval recorded)
 
 ---
 
@@ -88,7 +91,7 @@ These affect examination engine, database schema, AI Tutor, Paper Studio, or pro
 | ID | Topic | Priority | Status | Recommended Option | Detailed Brief |
 |---|---|---|---|---|---|
 | `DEC-P02-01` | Foundations & Brand (`design-system.md`, `tokens.json`, `brand-mark.svg`) | Group A | `OPEN` | Approve Foundations + `brand-mark.svg` v1 contingent on `DEC-P02-02` | [Contrast & Foundations](phase-02-contrast-and-foundations-brief.md#1-foundations-and-brand-approval-dec-p02-01) |
-| `DEC-P02-02` | Dark Primary Button Contrast (`Ink` on `Teal` 2.17:1) | Group A | `OPEN` | Option A: Dark `Canvas` (`#090B0D`) on Dark `Teal` (`#55B8A5`) = **8.25:1** | [Contrast & Foundations](phase-02-contrast-and-foundations-brief.md#2-dark-primary-button-contrast-dec-p02-02) |
+| `DEC-P02-02` | Dark Primary Button Contrast (`Ink` on `Teal` 2.17:1) | Group A | `OPEN` | Option A: Dark `Canvas` (`#090B0D`) on Dark `Teal` (`#55B8A5`) = **8.25:1** | [Contrast & Foundations](phase-02-contrast-and-foundations-brief.md#2-dark-primary-button-contrast-dec-p02-02) · [Decision Brief](phase-02-dec-p02-02-dark-primary-button-contrast-decision-brief.md) |
 | `DEC-P02-03` | Core Component Architecture (`OD-31` primitives) | Group A | `OPEN` | Option A: Custom React + Tailwind (`components/ui/`) first; defer external libs | [Components & ODs](phase-02-components-and-open-decisions-brief.md#1-core-component-architecture-dec-p02-03--od-31) |
 | `DEC-P02-04` | Figma Pages `00`–`02` Approval Gate | Group A | `OPEN` | Option B: Written spec + interactive code specimen review (or Option A: strict Figma first) | [Components & ODs](phase-02-components-and-open-decisions-brief.md#2-figma-approval-gate-dec-p02-04) |
 | `DEC-P02-05` | Component Inventory Scope (Groups A–F) | Group A | `OPEN` | Option A: Authorize Tier 1 (Groups A–E core); gate Group F & charts on Group B ODs | [Components & ODs](phase-02-components-and-open-decisions-brief.md#3-component-inventory-scope-groups-af--dec-p02-05) |
@@ -120,6 +123,7 @@ These affect examination engine, database schema, AI Tutor, Paper Studio, or pro
 - **Consequences:** Resolves the `BLOCKED (do not ship)` marker in `tokens.json` and `app/globals.css`, unblocking `Primary Button` and all primary CTAs in Dark mode. See [Contrast & Foundations Brief](phase-02-contrast-and-foundations-brief.md#2-dark-primary-button-contrast-dec-p02-02) for exact diffs.
 - **Required owner response:** Select `Option A`, `Option B`, or `Option C`.
 - **Downstream files affected:** `README.md` §17.2 / §17.8, `docs/design/design-system.md` §2, `docs/design/tokens.json`, `docs/design/implementation-guidelines.md` §2, `app/globals.css`, future `components/ui/button.tsx`, `tests/unit/token-parity.test.ts`.
+- **Decision brief (revision 3, 2026-11-30):** [DEC-P02-02 Dark Primary Button Contrast — Owner Decision Brief](phase-02-dec-p02-02-dark-primary-button-contrast-decision-brief.md) — verifies live `main` (`dd4a7d4`, PR #39 merged), recomputes every documented contrast figure (decision-critical pairs confirmed exactly; two ancillary precedent figures corrected to **7.45:1** and **13.52:1**), separates normal-text from non-text (SC 1.4.11) results, analyzes all options across appearance/hover/active/disabled/focus/icon/token-consistency/global-change risk, and carries a dedicated owner-selection area. **`DEC-P02-02` remains `OPEN`/`BLOCKED`; the `BLOCKED (do not ship)` markers in `tokens.json` and `app/globals.css` are untouched; no option is `OWNER-APPROVED`.**
 
 ### `DEC-P02-03` — Core Component Architecture & Primitive Strategy (`OD-31`, `OPEN`)
 
@@ -264,5 +268,6 @@ Contrast, typography, font licensing, component architecture, Figma workflow and
 |---|---|---|---|
 | 1 | 2026-11-30 | Initial pack: `DEC-P02-01` … `DEC-P02-08` all recorded `OPEN`. | PR #38 |
 | 2 | 2026-11-30 | `DEC-P02-09` (Theme Policy) added and recorded **`OWNER-APPROVED`**; all other decisions remain `OPEN`; no decision status outside `DEC-P02-09` changed. | This PR; PR #37 implementation, `origin/main` @ `557d604` |
+| 3 | 2026-11-30 | `DEC-P02-02` decision-preparation brief added ([phase-02-dec-p02-02-dark-primary-button-contrast-decision-brief.md](phase-02-dec-p02-02-dark-primary-button-contrast-decision-brief.md)); live-state verification (`origin/main` @ `dd4a7d4`, PR #39 merged), independent WCAG 2.2 contrast re-verification (all decision-critical figures confirmed; two ancillary precedent figures annotated in [Contrast & Foundations Brief](phase-02-contrast-and-foundations-brief.md) §2.1). **No decision status changed** — `DEC-P02-09` remains `OWNER-APPROVED`; `DEC-P02-01`…`DEC-P02-08` remain `OPEN`; `DEC-P02-02` remains `OPEN`/`BLOCKED` and no option is approved. Documentation-only; no tokens, CSS, code, tests or workflows changed. | This PR; `origin/main` @ `dd4a7d4` |
 
 No superseded or withdrawn decisions. Earlier status text (revision 1, "ALL DECISIONS `OPEN`") is retained here as history and is no longer the current status.
