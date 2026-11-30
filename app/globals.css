@@ -14,8 +14,12 @@
  * semantic Tailwind utilities (bg-canvas, text-ink, …) or these variables;
  * raw hex values in components are forbidden.
  *
- * Light is the default theme. Dark applies via `.dark` on <html>. Both themes
- * expose the same variable names; only values change.
+ * Light is the base theme (`:root`). Dark applies exclusively via
+ * `@media (prefers-color-scheme: dark)` so CSS resolves the active theme
+ * before first paint with no manual toggle, no persisted preference and no
+ * hydration mismatch. `@media print` forces ink-on-paper Light regardless of
+ * OS preference. Both themes expose the exact same variable names; only values
+ * change.
  */
 
 :root {
@@ -89,71 +93,146 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-.dark {
-  color-scheme: dark;
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
 
-  /* Primitives — dark (README §17.2) */
-  --canvas: 9 11 13; /* #090B0D */
-  --surface: 17 20 22; /* #111416 */
-  --elevated: 27 32 36; /* #1B2024 */
-  --ink: 242 244 245; /* #F2F4F5 */
-  --muted: 139 148 156; /* #8B949C */
-  --muted-strong: 139 148 156; /* #8B949C */
-  --border: 41 49 55; /* #293137 */
-  --teal: 85 184 165; /* #55B8A5 */
-  --teal-tint: 32 60 54; /* #203C36 */
-  --amber: 217 168 87; /* #D9A857 */
-  --red: 224 135 127; /* #E0877F */
+    /* Primitives — dark (README §17.2) */
+    --canvas: 9 11 13; /* #090B0D */
+    --surface: 17 20 22; /* #111416 */
+    --elevated: 27 32 36; /* #1B2024 */
+    --ink: 242 244 245; /* #F2F4F5 */
+    --muted: 139 148 156; /* #8B949C */
+    --muted-strong: 139 148 156; /* #8B949C */
+    --border: 41 49 55; /* #293137 */
+    --teal: 85 184 165; /* #55B8A5 */
+    --teal-tint: 32 60 54; /* #203C36 */
+    --amber: 217 168 87; /* #D9A857 */
+    --red: 224 135 127; /* #E0877F */
 
-  /* Constants shared by both themes */
-  --accent: 217 232 174; /* #D9E8AE */
-  --code-ink: 242 244 245; /* #F2F4F5 */
-  --code-surface: var(--elevated);
-  --text-on-accent: 23 25 27;
+    /* Constants shared by both themes */
+    --accent: 217 232 174; /* #D9E8AE */
+    --code-ink: 242 244 245; /* #F2F4F5 */
+    --code-surface: var(--elevated);
+    --text-on-accent: 23 25 27;
 
-  /* Semantic aliases — dark (tokens.json#color/semantic/dark) */
-  --surface-hover: var(--elevated);
-  --surface-selected: var(--teal-tint);
-  --border-control: var(--muted);
-  --border-selected: var(--teal);
-  --focus: var(--teal);
-  --action-primary-background: var(--teal);
-  /*
-   * BLOCKED (do not ship): tokens.json#color/semantic/dark/action/primary/foreground
-   * mirrors README §17.8's Ink-on-Teal pair (≈2.17:1, fails WCAG AA) and marks it
-   * blocked pending owner approval of a contrast-safe mapping. The token below is
-   * preserved verbatim for token parity; no component in this codebase may use
-   * the dark primary action until the conflict is resolved.
-   */
-  --action-primary-foreground: var(--ink);
-  --action-destructive-background: var(--red);
-  --action-destructive-foreground: var(--canvas);
+    /* Semantic aliases — dark (tokens.json#color/semantic/dark) */
+    --surface-hover: var(--elevated);
+    --surface-selected: var(--teal-tint);
+    --border-control: var(--muted);
+    --border-selected: var(--teal);
+    --focus: var(--teal);
+    --action-primary-background: var(--teal);
+    /*
+     * BLOCKED (do not ship): tokens.json#color/semantic/dark/action/primary/foreground
+     * mirrors README §17.8's Ink-on-Teal pair (≈2.17:1, fails WCAG AA) and marks it
+     * blocked pending owner approval of a contrast-safe mapping. The token below is
+     * preserved verbatim for token parity; no component in this codebase may use
+     * the dark primary action until the conflict is resolved.
+     */
+    --action-primary-foreground: var(--ink);
+    --action-destructive-background: var(--red);
+    --action-destructive-foreground: var(--canvas);
 
-  /* State composites — dark (tokens.json#color/semantic/dark/state) */
-  --state-selected-background: var(--teal-tint);
-  --state-selected-foreground: var(--teal);
-  --state-selected-border: var(--teal);
-  --state-success-background: var(--teal-tint);
-  --state-success-foreground: var(--teal);
-  --state-success-body: var(--ink);
-  --state-success-border: var(--teal);
-  --state-warning-background: var(--surface);
-  --state-warning-foreground: var(--amber);
-  --state-warning-body: var(--ink);
-  --state-warning-border: var(--amber);
-  --state-error-background: var(--surface);
-  --state-error-foreground: var(--red);
-  --state-error-body: var(--ink);
-  --state-error-border: var(--red);
-  --state-information-background: var(--surface);
-  --state-information-foreground: var(--ink);
-  --state-information-icon: var(--muted);
-  --state-information-border: var(--border);
+    /* State composites — dark (tokens.json#color/semantic/dark/state) */
+    --state-selected-background: var(--teal-tint);
+    --state-selected-foreground: var(--teal);
+    --state-selected-border: var(--teal);
+    --state-success-background: var(--teal-tint);
+    --state-success-foreground: var(--teal);
+    --state-success-body: var(--ink);
+    --state-success-border: var(--teal);
+    --state-warning-background: var(--surface);
+    --state-warning-foreground: var(--amber);
+    --state-warning-body: var(--ink);
+    --state-warning-border: var(--amber);
+    --state-error-background: var(--surface);
+    --state-error-foreground: var(--red);
+    --state-error-body: var(--ink);
+    --state-error-border: var(--red);
+    --state-information-background: var(--surface);
+    --state-information-foreground: var(--ink);
+    --state-information-icon: var(--muted);
+    --state-information-border: var(--border);
 
-  /* Elevation — dark elevation is tonal; shadows nearly invisible */
-  --shadow-popover: 0 2px 8px rgb(9 11 13 / 0.16);
-  --shadow-dialog: 0 8px 24px rgb(9 11 13 / 0.2);
-  --shadow-drag: 0 8px 20px rgb(9 11 13 / 0.22);
+    /* Elevation — dark elevation is tonal; shadows nearly invisible */
+    --shadow-popover: 0 2px 8px rgb(9 11 13 / 0.16);
+    --shadow-dialog: 0 8px 24px rgb(9 11 13 / 0.2);
+    --shadow-drag: 0 8px 20px rgb(9 11 13 / 0.22);
+  }
+}
+
+/*
+ * Print output is always theme-independent ink-on-paper Light (README §17.2 /
+ * §17.7.8 / docs/design/design-system.md §3), regardless of OS colour-scheme
+ * preference. Placed after `@media (prefers-color-scheme: dark)` so equal
+ * `:root` specificity resolves deterministically to Light when printing.
+ */
+@media print {
+  :root {
+    color-scheme: light;
+
+    /* Primitives — light (README §17.2) */
+    --canvas: 255 255 255; /* ink-on-paper white sheet; Surface/Canvas match on paper */
+    --surface: 255 255 255; /* #FFFFFF */
+    --elevated: 27 32 36; /* #1B2024 (shared code/terminal surface) */
+    --ink: 23 25 27; /* #17191B */
+    --muted: 119 125 131; /* #777D83 */
+    --muted-strong: 107 112 118; /* #6B7076 */
+    --border: 232 234 236; /* #E8EAEC */
+    --teal: 22 118 107; /* #16766B */
+    --teal-tint: 231 243 239; /* #E7F3EF */
+    --amber: 183 124 43; /* #B77C2B */
+    --red: 182 83 76; /* #B6534C */
+
+    /* Constants shared by both themes */
+    --accent: 217 232 174; /* #D9E8AE */
+    --code-ink: 242 244 245; /* #F2F4F5 */
+    --code-surface: var(--elevated);
+    --text-on-accent: 23 25 27;
+
+    /* Semantic aliases — light */
+    --surface-hover: var(--canvas);
+    --surface-selected: var(--teal-tint);
+    --border-control: var(--muted-strong);
+    --border-selected: var(--teal);
+    --focus: var(--teal);
+    --action-primary-background: var(--teal);
+    --action-primary-foreground: var(--surface);
+    --action-destructive-background: var(--red);
+    --action-destructive-foreground: var(--surface);
+
+    /* State composites — light */
+    --state-selected-background: var(--teal-tint);
+    --state-selected-foreground: var(--teal);
+    --state-selected-border: var(--teal);
+    --state-success-background: var(--teal-tint);
+    --state-success-foreground: var(--teal);
+    --state-success-body: var(--ink);
+    --state-success-border: var(--teal);
+    --state-warning-background: var(--surface);
+    --state-warning-foreground: var(--amber);
+    --state-warning-body: var(--ink);
+    --state-warning-border: var(--amber);
+    --state-error-background: var(--surface);
+    --state-error-foreground: var(--red);
+    --state-error-body: var(--ink);
+    --state-error-border: var(--red);
+    --state-information-background: var(--surface);
+    --state-information-foreground: var(--ink);
+    --state-information-icon: var(--muted-strong);
+    --state-information-border: var(--border);
+
+    /* Shadows suppressed in print */
+    --shadow-popover: none;
+    --shadow-dialog: none;
+    --shadow-drag: none;
+  }
+
+  body {
+    background-color: rgb(var(--surface));
+    color: rgb(var(--ink));
+  }
 }
 
 @layer base {

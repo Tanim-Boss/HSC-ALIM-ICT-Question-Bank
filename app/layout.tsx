@@ -22,27 +22,14 @@ export const viewport: Viewport = {
   ],
 };
 
-/**
- * Applies the persisted theme before first paint to avoid a flash of the
- * unintended theme. Light is the product default (README §17.2); "dark" is
- * opt-in via the toggle in the application shell and is only applied when
- * the user has explicitly stored that choice. System preference never
- * overrides the light default. Kept dependency-free on purpose.
- */
-const themeInitScript = `(function(){try{var t=window.localStorage.getItem('ict-atlas-theme');if(t==='dark'){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}}catch(error){/* default light theme */}})();`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
-      <body>
-        {/* Blocking pre-hydration theme bootstrap: keep as the first body child. */}
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        {children}
-      </body>
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

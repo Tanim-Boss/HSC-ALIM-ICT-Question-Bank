@@ -67,8 +67,8 @@ describe('staff-boundary server-only protection', () => {
       });
 
     // Positive control: the repository actually has at least one Client Component
-    // (e.g. components/theme-toggle.tsx, lib/supabase/client.ts), so this check
-    // is not vacuously empty.
+    // (e.g. components/staff-questions/question-bank-screen.tsx, lib/supabase/client.ts),
+    // so this check is not vacuously empty.
     expect(clientFiles.length).toBeGreaterThan(0);
 
     for (const file of clientFiles) {

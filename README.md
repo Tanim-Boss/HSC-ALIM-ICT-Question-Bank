@@ -2038,13 +2038,13 @@ Neutral-first palette with **teal as the ICT Atlas identity color**. Teal identi
 | Printed output (Paper Studio) | Print stylesheet is theme-independent: always the light, ink-on-paper A4 treatment ([§17.7.8](#1778-paper-studio)) |
 | Screenshot / PDF export of an on-screen view | Uses the theme resolved at export time |
 
-**Implementation constraints** (specification-level — see the last bullet for the existing code that a later phase must migrate):
+**Implementation constraints:**
 
 - Read the preference through the CSS media query `@media (prefers-color-scheme: dark)` as the primary mechanism, so the theme is correct on the first painted frame. A `color-scheme` declaration on the document root must match the resolved theme so native controls, scrollbars and form widgets follow it.
 - Do **not** read, write or migrate a theme key in `localStorage`, cookies, a database column or a user settings record. A persisted theme value would be a second authority and is prohibited.
 - Do **not** branch theme on `window.matchMedia` alone in a client effect if that would paint Light first and flip to Dark after hydration — that is exactly the prohibited flash. The CSS-only path is the acceptance criterion.
 - If a framework needs a class-based switch for a third-party component, the class must be set from the media query (via CSS, or a pre-paint script that only ever reads `matchMedia('(prefers-color-scheme: dark)')`), never from stored user input.
-- Changes made to `components/theme-toggle.tsx`, the pre-hydration bootstrap in `app/layout.tsx`, `tailwind.config.ts`'s `darkMode` setting or `app/globals.css` are **implementation work for a later phase**, not part of this specification revision. See [§17.17](#1717-design-to-code-acceptance-criteria).
+- **Implemented in application foundation:** `app/globals.css` defines Light tokens on `:root`, Dark overrides inside `@media (prefers-color-scheme: dark)`, and theme-independent ink-on-paper Light tokens inside `@media print`; `tailwind.config.ts` uses `darkMode: 'media'`; `app/layout.tsx` carries no theme bootstrap script; and no manual theme toggle or stored theme key exists in application code. See [§17.17](#1717-design-to-code-acceptance-criteria).
 
 #### 17.2.1 Color tokens by theme
 
@@ -2159,7 +2159,7 @@ colors: {
 >
 > In neither strategy may the theme be derived from storage, a URL parameter, a cookie or a user record. `darkMode: 'class'` driven by a stored value is **not** an approved configuration for this product.
 >
-> This repository currently contains a class-based manual toggle in application code (`components/theme-toggle.tsx`, the bootstrap script in `app/layout.tsx`, `darkMode: 'class'` in `tailwind.config.ts`). **This specification revision does not implement the change**; converting that code is a later implementation task tracked against this section, and must not be reported as already done.
+> **Current repository wiring:** strategy 1 (CSS-first) is implemented in `app/globals.css` (`:root` + `@media (prefers-color-scheme: dark)` + `@media print`), `tailwind.config.ts` (`darkMode: 'media'`) and `app/layout.tsx` (no pre-hydration theme script, no manual toggle, no stored preference).
 
 ### 17.3 Typography
 

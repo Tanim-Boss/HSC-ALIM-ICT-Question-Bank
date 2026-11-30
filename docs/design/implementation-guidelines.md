@@ -1,6 +1,6 @@
 # Design-system implementation guidelines
 
-**Scope.** Handoff rules for the implementation of the approved Foundations and Core Components. **Current state:** the repository does contain an application shell, a `tailwind.config.ts`, a `:root`/`.dark` CSS theme and a manual theme toggle. None of that is approved design-system output — the theme toggle in particular violates README §17.2 and must be replaced by the system-preference wiring described below. This document creates no application code and does not select a second styling system.
+**Scope.** Handoff rules for the implementation of the approved Foundations and Core Components. **Current state:** the repository contains an application shell foundation, `tailwind.config.ts` (`darkMode: 'media'`) and `app/globals.css` (`:root` Light base, `@media (prefers-color-scheme: dark)` Dark overrides and `@media print` Light overrides), with no manual theme control and no persisted theme preference; full Core Components and product screens remain gated on their respective approvals. This document creates no application code and does not select a second styling system.
 
 **Source order.** README §§4.5/17 govern locked decisions → [`tokens.json`](tokens.json) mirrors the values for machine use → [design-system.md](design-system.md), [typography.md](typography.md) and [component-architecture.md](component-architecture.md) define usage. When sources disagree, do not silently ship a new value; report the discrepancy and update the authority/mirror together.
 

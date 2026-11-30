@@ -2,9 +2,11 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Playwright E2E foundation. The smoke suite verifies the application shell
- * (boot, bilingual rendering, theme persistence) — not product flows, which
- * do not exist yet. Set PLAYWRIGHT_BASE_URL to target an already-running
- * instance instead of the managed server.
+ * (boot, bilingual rendering, OS/browser `prefers-color-scheme` resolution,
+ * print-theme independence, and absence of manual theme controls or persisted
+ * preferences) — not product flows, which do not exist yet. Set
+ * PLAYWRIGHT_BASE_URL to target an already-running instance instead of the
+ * managed server.
  *
  * WHICH SERVER RUNS — and why it is not `next dev` in CI
  * -----------------------------------------------------
