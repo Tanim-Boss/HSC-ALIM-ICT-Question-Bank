@@ -2,11 +2,15 @@
 
 - **Date:** 2026-11-30
 - **Repository:** `Tanim-Boss/HSC-ALIM-ICT-Question-Bank`
-- **Baseline:** `origin/main` @ `dd15ace9c98a40ac04db3d317a6ba0701df4c174` (merge of PR #37, *Fix theme resolution to follow system preference*)
-- **Branch:** `arena/cd130aab-hsc-alim-ict-question-bank`
-- **Status:** **ALL DECISIONS `OPEN` — NO IMPLEMENTATION AUTHORIZED**
+- **Baseline (revision 1):** `origin/main` @ `dd15ace9c98a40ac04db3d317a6ba0701df4c174` (merge of PR #37, *Fix theme resolution to follow system preference*)
+- **Branch (revision 1):** `arena/cd130aab-hsc-alim-ict-question-bank`
+- **Baseline (revision 2):** `origin/main` @ `557d604e111a7b10e5cc8d73f185246b348efd70` (merge of PR #38, *Phase 02 Owner Decision & Design Approval Pack*)
+- **Branch (revision 2):** `arena/073eafde-hsc-alim-ict-question-bank`
+- **Status:** **`DEC-P02-09` (Theme Policy) `OWNER-APPROVED`; ALL OTHER 8 DECISIONS `OPEN` — NO IMPLEMENTATION AUTHORIZED**
 
-> **Purpose.** The Phase 02 Core Component Foundation Gate returned **BLOCKED**. This pack consolidates the minimum owner decisions required to unblock reusable Core Component implementation (`components/ui/`) without guessing, fabricating approvals, or delegating design authority to AI. **Recommendations below are proposals, not approvals.** Every decision remains `OPEN` until explicitly signed off by the project owner.
+> **Purpose.** The Phase 02 Core Component Foundation Gate returned **BLOCKED**. This pack consolidates the minimum owner decisions required to unblock reusable Core Component implementation (`components/ui/`) without guessing, fabricating approvals, or delegating design authority to AI. **Recommendations below are proposals, not approvals.** Every decision remains `OPEN` until explicitly signed off by the project owner. The single exception is `DEC-P02-09`, which the owner explicitly approved on 2026-11-30; it authorizes no implementation and closes no other decision.
+>
+> **Status vocabulary:** `OPEN` = not approved, implementation must not assume an answer. `OWNER-APPROVED` = explicitly signed off by the project owner and recorded here with date and scope.
 
 ---
 
@@ -16,6 +20,7 @@
 - **Design specifications (`docs/design/`):** `design-system.md`, `tokens.json`, `component-architecture.md`, `implementation-guidelines.md`, `typography.md`, and `brand-mark.svg` are explicitly marked as **proposals for review** (`design-system.md` §1, §7), not approved deliverables.
 - **Existing components:** `components/ui/.gitkeep` is empty (zero shared UI primitives). `components/brand-mark.tsx`, `components/question/content-renderer.tsx` (`RichBlocks`), and 10 feature-scoped Phase 04H staff read components (`components/staff-questions/*`) exist.
 - **Hard code/token blocker:** `tokens.json` and `app/globals.css` preserve a `BLOCKED (do not ship)` marker on the Dark Primary Button foreground (`Ink` `#F2F4F5` on `Teal` `#55B8A5` = **2.17:1**, failing WCAG 2.2 AA).
+- **Revision 2 baseline (`557d604`, merge of PR #38):** PR #37's theme implementation is unchanged and remains the only theme mechanism in the application. No `components/theme-toggle.tsx`, no `ThemeToggle` import, no `themeInitScript`, and no stored theme key exists in `app/`, `components/`, `lib/` or `server/`; `tests/unit/token-parity.test.ts`, `tests/unit/system-theme.test.tsx` and `tests/e2e/smoke.spec.ts` assert their continued absence. This observation is recorded as evidence for `DEC-P02-09`; it is not an approval of any other decision.
 - **Supporting detailed briefs:**
   - [Foundations, Brand & Dark Primary Button Contrast Brief](phase-02-contrast-and-foundations-brief.md)
   - [Core Components, Figma Gate & Open Decisions Brief](phase-02-components-and-open-decisions-brief.md)
@@ -24,6 +29,14 @@
 ---
 
 ## 2. Priority Grouping (What Actually Blocks Phase 02)
+
+### Closed — Owner Decision Recorded (Not Blocking, Not Part of the Original Triage)
+
+| Decision | Topic | Status | Recorded |
+|---|---|---|---|
+| `DEC-P02-09` | Theme policy — system/browser colour-scheme preference only, no manual Light/Dark toggle | `OWNER-APPROVED` | 2026-11-30 ([record](#dec-p02-09--theme-policy-system-preference-only-no-manual-toggle-owner-approved)) |
+
+`DEC-P02-09` was added in revision 2 after the owner approved the theme policy. It was never a Group A, B or C blocker, and recording it changes the status of **no** other decision — in particular `DEC-P02-01` (Foundations, which still needs sign-off for `design-system.md`, `tokens.json` and `brand-mark.svg`) and `DEC-P02-02` (Dark Primary Button contrast, still `BLOCKED`) remain `OPEN`.
 
 ### Group A — Required Before Any Phase 02 Implementation
 
@@ -82,6 +95,7 @@ These affect examination engine, database schema, AI Tutor, Paper Studio, or pro
 | `DEC-P02-06` | Open Decisions (`OD-07, 13, 14, 19, 25, 26, 31, 33`) | Mixed (A/B) | `OPEN` | Resolve `OD-25`, `OD-26` (UI), `OD-31` (primitives) now; gate `OD-07/13/14/19/33` | [Components & ODs](phase-02-components-and-open-decisions-brief.md#4-open-decisions-matrix-od-07-od-13-od-14-od-19-od-25-od-26-od-31-od-33) |
 | `DEC-P02-07` | Typography & SolaimanLipi Licence (`OD-25`) | Group A | `OPEN` | Option A: System-installed SolaimanLipi + self-hosted `OFL-1.1` `Noto Sans Bengali` | [Typography & A11y](phase-02-typography-and-accessibility-brief.md#1-typography-and-font-licensing-dec-p02-07--od-25) |
 | `DEC-P02-08` | WCAG 2.2 AA & Verification Gate (`OD-26` UI) | Group A | `OPEN` | Option A: Enforce automated (axe/token/Playwright) + manual checklist per component | [Typography & A11y](phase-02-typography-and-accessibility-brief.md#2-accessibility--verification-gate-dec-p02-08) |
+| `DEC-P02-09` | Theme Policy — system preference only, no manual Light/Dark toggle | Closed | **`OWNER-APPROVED`** (2026-11-30) | As approved: follow `prefers-color-scheme`; no toggle, no override, no persistence; print/PDF theme-independent | [Decision record](#dec-p02-09--theme-policy-system-preference-only-no-manual-toggle-owner-approved) |
 
 ---
 
@@ -169,6 +183,62 @@ These affect examination engine, database schema, AI Tutor, Paper Studio, or pro
 - **Required owner response:** Select `Option A` or `Option B`.
 - **Downstream files affected:** `docs/development/testing-strategy.md`, `docs/design/implementation-guidelines.md` §7, `tests/unit/*`, `tests/e2e/*`, `.github/workflows/phase03-application-build-e2e.yml`.
 
+### `DEC-P02-09` — Theme Policy: System Preference Only, No Manual Toggle (`OWNER-APPROVED`)
+
+- **Status:** **`OWNER-APPROVED`** — recorded 2026-11-30 by explicit project-owner approval. Documentation only: this record creates no code, CSS, component or configuration change, and it does not implement anything.
+- **Decision owner:** Project owner.
+- **Exact question decided:** Should ICT Atlas expose a manual Light/Dark theme toggle with an application-level theme preference, or resolve the theme exclusively from the operating system / browser colour-scheme preference?
+
+#### Owner-approved theme policy (normative)
+
+1. **No manual Light/Dark theme toggle in the application UI.**
+2. **The theme follows `prefers-color-scheme`.**
+3. **OS/browser Light preference produces the Light theme.**
+4. **OS/browser Dark preference produces the Dark theme.**
+5. **No application-level theme preference persistence or manual override** — no `localStorage`, cookie, settings row, database column, query parameter or account profile field stores a theme, and no user-facing mechanism overrides the resolved theme.
+6. **No theme toggle in navigation, settings, profile, or dashboard** — or on any other surface (auth, marketing, staff workspace, examination, results). No `ThemeToggle` component may be added to the component inventory under `DEC-P02-05`.
+7. **Print/PDF presentation remains independently styled** — `@media print`, Paper Studio paper preview and exported PDFs use the ink-on-paper Light treatment and **must not depend on the user's screen theme**.
+8. **Functional controls are unaffected** — the examination timer, filters, answer visibility, MCQ/CQ selection, disclosure rows, tabs and any other task-specific toggle remain normal interactive controls. This decision governs colour-scheme theming only and removes no functional control.
+
+#### Rationale (owner-accepted)
+
+- **Consistency with the already-merged implementation:** PR #37 (*Fix theme resolution to follow system preference*, merged 2026-11-30 at `dd15ace`) removed the class-based toggle and `localStorage` persistence and shipped CSS-first `prefers-color-scheme` theming. The policy records the product intent behind that shipped behaviour.
+- **Avoid duplicate theme state and persistence complexity:** a second theme authority (class + stored key + media query) can disagree with itself, causes first-paint flash and hydration mismatch, and would need its own storage, migration and reset semantics.
+- **Respect the user's system accessibility and display preference:** the OS/browser setting already carries the user's chosen contrast, low-light and accessibility intent; `color-scheme` also drives native controls and scrollbars consistently.
+- **Keep the interface focused on academic tasks:** the product's value is question practice, examination and analytics; a theme control adds chrome and support surface without serving those tasks.
+
+#### Scope boundary — what this decision does **not** approve
+
+Recording `DEC-P02-09` closes **only** the theme-control question. Every other Phase 02 decision remains `OPEN` and unchanged:
+
+| Decision | Topic (status unchanged) | Relationship to this decision |
+|---|---|---|
+| `DEC-P02-01` | Foundations & Brand (`design-system.md`, `tokens.json`, `brand-mark.svg`) | Not implied. `design-system.md` §3 already states the system-preference policy; its overall approval is separate and outstanding. |
+| `DEC-P02-02` | Dark Primary Button contrast (`Ink` on `Teal` 2.17:1) | **Not resolved.** The Dark theme still carries the `BLOCKED (do not ship)` foreground marker in `tokens.json` and `app/globals.css`. Approving *that Dark theme is used* is not approving *any Dark contrast value*. |
+| `DEC-P02-03` | Component architecture (`OD-31` primitives) | Not implied. |
+| `DEC-P02-04` | Figma Pages `00`–`02` approval gate | Not implied. The Figma `theme` property remains a **review-only specimen** (`component-architecture.md` §5), never a runtime control. |
+| `DEC-P02-05` | Component inventory scope (Groups A–F) | Constrained, not approved: the inventory must exclude any theme toggle. |
+| `DEC-P02-06` | Open-decision triage | Unchanged. |
+| `DEC-P02-07` | Typography & SolaimanLipi licence (`OD-25`) | Not implied. |
+| `DEC-P02-08` | WCAG 2.2 AA & verification gate (`OD-26` UI) | Not implied. The decision's print/theme criteria are one input to that gate, not its approval. |
+
+Contrast, typography, font licensing, component architecture, Figma workflow and accessibility decisions are therefore **not** approved by this record.
+
+#### Evidence base (verified at revision-2 baseline `557d604`)
+
+- `app/globals.css`: `:root` Light values with `color-scheme: light`, `@media (prefers-color-scheme: dark)` with `color-scheme: dark`, and a later `@media print` block forcing `color-scheme: light`.
+- `tailwind.config.ts`: `darkMode: 'media'`; no class-driven dark strategy.
+- `app/layout.tsx`: no theme bootstrap script, no `suppressHydrationWarning` theme workaround.
+- Absent by design: `components/theme-toggle.tsx`; any `ThemeToggle` reference in `app/` or `components/`; any stored theme key.
+- Tests asserting the policy: `tests/unit/token-parity.test.ts`, `tests/unit/system-theme.test.tsx`, `tests/e2e/smoke.spec.ts` (emulated Light/Dark, live OS switch without state loss, `@media print` under a dark OS preference, no storage or cookie persistence).
+- Governing specification already in force: `README.md` §17.2; consumption rules in [design-system.md](design-system.md) §3, [implementation-guidelines.md](implementation-guidelines.md) §2 and [component-architecture.md](component-architecture.md) §§3, 5.
+
+#### Downstream documents already consistent (no edit required by this record)
+
+`README.md` §17.2, `docs/design/design-system.md` §3, `docs/design/implementation-guidelines.md` §2, `docs/design/component-architecture.md` §§3, 5 and the three Phase 02 briefs already state system-preference-only theming with no manual control. This record adds the missing **owner approval**, not new design guidance. If any future document proposes a toggle, it must be rejected against this record rather than re-litigated.
+
+- **Required owner response:** **None** — the decision is recorded and closed. Reopening it requires a new, explicit owner decision, not an inference from another document.
+
 ---
 
 ## 5. Owner Sign-Off Template (Copy & Complete to Unblock)
@@ -183,4 +253,16 @@ These affect examination engine, database schema, AI Tutor, Paper Studio, or pro
 - DEC-P02-06 (OD Triage): [ ] Confirm Group A/B split  [ ] Also resolving now: ___
 - DEC-P02-07 / OD-25 (Typography / Font Licence): [ ] Option A (System SolaimanLipi + OFL Noto Sans Bengali)  [ ] Option B (___)  [ ] Option C
 - DEC-P02-08 / OD-26 (WCAG 2.2 AA Gate): [ ] Option A (Automated + Manual)  [ ] Option B (Automated now, Manual Phase 10)
+- DEC-P02-09 (Theme Policy): **APPROVED 2026-11-30** — system/browser `prefers-color-scheme` only; no toggle, no override, no persistence; print/PDF theme-independent (no further signature required)
 ```
+
+---
+
+## 6. Decision History (append-only)
+
+| Revision | Date | Change | Evidence |
+|---|---|---|---|
+| 1 | 2026-11-30 | Initial pack: `DEC-P02-01` … `DEC-P02-08` all recorded `OPEN`. | PR #38 |
+| 2 | 2026-11-30 | `DEC-P02-09` (Theme Policy) added and recorded **`OWNER-APPROVED`**; all other decisions remain `OPEN`; no decision status outside `DEC-P02-09` changed. | This PR; PR #37 implementation, `origin/main` @ `557d604` |
+
+No superseded or withdrawn decisions. Earlier status text (revision 1, "ALL DECISIONS `OPEN`") is retained here as history and is no longer the current status.
