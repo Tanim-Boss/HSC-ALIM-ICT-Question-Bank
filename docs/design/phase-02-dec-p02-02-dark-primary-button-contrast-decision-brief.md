@@ -3,6 +3,7 @@
 - **Date:** 2026-11-30
 - **Document type:** Owner decision brief (decision preparation only — **not** an approval, **not** an implementation)
 - **Decision:** `DEC-P02-02` — Dark Primary Button Contrast (Phase 02, Group A; hard WCAG 2.2 AA blocker)
+- **⚠️ Revision 4 supersession notice (2026-11-30):** The teal-first candidate set analysed in this brief (Options A/B/C on `#55B8A5` / `#16766B`) is **superseded as the proposed direction** by [`DEC-P02-10` (Reference-Led Color Foundation)](phase-02-reference-led-color-foundation-brief.md). This document is retained as **historical analysis**: its arithmetic remains valid for those superseded hex values, its per-option design-system consequences no longer describe a live candidate set, and **no option herein may be selected for implementation** without an explicit owner exception. `DEC-P02-02` **remains `OPEN`/`BLOCKED`**; the replacement pair is to be decided against the reference-led palette (verified candidates documented there, incl. white-on-`#5E6AD2` = **4.70:1** and `#08090A`-on-`#7170FF` = **5.18:1**; white-on-`#7170FF` = **3.84:1** ❌). No pair is approved; the `BLOCKED (do not ship)` markers remain verbatim.
 - **Repository:** `Tanim-Boss/HSC-ALIM-ICT-Question-Bank`
 - **Current branch:** `arena/0ba677fb-hsc-alim-ict-question-bank` (branched from `dd4a7d422582359d2f87fb9d2018eba5d24f59e5`, merge of PR #39)
 - **Verified `origin/main` HEAD (live, 2026-11-30):** `dd4a7d422582359d2f87fb9d2018eba5d24f59e5` — "Merge pull request #39 from Tanim-Boss/arena/073eafde-hsc-alim-ict-question-bank"
@@ -251,17 +252,19 @@ Two documented foreground candidates on `#16766B` (light `Teal`):
 
 **What the recommendation is not:** it is not a selection and not a precedent to be acted on. The BLOCKED markers in `tokens.json` (lines 164, 178) and `app/globals.css` (lines 127–133) stay exactly as they are. No file in the implementation manifest (§4.1) is edited by this brief.
 
-**DEC-P02-02 remains `OPEN`/`BLOCKED` until the project owner explicitly selects `Option A`, `Option B (1 or 2)`, or `Option C (1 or 2)`.** `DEC-P02-09` remains `OWNER-APPROVED` and untouched; no other decision, status, theme policy, typography/licensing decision, component-architecture or Figma approval, or Open Decision (`OD-*`) is modified, approved, implied, or reordered by this document.
+**DEC-P02-02 remains `OPEN`/`BLOCKED` until the project owner explicitly selects a resolution.** *(Revision 4 note: the teal options A/B/C listed here and in §5 are superseded as candidates by `DEC-P02-10`; the owner's live choices are now recorded in the [Reference-Led Color Foundation Brief](phase-02-reference-led-color-foundation-brief.md) §7.1 — this brief is retained as historical analysis.)* `DEC-P02-09` remains `OWNER-APPROVED` and untouched; no other decision, status, theme policy, typography/licensing decision, component-architecture or Figma approval, or Open Decision (`OD-*`) is modified, approved, implied, or reordered by this document.
 
 ---
 
 ## Owner Selection Area (owner — fill in)
 
+> **Revision 4: superseded as candidates.** The teal checkboxes below record the retired teal-first set for traceability. A selection made against the reference-led palette (`DEC-P02-10` brief §7.1) must instead be recorded in the Owner Decision Pack sign-off template (or as a new owner instruction) and mirrored here by reference. Leaving every box unchecked keeps `DEC-P02-02` `OPEN`/`BLOCKED`.
+>
 > Copy this block, or answer in the Phase 02 Owner Decision Pack sign-off template. **Leaving every box unchecked keeps `DEC-P02-02` `OPEN`/`BLOCKED`.** This area is intentionally separated from the recommendation above.
 
 ```markdown
-### DEC-P02-02 — Dark Primary Button Contrast — OWNER SELECTION
-- [ ] **Option A** — Dark Canvas `#090B0D` on Dark Teal `#55B8A5` (engineering recommendation; 8.25:1; AAA; boundary 8.25/7.74/6.87)
+### DEC-P02-02 — Dark Primary Button Contrast — OWNER SELECTION (teal set — RETIRED by DEC-P02-10)
+- [ ] **Option A** — Dark Canvas `#090B0D` on Dark Teal `#55B8A5` (8.25:1; AAA; superseded as candidate by DEC-P02-10 — requires explicit owner exception)
 - [ ] **Option B1** — Dark Surface `#111416` on Dark Teal `#55B8A5` (7.74:1; AAA)
 - [ ] **Option B2** — Light Ink `#17191B` on Dark Teal `#55B8A5` (7.37:1; AAA)
 - [ ] **Option C1** — Dark Ink `#F2F4F5` on `#16766B` (4.96:1; AA only; boundary floor 3.00:1 on Elevated; requires bg-action-primary consumption + token-util remap)

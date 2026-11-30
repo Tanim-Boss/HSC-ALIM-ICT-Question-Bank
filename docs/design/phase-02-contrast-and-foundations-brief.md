@@ -2,6 +2,7 @@
 
 - **Parent index:** [Phase 02 Owner Decision Pack](phase-02-owner-decision-pack.md)
 - **Covers:** Decision 1 (`DEC-P02-01`) & Decision 2 (`DEC-P02-02`)
+- **⚠️ Revision 4 supersession notice (2026-11-30):** The **teal-first** color direction documented here is **superseded as the proposed direction** by [`DEC-P02-10` (Reference-Led Color Foundation)](phase-02-reference-led-color-foundation-brief.md) — Linear-led near-black surfaces with an indigo accent family. Everything in this document describing teal as the proposed brand/primary-action direction (including the Option A/B/C recommendation) is **historical analysis of a superseded candidate set**. **`DEC-P02-02` remains `OPEN`/`BLOCKED`; `DEC-P02-01` remains `OPEN` pending re-scope against the reference-led palette; no value in this document is approved for implementation; the `BLOCKED (do not ship)` markers in `tokens.json` and `app/globals.css` remain verbatim.** Contrast arithmetic below remains arithmetically valid for the superseded hexes only.
 - **Supporting decision brief:** [DEC-P02-02 Dark Primary Button Contrast — Owner Decision Brief](phase-02-dec-p02-02-dark-primary-button-contrast-decision-brief.md) (live-state verification, independent contrast re-verification, option analysis, separated owner-selection area; **`DEC-P02-02` remains `OPEN`/`BLOCKED` — no approval recorded**)
 - **Status:** `OPEN` — No tokens, CSS, Tailwind config, or SVG assets were modified.
 
