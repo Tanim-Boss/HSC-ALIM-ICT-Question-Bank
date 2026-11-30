@@ -510,7 +510,7 @@ jobs:
           retention-days: 90
 
   cli-runtime:
-    name: Cleanup CLI runtime contract (20.9.0 refuse, 22.6.0 refuse, 22.18.0 minimum PG16)
+    name: Cleanup CLI runtime contract (20.9.0, 22.6.0, 23.6.0 refuse; 22.18.0 minimum PG16)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
 
@@ -578,6 +578,31 @@ jobs:
             const fs = require('node:fs');
             const entry = JSON.parse(fs.readFileSync('/tmp/cli-22-6.stderr', 'utf8').trim());
             if (entry.errorCategory !== 'configuration_invalid' || entry.errorName !== 'UnsupportedNodeRuntimeError' || entry.requiredNode !== '22.18.0' || entry.actualNode !== '22.6.0') {
+              throw new Error('unexpected error payload: ' + JSON.stringify(entry));
+            }
+          "
+
+      # Negative check 3: Node 23.6.0 supports unflagged TS stripping, but all
+      # Node 23.x releases fall outside @prisma/client@7.10.1's declared engine
+      # range (^20.19 || ^22.12 || >=24.0) and must fail closed cleanly before TS/DB init.
+      - name: Verify Node 23.6.0 fails closed before TS/DB initialization
+        uses: actions/setup-node@v4
+        with:
+          node-version: '23.6.0'
+
+      - run: |
+          set -euo pipefail
+          echo "node=$(node --version)"
+          [ "$(node -p "process.versions.node")" = "23.6.0" ]
+          rc=0
+          out="$(npm run --silent db:cleanup-rate-limits 2>/tmp/cli-23-6.stderr)" || rc=$?
+          cat /tmp/cli-23-6.stderr
+          [ "$rc" -eq 1 ] || { echo "::error title=cli-runtime::expected exit 1 on Node 23.6.0, got $rc"; exit 1; }
+          [ -z "$out" ] || { echo "::error title=cli-runtime::expected empty stdout on Node 23.6.0"; exit 1; }
+          node -e "
+            const fs = require('node:fs');
+            const entry = JSON.parse(fs.readFileSync('/tmp/cli-23-6.stderr', 'utf8').trim());
+            if (entry.errorCategory !== 'configuration_invalid' || entry.errorName !== 'UnsupportedNodeRuntimeError' || entry.requiredNode !== '22.18.0' || entry.actualNode !== '23.6.0') {
               throw new Error('unexpected error payload: ' + JSON.stringify(entry));
             }
           "

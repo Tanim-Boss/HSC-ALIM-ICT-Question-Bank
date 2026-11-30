@@ -10,9 +10,10 @@
  * (`statementTimeoutMs` 1,000–5,000 ms, `cleanupBatchSize` 1–50). Deferred IP/actor
  * quotas and `STAFF_WRITE_RATE_LIMIT_KEY_SECRET` are NOT required.
  *
- * Runtime contract: requires Node.js >=22.18.0 (`22.18+` LTS, `23.6+`, or `24+`)
+ * Runtime contract: requires Node.js `22.18.0+` (within 22.x) or `>=24.0.0`
  * for unflagged built-in TypeScript type stripping and `@prisma/client@7.10.1`
- * support (`package.json#engines` stays `>=20.9.0` for the Next.js app).
+ * support (`^20.19 || ^22.12 || >=24.0`; all Node `23.x` versions are rejected,
+ * while `package.json#engines` stays `>=20.9.0` for the Next.js app).
  * `npm run db:cleanup-rate-limits` invokes `scripts/db/cleanup-rate-limits-cli.mjs`
  * so unsupported Node runtimes fail closed before TypeScript loading; direct `.ts`
  * invocation also checks the same runtime contract prior to DB initialization.

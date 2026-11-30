@@ -3,13 +3,14 @@
  *
  * The Next.js web application supports Node.js >=20.9.0 (`package.json#engines`),
  * whereas `scripts/db/cleanup-rate-limits.ts` executes directly via Node's
- * unflagged built-in TypeScript type stripping (`>=22.18.0`, `<23.0.0 || >=23.6.0`)
- * and `@prisma/client@7.10.1` (`^22.12 || >=24.0`).
+ * unflagged built-in TypeScript type stripping (`>=22.18.0` in 22.x or `>=24.0.0`)
+ * and `@prisma/client@7.10.1` (`^20.19 || ^22.12 || >=24.0`). Node 23.x is
+ * outside `@prisma/client`'s declared engine range and is rejected entirely.
  *
  * Keeping this entrypoint in plain ESM JavaScript (with no Node-22-only CLI
- * flags in `package.json`) ensures unsupported runtimes such as Node 20.9.0 or
- * Node 22.6.0–22.17.x fail closed with a structured configuration error before
- * attempting TypeScript loading or database initialization.
+ * flags in `package.json`) ensures unsupported runtimes such as Node 20.x,
+ * Node 22.0–22.17.x, and Node 23.x fail closed with a structured configuration
+ * error before attempting TypeScript loading or database initialization.
  */
 
 import { realpathSync } from 'node:fs';
@@ -17,7 +18,8 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const CLEANUP_CLI_MIN_NODE_VERSION = '22.18.0';
-export const CLEANUP_CLI_MIN_NODE_RANGE = '>=22.18.0 (Node 22.18+ LTS, >=23.6.0, or >=24.0.0)';
+export const CLEANUP_CLI_MIN_NODE_RANGE =
+  '>=22.18.0 <23.0.0 || >=24.0.0 (Node 22.18.0+ or >=24.0.0; Node 23.x is unsupported)';
 
 const NODE_SEMVER_RE = /^v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$/;
 
@@ -44,8 +46,11 @@ export function parseCleanupNodeVersion(version) {
 }
 
 /**
- * Return true when the Node.js runtime natively supports unflagged built-in
- * TypeScript type stripping (`22.18+`, `23.6+`, or `24+`).
+ * Return true when the Node.js runtime satisfies both unflagged built-in
+ * TypeScript type stripping (`>=22.18.0`) and `@prisma/client@7.10.1`
+ * declared engine compatibility (`^20.19 || ^22.12 || >=24.0`):
+ * Node `22.18.0+` (within 22.x) or `>=24.0.0`. Every Node `23.x` release
+ * is rejected because it falls outside Prisma's declared engine range.
  * @param {string | undefined} version
  * @returns {boolean}
  */
@@ -53,7 +58,6 @@ export function isSupportedCleanupNodeVersion(version) {
   const parsed = parseCleanupNodeVersion(version);
   if (!parsed) return false;
   if (parsed.major === 22) return parsed.minor >= 18;
-  if (parsed.major === 23) return parsed.minor >= 6;
   return parsed.major >= 24;
 }
 
@@ -81,7 +85,7 @@ export function checkCleanupNodeRuntime(version = process.versions.node) {
     requiredNode: CLEANUP_CLI_MIN_NODE_VERSION,
     issues:
       `NODE_VERSION: db:cleanup-rate-limits requires Node.js ${CLEANUP_CLI_MIN_NODE_RANGE} ` +
-      `for unflagged built-in TypeScript execution; found ${actualNode}`,
+      `for unflagged built-in TypeScript execution and @prisma/client compatibility; found ${actualNode}`,
   });
 }
 

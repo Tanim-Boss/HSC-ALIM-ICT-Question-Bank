@@ -430,6 +430,7 @@ describe('Phase 04R — scheduled rate-limit cleanup worker', () => {
     for (const unsupported of [
       '20.9.0',
       '20.19.0',
+      '20.19.5',
       '21.7.0',
       '22.0.0',
       '22.6.0',
@@ -437,13 +438,17 @@ describe('Phase 04R — scheduled rate-limit cleanup worker', () => {
       '22.17.9',
       '23.0.0',
       '23.5.0',
+      '23.6.0',
+      'v23.6.0',
+      '23.11.0-rc.1',
+      '23.99.0',
       '',
       undefined,
     ]) {
       expect(isSupportedCleanupNodeVersion(unsupported)).toBe(false);
     }
 
-    for (const supported of ['22.18.0', 'v22.18.0', '22.22.3', '23.6.0', '24.0.0']) {
+    for (const supported of ['22.18.0', 'v22.18.0', '22.22.3', '24.0.0', '24.5.0', '25.0.0']) {
       expect(isSupportedCleanupNodeVersion(supported)).toBe(true);
       expect(checkCleanupNodeRuntime(supported)).toMatchObject({
         ok: true,
@@ -480,6 +485,67 @@ describe('Phase 04R — scheduled rate-limit cleanup worker', () => {
     });
     expect(JSON.stringify(loggedFailures)).not.toContain('test-password-secret');
 
+    for (const rejected23 of ['23.0.0', '23.5.0', '23.6.0', '23.99.0']) {
+      const node23Logs: Array<Record<string, unknown>> = [];
+      const launcher23Rejected = await runCleanupLauncher([], {
+        nodeVersion: rejected23,
+        env: VALID_CLEANUP_ENV,
+        createDb,
+        runCli: runCliStub,
+        logError: (fields: Record<string, unknown>) => {
+          node23Logs.push(fields);
+        },
+      });
+      expect(launcher23Rejected.exitCode).toBe(1);
+      expect(launcher23Rejected.result).toMatchObject({
+        ok: false,
+        outcome: 'failed',
+        errorCategory: 'configuration_invalid',
+      });
+      expect(runCliStub).not.toHaveBeenCalled();
+      expect(createDb).not.toHaveBeenCalled();
+      expect(node23Logs[0]).toMatchObject({
+        errorCategory: 'configuration_invalid',
+        errorName: 'UnsupportedNodeRuntimeError',
+        requiredNode: '22.18.0',
+        actualNode: rejected23,
+      });
+      expect(String(node23Logs[0]?.issues ?? '')).toContain('Node 23.x is unsupported');
+      expect(JSON.stringify(node23Logs)).not.toContain('test-password-secret');
+
+      // Also verify direct CLI invocation rejects Node 23.x before DB init.
+      const cli23Rejected = await runCleanupCli([], {
+        nodeVersion: rejected23,
+        env: VALID_CLEANUP_ENV,
+        createDb,
+      });
+      expect(cli23Rejected.exitCode).toBe(1);
+      expect(cli23Rejected.result).toMatchObject({
+        ok: false,
+        outcome: 'failed',
+        errorCategory: 'configuration_invalid',
+      });
+      expect(createDb).not.toHaveBeenCalled();
+    }
+
+    // Verify Node 23.6.0 refuses before dynamically importing cleanup-rate-limits.ts
+    // even when no runCli stub is supplied.
+    const launcher23DirectLogs: Array<Record<string, unknown>> = [];
+    const launcher23Direct = await runCleanupLauncher([], {
+      nodeVersion: '23.6.0',
+      env: VALID_CLEANUP_ENV,
+      createDb,
+      logError: (fields: Record<string, unknown>) => {
+        launcher23DirectLogs.push(fields);
+      },
+    });
+    expect(launcher23Direct.exitCode).toBe(1);
+    expect(createDb).not.toHaveBeenCalled();
+    expect(launcher23DirectLogs[0]).toMatchObject({
+      errorName: 'UnsupportedNodeRuntimeError',
+      actualNode: '23.6.0',
+    });
+
     const cliRejected = await runCleanupCli(['--unexpected'], {
       nodeVersion: '22.6.0',
       env: VALID_CLEANUP_ENV,
@@ -501,18 +567,20 @@ describe('Phase 04R — scheduled rate-limit cleanup worker', () => {
     });
     expect(launcherAccepted.exitCode).toBe(2);
 
-    const { db: okDb } = createFakeDb(() => [{ deleted_count: 2 }]);
-    const cliMinSupported = await runCleanupCli([], {
-      nodeVersion: '22.18.0',
-      env: VALID_CLEANUP_ENV,
-      db: okDb,
-    });
-    expect(cliMinSupported.exitCode).toBe(0);
-    expect(cliMinSupported.result).toMatchObject({
-      ok: true,
-      outcome: 'deleted',
-      deletedCount: 2,
-    });
+    for (const supportedNode of ['22.18.0', '22.22.3', '24.0.0', '24.5.0', '25.0.0']) {
+      const { db: okDb } = createFakeDb(() => [{ deleted_count: 2 }]);
+      const cliSupported = await runCleanupCli([], {
+        nodeVersion: supportedNode,
+        env: VALID_CLEANUP_ENV,
+        db: okDb,
+      });
+      expect(cliSupported.exitCode).toBe(0);
+      expect(cliSupported.result).toMatchObject({
+        ok: true,
+        outcome: 'deleted',
+        deletedCount: 2,
+      });
+    }
   });
 
   it('can be imported and invoked directly under the supported Node runtime without browser globals', () => {
