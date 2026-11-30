@@ -19,12 +19,14 @@ import { fileURLToPath } from 'node:url';
 
 export const CLEANUP_CLI_MIN_NODE_VERSION = '22.18.0';
 export const CLEANUP_CLI_MIN_NODE_RANGE =
-  '>=22.18.0 <23.0.0 || >=24.0.0 (Node 22.18.0+ or >=24.0.0; Node 23.x is unsupported)';
+  '>=22.18.0 <23.0.0 || >=24.0.0 (stable Node 22.18.0+ or >=24.0.0; Node 23.x and prereleases are unsupported)';
 
-const NODE_SEMVER_RE = /^v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$/;
+const NODE_SEMVER_RE = /^v?(\d+)\.(\d+)\.(\d+)(?:-([^\s+]+))?(?:\+([0-9A-Za-z.-]+))?$/;
 
 /**
- * Parse a Node.js semantic version string.
+ * Parse a stable Node.js semantic version string.
+ * Prerelease versions (e.g. `-rc.1`, `-beta.1`, `-nightly.20261130`) are
+ * explicitly rejected (`null`) so they are never treated as stable releases.
  * @param {string | undefined} version
  * @returns {{ readonly major: number; readonly minor: number; readonly patch: number } | null}
  */
@@ -32,6 +34,8 @@ export function parseCleanupNodeVersion(version) {
   if (typeof version !== 'string') return null;
   const match = NODE_SEMVER_RE.exec(version.trim());
   if (!match) return null;
+  const prerelease = match[4];
+  if (prerelease !== undefined) return null;
   const major = Number(match[1]);
   const minor = Number(match[2]);
   const patch = Number(match[3]);

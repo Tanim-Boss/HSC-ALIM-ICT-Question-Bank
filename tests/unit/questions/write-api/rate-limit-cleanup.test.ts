@@ -424,8 +424,24 @@ describe('Phase 04R — scheduled rate-limit cleanup worker', () => {
 
   it('declares and enforces the CLI minimum Node runtime contract before DB initialization', async () => {
     expect(CLEANUP_CLI_MIN_NODE_VERSION).toBe('22.18.0');
-    expect(parseCleanupNodeVersion('v22.18.0-rc.1')).toEqual({ major: 22, minor: 18, patch: 0 });
+    expect(parseCleanupNodeVersion('v22.18.0')).toEqual({ major: 22, minor: 18, patch: 0 });
+    expect(parseCleanupNodeVersion('v22.18.0-rc.1')).toBeNull();
+    expect(parseCleanupNodeVersion('22.18.0-nightly.20261130')).toBeNull();
+    expect(parseCleanupNodeVersion('24.0.0-rc.1')).toBeNull();
     expect(parseCleanupNodeVersion('not-a-version')).toBeNull();
+
+    const rejectedPrereleases = [
+      '22.18.0-rc.1',
+      'v22.18.0-rc.1',
+      '22.18.0-nightly.20261130',
+      '22.22.3-beta.1',
+      '24.0.0-rc.1',
+      '24.0.0-nightly.20261130',
+      '24.5.0-beta.1',
+      '25.0.0-alpha.1',
+      '23.6.0-rc.1',
+      '23.11.0-rc.1',
+    ];
 
     for (const unsupported of [
       '20.9.0',
@@ -440,8 +456,8 @@ describe('Phase 04R — scheduled rate-limit cleanup worker', () => {
       '23.5.0',
       '23.6.0',
       'v23.6.0',
-      '23.11.0-rc.1',
       '23.99.0',
+      ...rejectedPrereleases,
       '',
       undefined,
     ]) {
@@ -485,6 +501,72 @@ describe('Phase 04R — scheduled rate-limit cleanup worker', () => {
     });
     expect(JSON.stringify(loggedFailures)).not.toContain('test-password-secret');
 
+    for (const prerelease of [
+      '22.18.0-rc.1',
+      '22.18.0-nightly.20261130',
+      '22.22.3-beta.1',
+      '24.0.0-rc.1',
+      '24.0.0-nightly.20261130',
+      '24.5.0-beta.1',
+    ]) {
+      const preLogs: Array<Record<string, unknown>> = [];
+      const launcherPreRejected = await runCleanupLauncher([], {
+        nodeVersion: prerelease,
+        env: VALID_CLEANUP_ENV,
+        createDb,
+        runCli: runCliStub,
+        logError: (fields: Record<string, unknown>) => {
+          preLogs.push(fields);
+        },
+      });
+      expect(launcherPreRejected.exitCode).toBe(1);
+      expect(launcherPreRejected.result).toMatchObject({
+        ok: false,
+        outcome: 'failed',
+        errorCategory: 'configuration_invalid',
+      });
+      expect(runCliStub).not.toHaveBeenCalled();
+      expect(createDb).not.toHaveBeenCalled();
+      expect(preLogs[0]).toMatchObject({
+        errorCategory: 'configuration_invalid',
+        errorName: 'UnsupportedNodeRuntimeError',
+        requiredNode: '22.18.0',
+        actualNode: prerelease,
+      });
+      expect(String(preLogs[0]?.issues ?? '')).toContain('prereleases are unsupported');
+      expect(JSON.stringify(preLogs)).not.toContain('test-password-secret');
+
+      // Also verify launcher rejects prereleases before dynamic import of cleanup-rate-limits.ts.
+      const launcherPreNoStubLogs: Array<Record<string, unknown>> = [];
+      const launcherPreNoStub = await runCleanupLauncher([], {
+        nodeVersion: prerelease,
+        env: VALID_CLEANUP_ENV,
+        createDb,
+        logError: (fields: Record<string, unknown>) => {
+          launcherPreNoStubLogs.push(fields);
+        },
+      });
+      expect(launcherPreNoStub.exitCode).toBe(1);
+      expect(createDb).not.toHaveBeenCalled();
+      expect(launcherPreNoStubLogs[0]).toMatchObject({
+        errorName: 'UnsupportedNodeRuntimeError',
+        actualNode: prerelease,
+      });
+
+      const cliPreRejected = await runCleanupCli([], {
+        nodeVersion: prerelease,
+        env: VALID_CLEANUP_ENV,
+        createDb,
+      });
+      expect(cliPreRejected.exitCode).toBe(1);
+      expect(cliPreRejected.result).toMatchObject({
+        ok: false,
+        outcome: 'failed',
+        errorCategory: 'configuration_invalid',
+      });
+      expect(createDb).not.toHaveBeenCalled();
+    }
+
     for (const rejected23 of ['23.0.0', '23.5.0', '23.6.0', '23.99.0']) {
       const node23Logs: Array<Record<string, unknown>> = [];
       const launcher23Rejected = await runCleanupLauncher([], {
@@ -510,7 +592,9 @@ describe('Phase 04R — scheduled rate-limit cleanup worker', () => {
         requiredNode: '22.18.0',
         actualNode: rejected23,
       });
-      expect(String(node23Logs[0]?.issues ?? '')).toContain('Node 23.x is unsupported');
+      expect(String(node23Logs[0]?.issues ?? '')).toContain(
+        'Node 23.x and prereleases are unsupported',
+      );
       expect(JSON.stringify(node23Logs)).not.toContain('test-password-secret');
 
       // Also verify direct CLI invocation rejects Node 23.x before DB init.
@@ -650,5 +734,36 @@ describe('Phase 04R — scheduled rate-limit cleanup worker', () => {
     );
     expect(mjsExtraArgs.status).toBe(2);
     expect(mjsExtraArgs.stderr).not.toContain('--unexpected');
+
+    // Verify in an isolated plain-Node process with TypeScript loading disabled
+    // (`--no-experimental-strip-types`) that prerelease rejection inside
+    // cleanup-rate-limits-cli.mjs completes before dynamically importing
+    // `cleanup-rate-limits.ts` or loading any DB module.
+    const prereleaseProcessProbe = spawnSync(
+      process.execPath,
+      [
+        '--no-experimental-strip-types',
+        '--input-type=module',
+        '-e',
+        `
+          import { runCleanupLauncher } from './scripts/db/cleanup-rate-limits-cli.mjs';
+          for (const ver of ['22.18.0-rc.1', '22.18.0-nightly.20261130', '22.22.3-beta.1', '24.0.0-rc.1', '24.0.0-nightly.20261130', '24.5.0-beta.1']) {
+            const logs = [];
+            const res = await runCleanupLauncher([], {
+              nodeVersion: ver,
+              logError: (fields) => logs.push(fields),
+            });
+            if (res.exitCode !== 1 || logs[0]?.errorName !== 'UnsupportedNodeRuntimeError' || logs[0]?.actualNode !== ver) {
+              throw new Error('Expected prerelease rejection for ' + ver);
+            }
+          }
+          console.log('ok');
+        `,
+      ],
+      { encoding: 'utf8', env: minimalNodeEnv },
+    );
+    expect(prereleaseProcessProbe.status).toBe(0);
+    expect(prereleaseProcessProbe.stderr).toBe('');
+    expect(prereleaseProcessProbe.stdout.trim()).toBe('ok');
   });
 });

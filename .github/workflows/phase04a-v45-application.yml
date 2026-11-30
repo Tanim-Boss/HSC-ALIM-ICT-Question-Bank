@@ -687,4 +687,18 @@ jobs:
           [ "$cfg_rc" -eq 1 ] || { echo "::error title=cli-runtime::expected exit 1 on missing batch size, got $cfg_rc"; exit 1; }
 
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -c "DELETE FROM rate_limit_counters"
+
+          node --no-experimental-strip-types --input-type=module -e "
+            import { runCleanupLauncher } from './scripts/db/cleanup-rate-limits-cli.mjs';
+            for (const ver of ['22.18.0-rc.1', '22.18.0-nightly.20261130', '24.0.0-rc.1']) {
+              const logs = [];
+              const res = await runCleanupLauncher([], {
+                nodeVersion: ver,
+                logError: (fields) => logs.push(fields),
+              });
+              if (res.exitCode !== 1 || logs[0]?.errorName !== 'UnsupportedNodeRuntimeError' || logs[0]?.actualNode !== ver) {
+                throw new Error('Expected prerelease rejection for ' + ver + ': ' + JSON.stringify(logs));
+              }
+            }
+          "
           echo "OK: Node 22.18.0 minimum runtime verified end-to-end against PostgreSQL 16"
