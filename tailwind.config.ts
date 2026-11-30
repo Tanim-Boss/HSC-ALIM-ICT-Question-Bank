@@ -6,14 +6,17 @@ import type { Config } from 'tailwindcss';
  * Design-system mapping: README.md §17.2 (color), §17.3 (typography) and
  * docs/design/tokens.json (machine-readable mirror, single source of truth).
  *
- * Theme strategy (locked): light is the default; dark applies via the `.dark`
- * class on the document root. One semantic token name serves both themes —
- * components never branch on raw hex values and never hardcode colours.
+ * Theme strategy (locked): light is the CSS base (`:root`); dark applies via
+ * `@media (prefers-color-scheme: dark)` (`darkMode: 'media'`). No manual
+ * toggle, no `.dark` class, and no stored theme preference exist. One semantic
+ * token name serves both themes — components never branch on raw hex values
+ * and never hardcode colours.
  *
- * RGB triplets live in app/globals.css (`:root` / `.dark`); utilities below
- * consume them through `rgb(var(--token) / <alpha-value>)` exactly as
- * documented in README §17.2. Do not add palette values here — extend the
- * authority (README §17) and its mirror (tokens.json) together instead.
+ * RGB triplets live in app/globals.css (`:root` and
+ * `@media (prefers-color-scheme: dark)`); utilities below consume them through
+ * `rgb(var(--token) / <alpha-value>)` exactly as documented in README §17.2.
+ * Do not add palette values here — extend the authority (README §17) and its
+ * mirror (tokens.json) together instead.
  */
 const withAlpha = (variable: string) => `rgb(var(${variable}) / <alpha-value>)`;
 
@@ -24,7 +27,7 @@ const config: Config = {
     './lib/**/*.{ts,tsx}',
     './server/**/*.{ts,tsx}',
   ],
-  darkMode: 'class',
+  darkMode: 'media',
   theme: {
     // Approved responsive bands (README §17.4 / tokens.json#breakpoint).
     screens: {

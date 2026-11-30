@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 
 import { BrandMark } from '@/components/brand-mark';
-import { ThemeToggle } from '@/components/theme-toggle';
 
 export const metadata: Metadata = {
   title: {
@@ -18,8 +17,8 @@ export const metadata: Metadata = {
  *
  * Authorization is NOT decided here — the page-level content loads through
  * the staff API, which enforces authentication and `question.read_staff` on
- * every request. This shell contributes chrome only: brand, section label,
- * theme control and a consistent landmark structure.
+ * every request. This shell contributes chrome only: brand, section label
+ * and a consistent landmark structure.
  */
 export default function StaffLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -47,7 +46,6 @@ export default function StaffLayout({ children }: Readonly<{ children: React.Rea
             <span className="hidden rounded-micro border border-border bg-canvas px-2 py-1 text-micro font-medium uppercase tracking-wide text-muted-strong md:inline-block">
               Read-only
             </span>
-            <ThemeToggle />
           </div>
         </div>
       </header>

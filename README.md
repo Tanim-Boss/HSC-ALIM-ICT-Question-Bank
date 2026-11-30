@@ -21,7 +21,7 @@
 | **v2.2** | 2026-11-23 | **Premium UI/UX redesign applied to §17** — "Modern Academic SaaS" direction (Linear interaction discipline · Vercel visual precision · Framer marketing presentation · Raycast focused AI Tutor · DesignCode editorial content). New neutral-first palette with teal identity in light **and** dark themes, Geist Sans / Geist Mono / SolaimanLipi (Noto Sans Bengali fallback) typography with a 64 px Display scale, geometry and elevation tokens, desktop app shell with global `Ctrl/⌘ + K` command palette, per-surface visual direction with authentic product previews, explicit question-renderer block requirements, component groups, tightened motion budgets, tablet-aware responsive matrix, reorganised Figma file (`ICT Atlas — Design System & Product`, pages 00–10), and implementation design standards (semantic tokens, Vercel Web Interface Guidelines as QC). §4.5 and cross-references updated to match. |
 
 | **v2.3** | 2026-11-26 | **Faithful reference recreation + system-preference theme.** §17.1 rewritten from "inspired by" to a recreation contract: verified reference inventory with what was actually inspected (Vercel, Linear, Raycast, Framer, Design+Code, Udvash; ACS unavailable), ten recreation standards, a per-screen reference mapping, a numbered adaptation register (A1–A9), and an honest inspection-limits table. Every screen spec in §17.7 now opens with its reference target plus recreation specifics, states, responsive, theme and keyboard requirements. Theme selection changed to **OS/browser `prefers-color-scheme` only** — no manual toggle, no profile/Settings selector, no stored preference, no flash, no hydration mismatch; Light and Dark token sets both retained in full (§17.2.1) with a CSS-media-query wiring strategy. §17.10–§17.17 updated for reference-preserving resize, reference motion, theme accessibility checks and theme-parity acceptance criteria. Documentation only — no application code, theme implementation, schema or configuration was changed. |
-| **v2.3 status** | — | This revision **specifies** system-preference theming; it does **not** implement it. Application code in this repository still contains a class-based manual toggle and must be migrated in a later implementation phase against §17.2. |
+| **v2.3 status** | — | At the time of the v2.3 documentation revision, v2.3 **specified** system-preference theming without implementing it, while application code still contained the earlier class-based manual toggle awaiting migration. **Current status (after PR #37):** the §17.2 system-preference theme architecture is implemented (`:root` Light + `@media (prefers-color-scheme: dark)` Dark + `@media print` Light in `app/globals.css`, `darkMode: 'media'` in `tailwind.config.ts`, and complete removal of `ThemeToggle`, `themeInitScript` and stored theme preference). |
 
 > **How to read this document:** [§4.4](#44-decision-register--locked-open-rejected) is the fastest path to the current state of every contested decision. Sections marked *(v2)* were added or revised by the architecture review; *(v2.1)* and *(v2.2)* mark the UI/UX design system in [§17](#17-uiux-design-system--ict-atlas); *(v2.3)* marks the faithful-recreation and system-theme revision.
 
@@ -2038,13 +2038,13 @@ Neutral-first palette with **teal as the ICT Atlas identity color**. Teal identi
 | Printed output (Paper Studio) | Print stylesheet is theme-independent: always the light, ink-on-paper A4 treatment ([§17.7.8](#1778-paper-studio)) |
 | Screenshot / PDF export of an on-screen view | Uses the theme resolved at export time |
 
-**Implementation constraints** (specification-level — see the last bullet for the existing code that a later phase must migrate):
+**Implementation constraints:**
 
 - Read the preference through the CSS media query `@media (prefers-color-scheme: dark)` as the primary mechanism, so the theme is correct on the first painted frame. A `color-scheme` declaration on the document root must match the resolved theme so native controls, scrollbars and form widgets follow it.
 - Do **not** read, write or migrate a theme key in `localStorage`, cookies, a database column or a user settings record. A persisted theme value would be a second authority and is prohibited.
 - Do **not** branch theme on `window.matchMedia` alone in a client effect if that would paint Light first and flip to Dark after hydration — that is exactly the prohibited flash. The CSS-only path is the acceptance criterion.
 - If a framework needs a class-based switch for a third-party component, the class must be set from the media query (via CSS, or a pre-paint script that only ever reads `matchMedia('(prefers-color-scheme: dark)')`), never from stored user input.
-- Changes made to `components/theme-toggle.tsx`, the pre-hydration bootstrap in `app/layout.tsx`, `tailwind.config.ts`'s `darkMode` setting or `app/globals.css` are **implementation work for a later phase**, not part of this specification revision. See [§17.17](#1717-design-to-code-acceptance-criteria).
+- **Implemented in application foundation:** `app/globals.css` defines Light tokens on `:root`, Dark overrides inside `@media (prefers-color-scheme: dark)`, and theme-independent ink-on-paper Light tokens inside `@media print`; `tailwind.config.ts` uses `darkMode: 'media'`; `app/layout.tsx` carries no theme bootstrap script; and no manual theme toggle or stored theme key exists in application code. See [§17.17](#1717-design-to-code-acceptance-criteria).
 
 #### 17.2.1 Color tokens by theme
 
@@ -2159,7 +2159,7 @@ colors: {
 >
 > In neither strategy may the theme be derived from storage, a URL parameter, a cookie or a user record. `darkMode: 'class'` driven by a stored value is **not** an approved configuration for this product.
 >
-> This repository currently contains a class-based manual toggle in application code (`components/theme-toggle.tsx`, the bootstrap script in `app/layout.tsx`, `darkMode: 'class'` in `tailwind.config.ts`). **This specification revision does not implement the change**; converting that code is a later implementation task tracked against this section, and must not be reported as already done.
+> **Current repository wiring:** strategy 1 (CSS-first) is implemented in `app/globals.css` (`:root` + `@media (prefers-color-scheme: dark)` + `@media print`), `tailwind.config.ts` (`darkMode: 'media'`) and `app/layout.tsx` (no pre-hydration theme script, no manual toggle, no stored preference).
 
 ### 17.3 Typography
 
