@@ -175,6 +175,16 @@ Plus solid greys: `#a1a1aa` (7.72 on `#0a0a0a`), `#a3a3a3`, `#737373` (3.78 on `
 
 ---
 
+### 9.1 ICT Atlas recommendation register
+
+| Recommendation | Evidence | Why it matters | Owner approval | Authorized now? |
+|---|---|---|---|---|
+| Use a near-black multi-step tonal ladder, not one flat card color | `[OFFICIAL-MEASURED]` `#020202` → `#1c1c1c` | Establishes hierarchy without relying on large shadows | `DEC-P02-01` | **No** |
+| Consider a desaturated violet/indigo family, with separate semantic roles | `[OFFICIAL-MEASURED]` `#a78bfa`, `#c4b5fd`, `#6366f1`; `[OFFICIAL-GUIDANCE]` desaturate Dark accents | Preserves reference hue family and permits theme-specific color tuning | `DEC-P02-01`; action pair also `DEC-P02-02` | **No** |
+| Keep off-white emphasis and reject failing muted pairs | `[OFFICIAL-MEASURED]` + `[COMPUTED]` failures at 3.08:1 and 3.78:1 | Meaningful academic text must meet AA | `DEC-P02-01`, `DEC-P02-08` | **No** |
+| Use quiet header chrome and short, restrained interactions | `[OFFICIAL-MEASURED]` 72 px header, 1 px hairlines, `.12–.3s` common interactions | Keeps navigation secondary and interaction feedback responsive | `DEC-P02-01`, `DEC-P02-08` | **No** |
+| Do not use reference glows/shaders in exam contexts | Official CSS shows glow/decorative effects; ICT Atlas exam constraints govern | Avoids distraction and preserves focus/integrity | Existing exam gates; `DEC-P02-08` for accessibility | **No** |
+
 ## 10. Confidence statement
 
 - **Ground, surfaces, text ramp, accents, chrome metrics, motion timings:** `[OFFICIAL-MEASURED]` — high confidence.

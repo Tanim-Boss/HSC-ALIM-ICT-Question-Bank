@@ -56,23 +56,23 @@ A naive dark mode is `light colours → dark colours`. The reference does **not*
 
 All values below are proposals; the full token list with provenance is in [Token Specification](phase-02-designcode-dual-theme-token-specification.md).
 
-| Semantic token | Light `[PROPOSED]` | Dark `[PROPOSED]` | Reference basis |
-|---|---|---|---|
-| `canvas` | off-white | `#020202` | `[OFFICIAL-MEASURED]` dark; light inferred |
-| `surface` | white / near-white | `#0a0a0a` | `[OFFICIAL-MEASURED]` |
-| `elevated` | light grey | `#141414` | `[OFFICIAL-MEASURED]` |
-| `ink` | near-black | `#ffffff` (100%) | `[OFFICIAL-MEASURED]` |
-| `ink-secondary` | near-black @ ~72% | `#ffffff` @ ~72% | `[OFFICIAL-MEASURED]` |
-| `ink-muted` | near-black @ ~54% | `#ffffff` @ ~54% | `[OFFICIAL-MEASURED]` |
-| `ink-faint` | near-black @ ~38% | `#ffffff` @ ~38% | `[OFFICIAL-GUIDANCE]` 38% disabled |
-| `border-subtle` | black @ 6% | white @ 6% | `[OFFICIAL-MEASURED]` |
-| `border-strong` | black @ 12% | white @ 12% | `[OFFICIAL-MEASURED]` |
-| `accent` | indigo (open) | `#a78bfa` / `#9d7bff` | `[OFFICIAL-MEASURED]` |
-| `accent-strong` | indigo (open) | `#6366f1` | `[OFFICIAL-MEASURED]` |
-| `focus` | `#6366f1` | `#6366f1` | `[OFFICIAL-MEASURED]` |
-| `success` | pastel green | `#bdf5d7` | `[OFFICIAL-MEASURED]` |
-| `error` | pastel red | `#ff9d9d` | `[OFFICIAL-MEASURED]` |
-| `warning` | pastel amber | `#eabd6f` | `[OFFICIAL-MEASURED]` |
+| Semantic token | Light `[PROPOSED]` | Dark `[PROPOSED]` | Reference basis | Owner approval | Authorized now? |
+|---|---|---|---|---|---|
+| `canvas` | off-white | `#020202` | `[OFFICIAL-MEASURED]` dark; Light inferred | `DEC-P02-01` | **No** |
+| `surface` | white / near-white | `#0a0a0a` | `[OFFICIAL-MEASURED]` dark; Light inferred | `DEC-P02-01` | **No** |
+| `elevated` | light grey | `#141414` | `[OFFICIAL-MEASURED]` dark; Light inferred | `DEC-P02-01` | **No** |
+| `ink` | near-black | `#ffffff` (100%) | `[OFFICIAL-MEASURED]` dark; Light inferred | `DEC-P02-01`, `DEC-P02-08` | **No** |
+| `ink-secondary` | near-black @ ~72% | `#ffffff` @ ~72% | `[OFFICIAL-MEASURED]` dark; Light inferred | `DEC-P02-01`, `DEC-P02-08` | **No** |
+| `ink-muted` | near-black @ ~54% | `#ffffff` @ ~54% | `[OFFICIAL-MEASURED]` dark; Light inferred | `DEC-P02-01`, `DEC-P02-08` | **No** |
+| `ink-faint` | near-black @ ~38% | `#ffffff` @ ~38% | `[OFFICIAL-GUIDANCE]` 38% disabled | `DEC-P02-01`, `DEC-P02-08` | **No** |
+| `border-subtle` | black @ 6% | white @ 6% | `[OFFICIAL-MEASURED]` dark; Light inferred | `DEC-P02-01` | **No** |
+| `border-strong` | black @ 12% | white @ 12% | `[OFFICIAL-MEASURED]` dark; Light inferred | `DEC-P02-01`, `DEC-P02-08` | **No** |
+| `accent` | indigo (open) | `#a78bfa` / `#9d7bff` | `[OFFICIAL-MEASURED]` Dark; Light inferred | `DEC-P02-01`, `DEC-P02-02` for actions | **No** |
+| `accent-strong` | indigo (open) | `#6366f1` | `[OFFICIAL-MEASURED]` dark; Light inferred | `DEC-P02-01`, `DEC-P02-02` for actions | **No** |
+| `focus` | `#6366f1` | `#6366f1` | `[OFFICIAL-MEASURED]` dark; Light contrast pending | `DEC-P02-01`, `DEC-P02-08` | **No** |
+| `success` | pastel green | `#bdf5d7` | `[OFFICIAL-MEASURED]` dark; Light inferred | `DEC-P02-01`, `DEC-P02-08` | **No** |
+| `error` | pastel red | `#ff9d9d` | `[OFFICIAL-MEASURED]` dark; Light inferred | `DEC-P02-01`, `DEC-P02-08` | **No** |
+| `warning` | pastel amber | `#eabd6f` | `[OFFICIAL-MEASURED]` dark; Light inferred | `DEC-P02-01`, `DEC-P02-08` | **No** |
 
 **Note on accent:** the Light accent is **not** a measured reference value; `DEC-P02-02` is unresolved. Do not treat `#5E6AD2` or any candidate as approved.
 

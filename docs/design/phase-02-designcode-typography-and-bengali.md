@@ -44,7 +44,6 @@ These remain constraints, not newly approved font licensing decisions. `DEC-P02-
 ## 3. Proposed type role mapping
 
 | Role | Proposed face / style | ICT Atlas use | Evidence, approval, authorization |
-|---|---|---|---|
 | Display | Geist Sans; weight 400; tracking `-.035em` to `-.055em`; fluid scale | Public hero, dashboard page titles, section titles | D+C measured; owner sign-off under `DEC-P02-01`; not authorized |
 | Heading | Geist Sans; weight 400–500; tracking `-.02em` to `-.035em` | H1–H4, dialogs, question-panel titles | D+C measured for 400 / tracking; range is proposal; `DEC-P02-01`; not authorized |
 | Body English | Inter or existing Geist Sans body role, 400–500; normal tracking | Instructions, help copy, question prose | Inter measured; existing repo currently uses `geist` via `next/font`; keeping/reassigning role needs review; `DEC-P02-01`; not authorized |

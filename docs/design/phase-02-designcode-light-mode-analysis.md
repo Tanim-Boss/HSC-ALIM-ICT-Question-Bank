@@ -89,16 +89,16 @@ The repository already specifies a Light base (`app/globals.css` `:root`, `token
 
 **Owner approval required. Not implemented. Not authorised.**
 
-| Aspect | Proposed Light direction | Basis |
-|---|---|---|
-| Ground | Off-white / near-white warm-neutral, **not** pure `#FFFFFF` | `[OFFICIAL-GUIDANCE]` avoid pure white; `[THIRD-PARTY]` warm off-white covers |
-| Surface ladder | Light neutrals stepping *down* from the ground (ground lightest, raised slightly darker or bordered) | `[INFERRED]` inverse of observed dark ladder |
-| Text | Near-black warm grey, with the **87% / 60% / 38%** opacity ramp applied over the ground | `[OFFICIAL-GUIDANCE]` verbatim |
-| Accent | Fuller-saturation indigo (`DEC-P02-02` R-A/R-B/R-C candidates remain open) | `[OFFICIAL-MEASURED]` dark accent family + `[OFFICIAL-GUIDANCE]` desaturate in dark |
-| Borders | 1 px, low-alpha dark hairlines | `[INFERRED]` inverse of `rgba(255,255,255,.03–.09)` |
-| Shadows | Subtle, low-opacity; tonal layers preferred | `[OFFICIAL-GUIDANCE]` |
-| Typography | Same Geist-style display face, weight 400, negative tracking | `[OFFICIAL-MEASURED]` |
-| Bangla | Scoped SolaimanLipi; Light Bangla text must meet AA on the Light ground | `[ICT-ATLAS]` typography rules |
+| Aspect | Proposed Light direction | Evidence | Why it matters | Owner approval | Authorized now? |
+|---|---|---|---|---|---|
+| Ground | Off-white / near-white warm-neutral, **not** pure `#FFFFFF` | `[OFFICIAL-GUIDANCE]` avoid pure white; `[THIRD-PARTY]` warm off-white covers | A measured Light ground is unavailable; using a considered neutral avoids claiming a reference value | `DEC-P02-01` | **No** |
+| Surface ladder | Light neutrals stepping down from ground (ground lightest, raised slightly darker or bordered) | `[INFERRED]` | Gives Light surfaces hierarchy without mechanically inverting the Dark ramp | `DEC-P02-01` | **No** |
+| Text | Near-black warm grey; test a role-based opacity ramp, not a fixed ratio assumption | `[OFFICIAL-GUIDANCE]` gives 87% / 60% / 38% for Dark Mode; exact Light mapping is inferred | Preserves hierarchy while ensuring enabled copy still meets AA | `DEC-P02-01`, `DEC-P02-08` | **No** |
+| Accent | Fuller-saturation indigo; `DEC-P02-02` R-A/R-B/R-C remain open | `[OFFICIAL-MEASURED]` dark accent family + `[OFFICIAL-GUIDANCE]` desaturate in dark | Maintains hue-family recognition while allowing theme-specific saturation | `DEC-P02-01`, `DEC-P02-02` | **No** |
+| Borders | 1 px, low-alpha dark hairlines | `[INFERRED]` inverse-role adaptation of measured dark hairlines | Defines controls and grouping without heavy boxes | `DEC-P02-01`, `DEC-P02-08` | **No** |
+| Shadows | Subtle, low-opacity; tonal layers preferred | `[OFFICIAL-GUIDANCE]` | Avoids muddy elevation on light surfaces | `DEC-P02-01` | **No** |
+| Typography | Same Geist-style display face, weight 400, negative tracking | `[OFFICIAL-MEASURED]` theme-independent CSS | Retains reference hierarchy without copying brand assets | `DEC-P02-01` | **No** |
+| Bangla | Scoped Bengali face; Light text and fallback must pass contrast/shaping checks | `[ICT-ATLAS]` typography rules | Preserves Bangla readability and licensing requirements | `DEC-P02-07`, `DEC-P02-08` | **No** |
 
 **Do not** treat this table as a token spec. The numbers live in [Token Specification](phase-02-designcode-dual-theme-token-specification.md) and are all `[PROPOSED]`.
 
