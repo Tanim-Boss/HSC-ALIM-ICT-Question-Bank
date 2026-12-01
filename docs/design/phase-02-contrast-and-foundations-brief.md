@@ -2,6 +2,8 @@
 
 - **Parent index:** [Phase 02 Owner Decision Pack](phase-02-owner-decision-pack.md)
 - **Covers:** Decision 1 (`DEC-P02-01`) & Decision 2 (`DEC-P02-02`)
+- **⚠️ Revision 4 supersession notice (2026-11-30):** The **teal-first** color direction documented here is **superseded as the proposed direction** by [`DEC-P02-10` (Reference-Led Color Foundation)](phase-02-reference-led-color-foundation-brief.md) — Linear-led near-black surfaces with an indigo accent family. Everything in this document describing teal as the proposed brand/primary-action direction (including the Option A/B/C recommendation) is **historical analysis of a superseded candidate set**. **`DEC-P02-02` remains `OPEN`/`BLOCKED`; `DEC-P02-01` remains `OPEN` pending re-scope against the reference-led palette; no value in this document is approved for implementation; the `BLOCKED (do not ship)` markers in `tokens.json` and `app/globals.css` remain verbatim.** Contrast arithmetic below remains arithmetically valid for the superseded hexes only.
+- **Supporting decision brief:** [DEC-P02-02 Dark Primary Button Contrast — Owner Decision Brief](phase-02-dec-p02-02-dark-primary-button-contrast-decision-brief.md) (live-state verification, independent contrast re-verification, option analysis, separated owner-selection area; **`DEC-P02-02` remains `OPEN`/`BLOCKED` — no approval recorded**)
 - **Status:** `OPEN` — No tokens, CSS, Tailwind config, or SVG assets were modified.
 
 ---
@@ -22,6 +24,8 @@
 
 ## 2. Dark Primary Button Contrast (`DEC-P02-02`)
 
+> **2026-11-30:** A dedicated owner decision brief now accompanies this section — [DEC-P02-02 Dark Primary Button Contrast — Owner Decision Brief](phase-02-dec-p02-02-dark-primary-button-contrast-decision-brief.md) — with live repository-state verification, independently recomputed contrast ratios, normal-text vs non-text (SC 1.4.11) results, option-by-option design-system analysis, and a separated owner-selection area. **`DEC-P02-02` remains `OPEN`/`BLOCKED`; no approval is recorded anywhere in this document.**
+
 ### 2.1 Current Conflict & Exact WCAG 2.2 AA Contrast Calculations
 
 Using the WCAG 2.2 relative luminance formula ($L = 0.2126 R + 0.7152 G + 0.0722 B$ after sRGB linearization; contrast ratio $= (L_1 + 0.05) / (L_2 + 0.05)$):
@@ -30,10 +34,12 @@ Using the WCAG 2.2 relative luminance formula ($L = 0.2126 R + 0.7152 G + 0.0722
 |---|---|---|---|---|---|
 | **Current Dark Primary Button** (`README.md` §17.8, `tokens.json`) | Dark `Ink` `#F2F4F5` | Dark `Teal` `#55B8A5` | **2.17:1** | **FAILS** normal (4.5:1) & **FAILS** large (3.0:1) | **BLOCKED** |
 | **Light Primary Button** (baseline reference) | Light `Surface` `#FFFFFF` | Light `Teal` `#16766B` | **5.47:1** | **PASSES** AA normal | Approved |
-| **Dark Destructive Button** (existing precedent in `tokens.json`) | Dark `Canvas` `#090B0D` | Dark `Red` `#E0877F` | **7.73:1** | **PASSES** AA & AAA | Approved in `tokens.json` |
-| **Dark `Accent` text** (existing precedent in `tokens.json`) | Light `Ink` `#17191B` | Shared `Accent` `#D9E8AE` | **13.99:1** | **PASSES** AA & AAA | Approved in `tokens.json` |
+| **Dark Destructive Button** (existing precedent in `tokens.json`) | Dark `Canvas` `#090B0D` | Dark `Red` `#E0877F` | **7.73:1** *(re-verified 2026-11-30: **7.45:1** — see note below)* | **PASSES** AA & AAA | Approved in `tokens.json` |
+| **Dark `Accent` text** (existing precedent in `tokens.json`) | Light `Ink` `#17191B` | Shared `Accent` `#D9E8AE` | **13.99:1** *(re-verified 2026-11-30: **13.52:1** — see note below)* | **PASSES** AA & AAA | Approved in `tokens.json` |
 
-**Why it is blocked:** `tokens.json` (`color.semantic.dark.text.onPrimary`, `color.semantic.dark.action.primary.foreground`) and `app/globals.css` (lines 147–154) explicitly forbid any component from shipping Dark primary actions until the owner selects a compliant mapping.
+> **Re-verification note (2026-11-30, additive):** the two precedent figures above were recomputed from exact hex values (WCAG 2.2 relative-luminance formula, rounding as documented in the [DEC-P02-02 decision brief](phase-02-dec-p02-02-dark-primary-button-contrast-decision-brief.md) §3): `#090B0D` on `#E0877F` = **7.45:1** (documented 7.73:1) and `#17191B` on `#D9E8AE` = **13.52:1** (documented 13.99:1). Both still pass AA and AAA; only the quoted ratios differ. All decision-critical figures (`2.17`, `5.47`, `8.25`, `7.74`, `7.37`, `4.96`, `3.60`, `3.38`) verified exactly as documented. Original figures are retained above for traceability.
+
+**Why it is blocked:** `tokens.json` (`color.semantic.dark.text.onPrimary`, `color.semantic.dark.action.primary.foreground`) and `app/globals.css` (dark block, `@media (prefers-color-scheme: dark)`: `--action-primary-foreground: var(--ink);` with the `BLOCKED (do not ship)` comment — currently lines 124–133) explicitly forbid any component from shipping Dark primary actions until the owner selects a compliant mapping.
 
 ### 2.2 Compliant Alternatives & Exact Token Changes
 

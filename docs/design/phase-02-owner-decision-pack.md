@@ -6,11 +6,15 @@
 - **Branch (revision 1):** `arena/cd130aab-hsc-alim-ict-question-bank`
 - **Baseline (revision 2):** `origin/main` @ `557d604e111a7b10e5cc8d73f185246b348efd70` (merge of PR #38, *Phase 02 Owner Decision & Design Approval Pack*)
 - **Branch (revision 2):** `arena/073eafde-hsc-alim-ict-question-bank`
-- **Status:** **`DEC-P02-09` (Theme Policy) `OWNER-APPROVED`; ALL OTHER 8 DECISIONS `OPEN` — NO IMPLEMENTATION AUTHORIZED**
+- **Baseline (revision 3):** `origin/main` @ `dd4a7d422582359d2f87fb9d2018eba5d24f59e5` (merge of PR #39, *docs(design): record owner-approved theme policy as DEC-P02-09*)
+- **Branch (revision 3):** `arena/0ba677fb-hsc-alim-ict-question-bank`
+- **Baseline (revision 4):** `origin/main` @ `dd4a7d422582359d2f87fb9d2018eba5d24f59e5` (unchanged — revision 4 adds the DEC-P02-10 reference-led color foundation record on top of revision 3's branch; PR #40)
+- **Branch (revision 4):** `arena/0ba677fb-hsc-alim-ict-question-bank`
+- **Status:** **`DEC-P02-09` (Theme Policy) `OWNER-APPROVED`; `DEC-P02-10` (Reference-Led Color Foundation) `OWNER-AUTHORIZED` (direction only — implementation pending); `DEC-P02-01`…`DEC-P02-08` `OPEN` — NO IMPLEMENTATION AUTHORIZED**
 
-> **Purpose.** The Phase 02 Core Component Foundation Gate returned **BLOCKED**. This pack consolidates the minimum owner decisions required to unblock reusable Core Component implementation (`components/ui/`) without guessing, fabricating approvals, or delegating design authority to AI. **Recommendations below are proposals, not approvals.** Every decision remains `OPEN` until explicitly signed off by the project owner. The single exception is `DEC-P02-09`, which the owner explicitly approved on 2026-11-30; it authorizes no implementation and closes no other decision.
+> **Purpose.** The Phase 02 Core Component Foundation Gate returned **BLOCKED**. This pack consolidates the minimum owner decisions required to unblock reusable Core Component implementation (`components/ui/`) without guessing, fabricating approvals, or delegating design authority to AI. **Recommendations below are proposals, not approvals.** Every decision remains `OPEN` until explicitly signed off by the project owner. Two scope-limited exceptions exist: `DEC-P02-09` (explicitly approved 2026-11-30) and `DEC-P02-10` (reference-led color **direction** explicitly authorized 2026-11-30) — neither authorizes implementation and neither closes any other decision.
 >
-> **Status vocabulary:** `OPEN` = not approved, implementation must not assume an answer. `OWNER-APPROVED` = explicitly signed off by the project owner and recorded here with date and scope.
+> **Status vocabulary:** `OPEN` = not approved, implementation must not assume an answer. `OWNER-APPROVED` = explicitly signed off by the project owner and recorded here with date and scope. `OWNER-AUTHORIZED` (introduced at revision 4 for `DEC-P02-10`) = explicitly authorized by the project owner as a limited-scope direction; it authorizes no implementation, no token/CSS/component change, and no approval of any exact value still marked pending verification; it closes nothing else.
 
 ---
 
@@ -19,30 +23,36 @@
 - **`main` & PR #37 (`dd15ace9c98a40ac04db3d317a6ba0701df4c174`):** `app/globals.css`, `tailwind.config.ts` (`darkMode: 'media'`), and `app/layout.tsx` implement `README.md` §17.2 CSS-first `prefers-color-scheme` Light/Dark/print theming with zero manual toggle and zero stored theme state.
 - **Design specifications (`docs/design/`):** `design-system.md`, `tokens.json`, `component-architecture.md`, `implementation-guidelines.md`, `typography.md`, and `brand-mark.svg` are explicitly marked as **proposals for review** (`design-system.md` §1, §7), not approved deliverables.
 - **Existing components:** `components/ui/.gitkeep` is empty (zero shared UI primitives). `components/brand-mark.tsx`, `components/question/content-renderer.tsx` (`RichBlocks`), and 10 feature-scoped Phase 04H staff read components (`components/staff-questions/*`) exist.
-- **Hard code/token blocker:** `tokens.json` and `app/globals.css` preserve a `BLOCKED (do not ship)` marker on the Dark Primary Button foreground (`Ink` `#F2F4F5` on `Teal` `#55B8A5` = **2.17:1**, failing WCAG 2.2 AA).
+- **Hard code/token blocker:** `tokens.json` and `app/globals.css` preserve a `BLOCKED (do not ship)` marker on the Dark Primary Button foreground (`Ink` `#F2F4F5` on `Teal` `#55B8A5` = **2.17:1**, failing WCAG 2.2 AA). *(Revision 4 note: the blocker stands; `DEC-P02-10` supersedes the teal-first proposal as the direction — the eventual fix will be recorded against the reference-led palette and is **not** approved.)*
 - **Revision 2 baseline (`557d604`, merge of PR #38):** PR #37's theme implementation is unchanged and remains the only theme mechanism in the application. No `components/theme-toggle.tsx`, no `ThemeToggle` import, no `themeInitScript`, and no stored theme key exists in `app/`, `components/`, `lib/` or `server/`; `tests/unit/token-parity.test.ts`, `tests/unit/system-theme.test.tsx` and `tests/e2e/smoke.spec.ts` assert their continued absence. This observation is recorded as evidence for `DEC-P02-09`; it is not an approval of any other decision.
+- **Revision 4 baseline (`dd4a7d4`, PR #40):** Revision 3 is unchanged in code/tokens; `DEC-P02-10` (Reference-Led Color Foundation) is recorded as **`OWNER-AUTHORIZED` (direction only)** — teal-first superseded as the proposed direction; `DEC-P02-02` remains `OPEN`/`BLOCKED` pending re-decision against the reference-led palette; `DEC-P02-01` requires re-scope before re-sign; `DEC-P02-09` preserved verbatim. No runtime file changed at revision 4. This observation is recorded as scope context for `DEC-P02-10`; it is not an approval of any token value.
 - **Supporting detailed briefs:**
   - [Foundations, Brand & Dark Primary Button Contrast Brief](phase-02-contrast-and-foundations-brief.md)
   - [Core Components, Figma Gate & Open Decisions Brief](phase-02-components-and-open-decisions-brief.md)
   - [Typography Licensing & WCAG 2.2 AA Accessibility Brief](phase-02-typography-and-accessibility-brief.md)
+  - [DEC-P02-02 Dark Primary Button Contrast — Owner Decision Brief](phase-02-dec-p02-02-dark-primary-button-contrast-decision-brief.md) (revision 3; decision preparation only — `DEC-P02-02` remains `OPEN`/`BLOCKED`; no approval recorded)
+  - [DEC-P02-10 Reference-Led Color Foundation Brief](phase-02-reference-led-color-foundation-brief.md) (revision 4; owner-authorized reference-led direction — implementation pending verification and re-sign; no approval of any exact token pair recorded)
 
 ---
 
 ## 2. Priority Grouping (What Actually Blocks Phase 02)
 
-### Closed — Owner Decision Recorded (Not Blocking, Not Part of the Original Triage)
+### Closed / Authorized — Owner Decision Recorded (Not Blocking, Not Part of the Original Triage)
 
 | Decision | Topic | Status | Recorded |
 |---|---|---|---|
 | `DEC-P02-09` | Theme policy — system/browser colour-scheme preference only, no manual Light/Dark toggle | `OWNER-APPROVED` | 2026-11-30 ([record](#dec-p02-09--theme-policy-system-preference-only-no-manual-toggle-owner-approved)) |
+| `DEC-P02-10` | Reference-led color foundation — Linear primary reference, Geist semantic architecture, Raycast/Framer restraint; teal-first **superseded as proposed direction** | **`OWNER-AUTHORIZED`** (direction only; implementation pending) | 2026-11-30 ([record](#dec-p02-10--color-foundation-reference-led-direction-owner-authorized)) |
 
 `DEC-P02-09` was added in revision 2 after the owner approved the theme policy. It was never a Group A, B or C blocker, and recording it changes the status of **no** other decision — in particular `DEC-P02-01` (Foundations, which still needs sign-off for `design-system.md`, `tokens.json` and `brand-mark.svg`) and `DEC-P02-02` (Dark Primary Button contrast, still `BLOCKED`) remain `OPEN`.
+
+`DEC-P02-10` (revision 4) records the owner's reference-led color **direction** authorization. It supersedes the teal-first **recommendation** as the proposed color direction; it is **not** a token implementation approval, it does **not** re-sign Foundations, it does **not** approve any exact button pair, and it changes the status of no other decision: `DEC-P02-01` remains `OPEN` pending re-scope against the reference-led palette; `DEC-P02-02` remains `OPEN`/`BLOCKED` with its teal candidate set superseded as candidates (§`DEC-P02-02` record); `DEC-P02-09` is preserved verbatim. Nothing in this table authorizes changes to `tokens.json`, `app/globals.css`, components, tests or workflows.
 
 ### Group A — Required Before Any Phase 02 Implementation
 
 Resolving these **7 decisions** unblocks pure shared UI primitives (Buttons, Inputs, Navigation chrome, Cards, Badges, Overlays/Feedback):
 
-1. **`DEC-P02-02` — Dark Primary Button Contrast Fix** *(Hard WCAG AA blocker in `tokens.json` & `app/globals.css`)*
+1. **`DEC-P02-02` — Dark Primary Button Contrast Fix** *(Hard WCAG AA blocker in `tokens.json` & `app/globals.css`; revision 4: re-decide against the reference-led palette — teal options superseded as candidates, see `DEC-P02-10`)*
 2. **`DEC-P02-01` — Foundations & Brand Approval** (`design-system.md`, `tokens.json`, `brand-mark.svg`)
 3. **`DEC-P02-03` / `OD-31` (Primitives part) — Core Component Architecture** (custom React + Tailwind vs authorized primitive library)
 4. **`DEC-P02-04` — Figma Pages 00–02 Approval Gate** (require Figma frames vs approve written specs + code specimen gate)
@@ -73,7 +83,7 @@ These affect examination engine, database schema, AI Tutor, Paper Studio, or pro
 
 ## 3. Recommended Decision Order
 
-1. **`DEC-P02-02` (Dark Primary Button Contrast)** — resolves the only hard technical WCAG AA failure in existing code/tokens.
+1. **`DEC-P02-02` (Dark Primary Button Contrast)** — resolves the only hard technical WCAG AA failure in existing code/tokens. *(Revision 4: resolved only by an owner re-decision against the reference-led palette — `DEC-P02-10` — or by an explicit owner re-confirmation of a historical teal option as a conscious exception. Do not treat any teal option as still "recommended".)*
 2. **`DEC-P02-01` (Foundations & Brand Mark)** — locks `design-system.md`, `tokens.json`, and `brand-mark.svg` (or requests mark edits).
 3. **`DEC-P02-07` / `OD-25` (Typography & Font Licensing)** — clears legal font-bundling rules so Phase 02 never ships unverified binaries.
 4. **`DEC-P02-03` / `OD-31` (Component Architecture)** — decides whether `components/ui/` stays zero-dependency React + Tailwind or adopts an approved primitive/accessibility library.
@@ -87,8 +97,8 @@ These affect examination engine, database schema, AI Tutor, Paper Studio, or pro
 
 | ID | Topic | Priority | Status | Recommended Option | Detailed Brief |
 |---|---|---|---|---|---|
-| `DEC-P02-01` | Foundations & Brand (`design-system.md`, `tokens.json`, `brand-mark.svg`) | Group A | `OPEN` | Approve Foundations + `brand-mark.svg` v1 contingent on `DEC-P02-02` | [Contrast & Foundations](phase-02-contrast-and-foundations-brief.md#1-foundations-and-brand-approval-dec-p02-01) |
-| `DEC-P02-02` | Dark Primary Button Contrast (`Ink` on `Teal` 2.17:1) | Group A | `OPEN` | Option A: Dark `Canvas` (`#090B0D`) on Dark `Teal` (`#55B8A5`) = **8.25:1** | [Contrast & Foundations](phase-02-contrast-and-foundations-brief.md#2-dark-primary-button-contrast-dec-p02-02) |
+| `DEC-P02-01` | Foundations & Brand (`design-system.md`, `tokens.json`, `brand-mark.svg`) | Group A | `OPEN` | Approve Foundations + `brand-mark.svg` v1 contingent on `DEC-P02-02`; **superseded teal-first language is stale — re-scope against `DEC-P02-10` reference-led palette before re-sign** (revision 4) | [Contrast & Foundations](phase-02-contrast-and-foundations-brief.md#1-foundations-and-brand-approval-dec-p02-01) · [DEC-P02-10](phase-02-reference-led-color-foundation-brief.md) |
+| `DEC-P02-02` | Dark Primary Button Contrast (`Ink` on `Teal` 2.17:1) | Group A | `OPEN` | ~~Option A (teal)~~ **Superseded as candidates by `DEC-P02-10` (revision 4)** — re-decide against reference-led palette (e.g. white on `#5E6AD2` = 4.70:1 — unapproved) | [Contrast & Foundations](phase-02-contrast-and-foundations-brief.md#2-dark-primary-button-contrast-dec-p02-02) · [Decision Brief](phase-02-dec-p02-02-dark-primary-button-contrast-decision-brief.md) · [DEC-P02-10](phase-02-reference-led-color-foundation-brief.md) |
 | `DEC-P02-03` | Core Component Architecture (`OD-31` primitives) | Group A | `OPEN` | Option A: Custom React + Tailwind (`components/ui/`) first; defer external libs | [Components & ODs](phase-02-components-and-open-decisions-brief.md#1-core-component-architecture-dec-p02-03--od-31) |
 | `DEC-P02-04` | Figma Pages `00`–`02` Approval Gate | Group A | `OPEN` | Option B: Written spec + interactive code specimen review (or Option A: strict Figma first) | [Components & ODs](phase-02-components-and-open-decisions-brief.md#2-figma-approval-gate-dec-p02-04) |
 | `DEC-P02-05` | Component Inventory Scope (Groups A–F) | Group A | `OPEN` | Option A: Authorize Tier 1 (Groups A–E core); gate Group F & charts on Group B ODs | [Components & ODs](phase-02-components-and-open-decisions-brief.md#3-component-inventory-scope-groups-af--dec-p02-05) |
@@ -96,6 +106,7 @@ These affect examination engine, database schema, AI Tutor, Paper Studio, or pro
 | `DEC-P02-07` | Typography & SolaimanLipi Licence (`OD-25`) | Group A | `OPEN` | Option A: System-installed SolaimanLipi + self-hosted `OFL-1.1` `Noto Sans Bengali` | [Typography & A11y](phase-02-typography-and-accessibility-brief.md#1-typography-and-font-licensing-dec-p02-07--od-25) |
 | `DEC-P02-08` | WCAG 2.2 AA & Verification Gate (`OD-26` UI) | Group A | `OPEN` | Option A: Enforce automated (axe/token/Playwright) + manual checklist per component | [Typography & A11y](phase-02-typography-and-accessibility-brief.md#2-accessibility--verification-gate-dec-p02-08) |
 | `DEC-P02-09` | Theme Policy — system preference only, no manual Light/Dark toggle | Closed | **`OWNER-APPROVED`** (2026-11-30) | As approved: follow `prefers-color-scheme`; no toggle, no override, no persistence; print/PDF theme-independent | [Decision record](#dec-p02-09--theme-policy-system-preference-only-no-manual-toggle-owner-approved) |
+| `DEC-P02-10` | Reference-Led Color Foundation (Linear · Geist · Raycast · Framer; supersedes teal-first as proposed direction) | Authorized (direction) | **`OWNER-AUTHORIZED`** (2026-11-30; implementation pending verification/re-sign) | Linear-led reference-led direction: near-black dark surfaces (`#08090A`/`#0F1011`/`#191A1B`/`#28282C`), off-white text, indigo accent family (`#5E6AD2`/`#7170FF`/`#828FFF`/`#18182F`); Light theme proposed from verified references; Geist role architecture for semantic status | [Color Foundation](phase-02-reference-led-color-foundation-brief.md) · [Decision record](#dec-p02-10--color-foundation-reference-led-direction-owner-authorized) |
 
 ---
 
@@ -108,18 +119,21 @@ These affect examination engine, database schema, AI Tutor, Paper Studio, or pro
   - **Option C:** Reject or revise specific tokens/radii/surfaces before approving Foundations.
 - **Consequences:** Option A unlocks `tokens.json` as the single source of truth for `components/ui/`. Option B allows non-brand UI primitives to proceed while branding stays provisional. Option C requires re-checking `app/globals.css`, `tailwind.config.ts`, and `tests/unit/token-parity.test.ts`.
 - **Required owner response:** State `APPROVE Option A (with DEC-P02-02)`, `APPROVE Option B`, or list required edits under `Option C`.
+- **Revision 4 reconciliation (2026-11-30):** `DEC-P02-10` (reference-led color foundation) supersedes the teal-first proposal as the direction; Foundations cannot be re-signed against teal-first text. Before re-signing, the Foundations documents must be revised to the reference-led palette (brief §10 manifest) and the brand-mark "approved brand Teal" language re-scoped (the mark's `currentColor`/monochrome path remains valid). Re-signing stays **required and outstanding**; this note does not approve anything.
 - **Downstream files affected:** `docs/design/design-system.md`, `docs/design/tokens.json`, `docs/design/brand-mark.svg`, `components/brand-mark.tsx`.
 
 ### `DEC-P02-02` — Dark Primary Button Contrast Resolution (`OPEN`)
 
 - **Exact question:** `README.md` §17.8 places Dark `Ink` (`#F2F4F5`) on Dark `Teal` (`#55B8A5`) for primary buttons, yielding **2.17:1** (fails WCAG 2.2 AA 4.5:1 normal text and 3.0:1 large text). Which compliant token mapping should replace it?
-- **Recommended option & reasoning:** **Option A — Dark `Canvas` (`#090B0D`) on Dark `Teal` (`#55B8A5`) = 8.25:1.** Uses an existing locked palette token, requires zero new hex values, matches `action.destructive` (`#090B0D` on `#E0877F` in `tokens.json`), and keeps `Teal` `#55B8A5` consistent across focus rings, active nav, and primary fills.
-- **Alternative options:**
+- **Recommended option & reasoning:** ~~Option A — Dark `Canvas` (`#090B0D`) on Dark `Teal` (`#55B8A5`) = 8.25:1.~~ *(Revision 4: the teal-first recommendation is superseded as the proposed direction by `DEC-P02-10`; the options remain recorded below as historical analysis. The re-decision will be made against the reference-led palette — verified candidates include white-on-`#5E6AD2` = **4.70:1** and `#08090A`-on-`#7170FF` = **5.18:1** — see [DEC-P02-10 brief](phase-02-reference-led-color-foundation-brief.md) §7.1. No pair is approved.)*
+- **Alternative options (historical, teal-first — superseded as candidates):**
   - **Option B:** Dark `Surface` (`#111416`) on Dark `Teal` (`#55B8A5`) = **7.74:1** (or Light `Ink` `#17191B` on `#55B8A5` = **7.37:1**).
   - **Option C:** Dark `Ink` (`#F2F4F5`) on Light `Teal` (`#16766B`) = **4.96:1** (or `#FFFFFF` on `#16766B` = **5.47:1**), keeping white-like text on dark teal at the cost of splitting Dark `Teal` across surfaces.
-- **Consequences:** Resolves the `BLOCKED (do not ship)` marker in `tokens.json` and `app/globals.css`, unblocking `Primary Button` and all primary CTAs in Dark mode. See [Contrast & Foundations Brief](phase-02-contrast-and-foundations-brief.md#2-dark-primary-button-contrast-dec-p02-02) for exact diffs.
-- **Required owner response:** Select `Option A`, `Option B`, or `Option C`.
+- **Consequences:** Resolves the `BLOCKED (do not ship)` marker in `tokens.json` and `app/globals.css`, unblocking `Primary Button` and all primary CTAs in Dark mode. See [Contrast & Foundations Brief](phase-02-contrast-and-foundations-brief.md#2-dark-primary-button-contrast-dec-p02-02) for exact diffs. *(Revision 4: the marker remains; the resolution will be recorded against the reference-led palette per `DEC-P02-10` — the downstream file list is unchanged, and its contents will be superseded teal → reference-led values at that time.)*
+- **Required owner response:** Re-decide the dark primary-button pair against the reference-led palette (`DEC-P02-10` brief §7.1) — i.e., select a replacement mapping, or explicitly re-confirm one of the historical teal options as a conscious exception. The historical `Option A`/`Option B`/`Option C` labels now name the superseded teal set only.
 - **Downstream files affected:** `README.md` §17.2 / §17.8, `docs/design/design-system.md` §2, `docs/design/tokens.json`, `docs/design/implementation-guidelines.md` §2, `app/globals.css`, future `components/ui/button.tsx`, `tests/unit/token-parity.test.ts`.
+- **Decision brief (revision 3, 2026-11-30):** [DEC-P02-02 Dark Primary Button Contrast — Owner Decision Brief](phase-02-dec-p02-02-dark-primary-button-contrast-decision-brief.md) — verifies live `main` (`dd4a7d4`, PR #39 merged), recomputes every documented contrast figure (decision-critical pairs confirmed exactly; two ancillary precedent figures corrected to **7.45:1** and **13.52:1**), separates normal-text from non-text (SC 1.4.11) results, analyzes all options across appearance/hover/active/disabled/focus/icon/token-consistency/global-change risk, and carries a dedicated owner-selection area. **`DEC-P02-02` remains `OPEN`/`BLOCKED`; the `BLOCKED (do not ship)` markers in `tokens.json` and `app/globals.css` are untouched; no option is `OWNER-APPROVED`.**
+- **Revision 4 reconciliation (2026-11-30):** superseded as the proposed direction by [`DEC-P02-10`](phase-02-reference-led-color-foundation-brief.md) (§7.1) — teal candidate set retired as candidates; question open against the reference-led palette; no pair approved. This decision is **not** renumbered, closed, or re-optioned without an explicit owner selection.
 
 ### `DEC-P02-03` — Core Component Architecture & Primitive Strategy (`OD-31`, `OPEN`)
 
@@ -239,6 +253,29 @@ Contrast, typography, font licensing, component architecture, Figma workflow and
 
 - **Required owner response:** **None** — the decision is recorded and closed. Reopening it requires a new, explicit owner decision, not an inference from another document.
 
+### `DEC-P02-10` — Color Foundation: Reference-Led Direction (`OWNER-AUTHORIZED`)
+
+- **Status:** **`OWNER-AUTHORIZED`** — recorded 2026-11-30 by explicit project-owner instruction. Documentation only: this record creates no code, CSS, component, token or configuration change, and it does not implement anything. It authorizes a **design direction**, not a palette rollout. `OWNER-AUTHORIZED` is a new scope-limited status introduced by this record; it closes nothing else.
+- **Decision owner:** Project owner.
+- **Exact question authorized:** Should Phase 02 adopt a **reference-led** color foundation — Linear as the primary product-direction reference, Vercel Geist for semantic architecture and accessibility roles, and Raycast and Framer for restrained neutral execution — superseding the teal-first proposal as the proposed direction?
+- **Answer (owner-authorized):** **Yes — as the direction of record.** Linear's observed near-black system (owner-observed + third-party-measured) with off-white text and an indigo accent family is the proposed product direction; Geist's role architecture governs semantic status color structure; Raycast/Framer govern restraint. Full detail, provenance and computations: [Reference-Led Color Foundation Brief](phase-02-reference-led-color-foundation-brief.md).
+- **Approved scope (direction only):**
+  1. The reference hierarchy: Linear primary; Geist (architecture + a11y role model); Raycast and Framer (restraint references; no values adopted).
+  2. The Dark-theme **documented direction**: `Canvas #08090A` · `Surface #0F1011` · `Elevated #191A1B` · `Hover #28282C` · `Accent tint #18182F`; text `#F7F8F8` / `#D0D6E0` / `#8A8F98` / `#62666D` (quaternary restricted to large-text roles); accent family `#5E6AD2` (brand) · `#7170FF` (interactive) · `#828FFF` (hover) · `#18182F` (tint) — all computed against the surfaces (see brief §4, §8).
+  3. The Light theme as the **documented, contrast-computed proposal** (brief §5) from verified references (official Mercury White `#F7F8F8`, official Nordic Gray `#232326`, universal `#FFFFFF`, ICT Atlas carry-overs recomputed) — not yet owner-signed; requires `DEC-P02-01` re-sign.
+  4. Geist's semantic role architecture (Backgrounds 1/2; Color 1–3 component backgrounds; Color 4–6 borders; Color 7–8 high-contrast; Color 9–10 text/icons) for success/warning/error/info/neutral — exact success/info hex values remain **PENDING** verification; ICT Atlas carry-over candidates (`#E0877F`, `#D9A857`, neutral-first info) are documented with computed contrast and require re-sign.
+  5. Supersession of the **teal-first recommendation** (`#55B8A5` Dark Teal primary-action proposal; `README` §17.2/§17.8; `tokens.json` Dark teal mappings; `design-system.md` Teal brand-color language) **as the proposed direction**.
+- **Explicitly NOT approved / NOT authorized:**
+  1. No implementation of any kind — `tokens.json`, `app/globals.css`, `tailwind.config.ts`, components, tests, workflows, database and deployment are all untouched; the `BLOCKED (do not ship)` markers remain verbatim.
+  2. **No exact button pair is approved** — `DEC-P02-02` remains `OPEN`/`BLOCKED`; its teal options are superseded **as candidates**; the replacement pair (verified candidates incl. white-on-`#5E6AD2` = **4.70:1**; `#08090A`-on-`#7170FF` = **5.18:1**; `#08090A`-on-`#828FFF` = **6.95:1**) awaits the owner's explicit re-decision. White-on-`#7170FF` (**3.84:1**) and white-on-`#828FFF` (**2.87:1**) are recorded as failing pairs — do not use.
+  3. No final Light-theme sign-off, no selected/tint value for light, no success/info hue selection, no Geist hex adoption, no code-surface change, no brand-mark recolor, no Figma approval.
+  4. No status change to any other decision: `DEC-P02-01` (`OPEN`, re-scope required), `DEC-P02-02` (`OPEN`), `DEC-P02-03`…`DEC-P02-08` (`OPEN`), `DEC-P02-09` (`OWNER-APPROVED`, preserved verbatim), all `OD-*`.
+- **Reconciliation rule:** where any existing document still asserts teal-first brand/primary-action language, it is **stale pending the downstream manifest** (brief §10) and must not be used to justify implementation. The contradiction is recorded, not left silent.
+- **Preserved normative policy:** `DEC-P02-09` — system preference only; no toggle; no persistence or override; print/PDF theme-independent; functional controls unaffected. The reference-led palette ships exclusively through the unchanged `:root` / `@media (prefers-color-scheme: dark)` / `@media print` mechanism with `darkMode: 'media'`.
+- **Provenance discipline:** every value is tagged in the brief (official vendor source / third-party measurement / owner-observed-unverified / ICT Atlas carry-over / computed / pending). Values not fetched from a primary source are never presented as vendor tokens. Verified facts: official brand values `#F7F8F8` (Mercury White) and `#232326` (Nordic Gray) from `linear.app/brand`; Geist role architecture from `vercel.com/geist/colors` (exact hex unextractable — all Geist steps PENDING). Third-party conflicts (`#222326`, `#F4F5F8`) are recorded and lose to the official source.
+- **Evidence base:** brief §§1–11; live verification of branch/PR identity (PR #40, `dd4a7d4` base); WCAG 2.2 re-computation of every cited pair; zero changes to runtime files (verified via diff).
+- **Required owner response:** **None** for the direction — it is recorded. Future required responses (separately gated): (1) re-decision of `DEC-P02-02` (dark primary-button pair, against the reference-led palette); (2) re-sign of `DEC-P02-01` Foundations against the revised palette.
+
 ---
 
 ## 5. Owner Sign-Off Template (Copy & Complete to Unblock)
@@ -246,7 +283,7 @@ Contrast, typography, font licensing, component architecture, Figma workflow and
 ```markdown
 ### Owner Decision Sign-Off — Phase 02 Core Components
 - DEC-P02-01 (Foundations & Brand): [ ] Option A  [ ] Option B  [ ] Option C (notes: ___)
-- DEC-P02-02 (Dark Primary Button Contrast): [ ] Option A (#090B0D)  [ ] Option B (#111416)  [ ] Option C (#16766B fill)
+- DEC-P02-02 (Dark Primary Button Contrast): ~~Option A (#090B0D)  Option B (#111416)  Option C (#16766B fill)~~ — **superseded as candidates by DEC-P02-10 (revision 4)**; record the re-decision against the reference-led palette instead (e.g. [ ] White on `#5E6AD2` (4.70:1)  [ ] `#08090A` on `#7170FF` (5.18:1)  [ ] `#08090A` on `#828FFF` (6.95:1)  [ ] Other proposed pair (full hexes + computed ratio required): ___) — no pair is approved by DEC-P02-10
 - DEC-P02-03 / OD-31 (Component Architecture): [ ] Option A (Custom first)  [ ] Option B (Radix/shadcn: ___)  [ ] Option C (100% Custom)
 - DEC-P02-04 (Figma 00–02 Gate): [ ] Option A (Require Figma 00–02 first)  [ ] Option B (Spec + Code Specimen)
 - DEC-P02-05 (Component Inventory): [ ] Option A (Tier 1 Groups A–E)  [ ] Option B (All ODs first)  [ ] Option C (Groups A/B/D/E only)
@@ -254,6 +291,7 @@ Contrast, typography, font licensing, component architecture, Figma workflow and
 - DEC-P02-07 / OD-25 (Typography / Font Licence): [ ] Option A (System SolaimanLipi + OFL Noto Sans Bengali)  [ ] Option B (___)  [ ] Option C
 - DEC-P02-08 / OD-26 (WCAG 2.2 AA Gate): [ ] Option A (Automated + Manual)  [ ] Option B (Automated now, Manual Phase 10)
 - DEC-P02-09 (Theme Policy): **APPROVED 2026-11-30** — system/browser `prefers-color-scheme` only; no toggle, no override, no persistence; print/PDF theme-independent (no further signature required)
+- DEC-P02-10 (Reference-Led Color Foundation): **RECORDED 2026-11-30 (owner-authorized direction)** — Linear-led reference-led palette direction; teal-first superseded as proposed direction. Direction only: [x] recorded — **no implementation, token, CSS, component or exact button-pair approval is implied** (no signature required for the direction; `DEC-P02-01` re-sign and `DEC-P02-02` re-decision remain outstanding)
 ```
 
 ---
@@ -264,5 +302,7 @@ Contrast, typography, font licensing, component architecture, Figma workflow and
 |---|---|---|---|
 | 1 | 2026-11-30 | Initial pack: `DEC-P02-01` … `DEC-P02-08` all recorded `OPEN`. | PR #38 |
 | 2 | 2026-11-30 | `DEC-P02-09` (Theme Policy) added and recorded **`OWNER-APPROVED`**; all other decisions remain `OPEN`; no decision status outside `DEC-P02-09` changed. | This PR; PR #37 implementation, `origin/main` @ `557d604` |
+| 3 | 2026-11-30 | `DEC-P02-02` decision-preparation brief added ([phase-02-dec-p02-02-dark-primary-button-contrast-decision-brief.md](phase-02-dec-p02-02-dark-primary-button-contrast-decision-brief.md)); live-state verification (`origin/main` @ `dd4a7d4`, PR #39 merged), independent WCAG 2.2 contrast re-verification (all decision-critical figures confirmed; two ancillary precedent figures annotated in [Contrast & Foundations Brief](phase-02-contrast-and-foundations-brief.md) §2.1). **No decision status changed** — `DEC-P02-09` remains `OWNER-APPROVED`; `DEC-P02-01`…`DEC-P02-08` remain `OPEN`; `DEC-P02-02` remains `OPEN`/`BLOCKED` and no option is approved. Documentation-only; no tokens, CSS, code, tests or workflows changed. | This PR; `origin/main` @ `dd4a7d4` |
+| 4 | 2026-11-30 | `DEC-P02-10` (Reference-Led Color Foundation) added and recorded **`OWNER-AUTHORIZED` (direction only)** — Linear primary reference, Geist semantic architecture, Raycast/Framer restraint; teal-first superseded **as the proposed direction** (not as implemented values — none implemented); `DEC-P02-02` remains `OPEN`/`BLOCKED` with its teal options superseded **as candidates**; `DEC-P02-01` re-scope required before re-sign; `DEC-P02-09` preserved verbatim; every exact value provenance-tagged (official / third-party / owner-observed-unverified / ICT Atlas carry-over / computed / pending); all cited contrast ratios independently recomputed (white-on-`#5E6AD2` = **4.70:1**; white-on-`#7170FF` = **3.84:1** ❌; white-on-`#828FFF` = **2.87:1** ❌); Geist exact hex steps recorded as `PENDING` (architecture verified, values not extractable). **No status of any existing decision changed** (`DEC-P02-01`…`DEC-P02-08` `OPEN`; `DEC-P02-09` `OWNER-APPROVED`). Documentation-only; PR #40 updated; no tokens, CSS, code, tests or workflows changed; no PR merged/closed. | This PR; owner instruction 2026-11-30; live verification of branch/PR identity (PR #40, `dd4a7d4`) |
 
-No superseded or withdrawn decisions. Earlier status text (revision 1, "ALL DECISIONS `OPEN`") is retained here as history and is no longer the current status.
+No decision has been withdrawn, renumbered, or overwritten. Revision 4 supersedes the teal-first **proposed direction** (a recommendation, not a decision) via `DEC-P02-10`; every recorded decision's status is explicitly unchanged. Earlier status text (revision 1, "ALL DECISIONS `OPEN`") is retained here as history and is no longer the current status.
