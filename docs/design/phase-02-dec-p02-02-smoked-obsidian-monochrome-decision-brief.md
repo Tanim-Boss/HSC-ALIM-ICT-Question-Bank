@@ -1,21 +1,21 @@
 # ICT Atlas — DEC-P02-02 Owner Decision Brief: Smoked Obsidian · Monochrome (Dark Primary Button)
 
 - **Date:** 2026-12-02
-- **Document type:** Owner decision brief (decision preparation only — **not** an approval, **not** an implementation, **not** a specimen)
+- **Document type:** Owner decision record and evidence gate (owner-approved D1–D5 choices; **not** production approval or implementation)
 - **Decision:** `DEC-P02-02` — Dark Primary Button Contrast (Phase 02, Group A; hard WCAG 2.2 AA blocker)
-- **Status:** **`DEC-P02-02` REMAINS `OPEN` / `BLOCKED`.** No pair, treatment, specimen or token value is approved by this brief.
-- **Owner direction recorded:** 2026-12-02 — "ICT Atlas — Supersede R-B Primary Fill Direction"
+- **Status:** **`DEC-P02-02` REMAINS `OPEN` / `BLOCKED`.** D1–D5 direction choices are recorded; E1–E7 remain open/incomplete; no production treatment, specimen, token value or component is approved.
+- **Owner decisions recorded:** 2026-12-02 — D1-b, D2-a, D3-a, D4-a and D5-a (owner name/signature reference not supplied)
 - **Repository:** `Tanim-Boss/HSC-ALIM-ICT-Question-Bank`
-- **Branch:** `arena/00650080-hsc-alim-ict-question-bank` (branched from `bca5f9da959a045ec118e20f773a8416b123f3cd`)
-- **Verified `origin/main` HEAD (2026-12-02):** `bca5f9da959a045ec118e20f773a8416b123f3cd` — "Merge pull request #44 from Tanim-Boss/arena/601abb80-hsc-alim-ict-question-bank" (committer date `2026-12-02T13:17:19Z`)
+- **Original brief authoring branch:** `arena/00650080-hsc-alim-ict-question-bank` (branched from `bca5f9da959a045ec118e20f773a8416b123f3cd`; historical provenance, not the current decision-recording branch)
+- **Verified `origin/main` HEAD at original brief authoring (2026-12-02):** `bca5f9da959a045ec118e20f773a8416b123f3cd` (historical baseline; see §11 for the later main state) — "Merge pull request #44 from Tanim-Boss/arena/601abb80-hsc-alim-ict-question-bank" (committer date `2026-12-02T13:17:19Z`)
 - **Parent index:** [Phase 02 Owner Decision Pack](phase-02-owner-decision-pack.md) · [DEC-P02-02 Owner Decision Brief V2](phase-02-dec-p02-02-dark-primary-button-contrast-decision-brief.md) · [DEC-P02-10 Reference-Led Color Foundation](phase-02-reference-led-color-foundation-brief.md) · [DEC-P02-01 Foundations & Brand Re-scope](phase-02-dec-p02-01-foundations-brand-rescope-brief.md)
-- **Visual evidence (merged on `main`):** [Premium Button Study V3](explorations/phase-02-premium-button-study.html) — blob `a5fd7fe0455dfa7048f608b4f6729b0ed5232bf9`, 185,816 bytes
+- **Visual evidence (distinct merged artifacts on `main`):** [Smoked Obsidian · Monochrome study](explorations/phase-02-smoked-obsidian-monochrome-study.html) — blob `a12d93f7231f6421ba94160d54a287e3b171beef`, 96,656 bytes; [Premium Button Study V3](explorations/phase-02-premium-button-study.html) — blob `a5fd7fe0455dfa7048f608b4f6729b0ed5232bf9`, 185,816 bytes. D1-b identifies the former as the intended reference, distinct from V3; this is not production approval.
 
 > # **`DEC-P02-02` REMAINS `OPEN` / `BLOCKED`.**
 >
-> This brief **records** the owner's revised direction and **prepares** the decision that direction requires; it does not take that decision. The Dark primary action remains marked **BLOCKED (do not ship)** in `app/globals.css:126–133` (verbatim block comment) and as blocking descriptions in `docs/design/tokens.json:164` (`color.semantic.dark.text.onPrimary` — `block implementation`) and `:178` (`color.semantic.dark.action.primary.foreground` — `Do not ship`). **Nothing here is `OWNER-APPROVED`.** `DEC-P02-01` remains `OPEN`; `DEC-P02-09` remains `OWNER-APPROVED`; `DEC-P02-10` remains `OWNER-AUTHORIZED` (direction only); `DEC-P02-03`…`DEC-P02-08` and all `OD-*` remain `OPEN`. No production implementation, token, CSS, component, Figma, database or deployment change is made or authorized.
+> D1-b, D2-a, D3-a, D4-a and D5-a are recorded as owner-approved **direction/evidence-gate decisions for DEC-P02-02 only** (recorded 2026-12-02; owner name/signature reference not supplied). They do **not** complete E1–E7, close `DEC-P02-02`, re-sign `DEC-P02-01`, approve Smoked Obsidian for production, or authorize implementation. The Dark primary action remains marked **BLOCKED (do not ship)** in `app/globals.css:126–133` and in `docs/design/tokens.json:164,178`. `DEC-P02-01` remains `OPEN`; `DEC-P02-09` remains `OWNER-APPROVED`; `DEC-P02-10` remains `OWNER-AUTHORIZED` (direction only). No production implementation, token, CSS, component, Figma, database or deployment change is made or authorized.
 >
-> **This brief does not claim that the glass specimen has passed complete contrast verification.** The merged V3 artifact states the opposite of any such claim (§4.3).
+> **No study is production-approved or claimed to have passed complete contrast verification.** V3 and the newer Smoked Obsidian exploration are distinct study artifacts; evidence limitations for each remain explicit below.
 
 ---
 
@@ -25,7 +25,7 @@ The project owner revised the visual direction for the Dark-theme primary button
 
 > **Preferred Dark Theme primary button: Smoked Obsidian · Monochrome**
 >
-> Use the existing V3 specimen with this exact name if verified in the merged artifact. Do not invent or recreate a different specimen.
+> The initial direction conditioned use of the existing V3 specimen on exact-name verification and prohibited inventing or recreating a substitute. The later explicit D1-b decision recorded in §9 identifies the separate merged Smoked Obsidian study as the intended reference; it does not rename or select V3 and does not grant production approval.
 >
 > Visual direction:
 >
@@ -35,23 +35,18 @@ The project owner revised the visual direction for the Dark-theme primary button
 > - Monochrome primary-button treatment.
 > - Violet / Indigo retained as an accent role, not the primary button fill.
 
-Two instructions in that direction govern this brief:
-
-1. **Conditional adoption.** The existing V3 specimen may be used **only if** the exact name "Smoked Obsidian · Monochrome" is verified in the merged artifact.
-2. **No invention.** If the name is not verified, no different specimen may be invented or recreated in its place.
-
-§3 reports the verification result for that name. It is **negative**.
+The exact-name check below remains **negative for V3 specifically**. A distinct Smoked Obsidian study has since been merged, and the owner has selected that artifact by D1-b. This recorded identity choice is not production adoption; neither study is approved for production.
 
 ---
 
-## 2. Verification basis (executed 2026-12-02)
+## 2. Verification basis at original brief authoring (executed 2026-12-02)
 
 Had any prerequisite failed, this brief would have stopped and reported the inconsistency instead of reconstructing evidence.
 
 | #   | Check                                             | Command / source                                                                                                                | Verified result                                                                                                                                                                                                                                                                                              | Status       |
 | --- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 1   | Latest `origin/main` fetched                       | `git fetch origin --prune`; `git rev-parse origin/main`                                                                         | `bca5f9da959a045ec118e20f773a8416b123f3cd`                                                                                                                                                                                                                                                                  | ✅           |
-| 2   | `main` HEAD via GitHub API                        | `gh api repos/Tanim-Boss/HSC-ALIM-ICT-Question-Bank/branches/main`                                                              | `bca5f9da959a045ec118e20f773a8416b123f3cd`; committer date `2026-12-02T13:17:19Z`; message "Merge pull request #44 from Tanim-Boss/arena/601abb80-hsc-alim-ict-question-bank"                                                                                                                            | ✅           |
+| 1   | `origin/main` at original brief baseline                       | `git fetch origin --prune`; `git rev-parse origin/main`                                                                         | `bca5f9da959a045ec118e20f773a8416b123f3cd`                                                                                                                                                                                                                                                                  | ✅           |
+| 2   | `main` HEAD via GitHub API at original baseline                        | `gh api repos/Tanim-Boss/HSC-ALIM-ICT-Question-Bank/branches/main`                                                              | `bca5f9da959a045ec118e20f773a8416b123f3cd`; committer date `2026-12-02T13:17:19Z`; message "Merge pull request #44 from Tanim-Boss/arena/601abb80-hsc-alim-ict-question-bank"                                                                                                                            | ✅           |
 | 3   | PR #44 merged into `main`                         | `gh pr view 44 --json …`                                                                                                        | `state: MERGED`; `mergedAt: 2026-12-02T13:17:20Z`; base `main`; head `arena/601abb80-hsc-alim-ict-question-bank` @ `737b57dd45c4f2e93af4bfd4add691cc2815cc72`; merge commit `bca5f9da959a045ec118e20f773a8416b123f3cd`; merged by `Tanim-Boss`; title "docs(design): DEC-P02-02 Owner Decision Brief V2 (V3 study + recalculated R-A/R-B/R-C)" | ✅           |
 | 4   | PR #44 changed files                              | `gh pr view 44 --json files`                                                                                                    | `docs/design/phase-02-dec-p02-02-dark-primary-button-contrast-decision-brief.md` (+126 / −3); `docs/design/phase-02-owner-decision-pack.md` (+5 / −3) — documentation only                                                                                                                                 | ✅           |
 | 5   | PR #44 discussion                                 | `gh api …/issues/44/comments`, `…/pulls/44/reviews`, `…/pulls/44/comments`                                                       | No issue comments, no reviews, no review comments                                                                                                                                                                                                                                                            | ✅ (no record) |
@@ -63,11 +58,12 @@ Had any prerequisite failed, this brief would have stopped and reported the inco
 | 11  | History-wide name scan                            | `git grep -l -i -E "smoked\|obsidian" $(git rev-list --all)` (256 commits, all refs)                                            | **0 matches** — the words have never appeared in any blob in this repository's history                                                                                                                                                                                                                       | ❌ **never present** |
 | 12  | `DEC-P02-02` current status                       | [Owner Decision Pack](phase-02-owner-decision-pack.md) §4; DEC-P02-02 brief header                                              | `OPEN` / `BLOCKED`. `BLOCKED (do not ship)` verbatim in `app/globals.css:126–133`; blocking descriptions in `docs/design/tokens.json:164` (`color.semantic.dark.text.onPrimary` — `block implementation`) and `:178` (`color.semantic.dark.action.primary.foreground` — `Do not ship`) | ✅           |
 | 13  | R-B owner-selection record                        | See §5.2 for the full search scope                                                                                               | **No R-B owner-selection record found**                                                                                                                                                                                                                                                                      | ⚠️ none found |
-| 14  | Unrelated governance statuses                     | [Owner Decision Pack](phase-02-owner-decision-pack.md) §4                                                                       | `DEC-P02-01` `OPEN`; `DEC-P02-03`…`DEC-P02-08` `OPEN`; `DEC-P02-09` `OWNER-APPROVED` (2026-11-30); `DEC-P02-10` `OWNER-AUTHORIZED` (direction only, 2026-11-30)                                                                                                                                            | ✅ unchanged |
+| 14  | Unrelated governance statuses at original baseline                     | [Owner Decision Pack](phase-02-owner-decision-pack.md) §4                                                                       | `DEC-P02-01` `OPEN`; `DEC-P02-03`…`DEC-P02-08` `OPEN`; `DEC-P02-09` `OWNER-APPROVED` (2026-11-30); `DEC-P02-10` `OWNER-AUTHORIZED` (direction only, 2026-11-30)                                                                                                                                            | ✅ unchanged |
+| Current remote `main` for this decision recording | `git ls-remote origin refs/heads/main`; `git rev-parse HEAD`; branch check | `origin/main` and task base `7315020b00c2c44dbea47a695894cfc79807ef4f`; active branch `arena/883011f6-hsc-alim-ict-question-bank` | ✅ |
 
 ---
 
-## 3. Specimen identity — "Smoked Obsidian · Monochrome" is **not** a specimen in the merged V3 artifact
+## 3. Specimen identity — the Smoked Obsidian study is distinct from V3
 
 ### 3.1 Exact specimen names present in the merged artifact
 
@@ -90,11 +86,11 @@ A preserved "V2 historical study" section repeats `R-A`, `R-B` and `R-C` six-sta
 | `Smoked`                             | **No**                      | `grep -i "smoked"` → 0 matches (whole file)                           |
 | `Obsidian`                           | **No**                      | `grep -i "obsidian"` → 0 matches (whole file)                         |
 | `Monochrome`                         | **No**                      | `grep -i "monochrome"` → 0 matches (whole file)                       |
-| `Smoked Obsidian` (as a phrase)      | **No**                      | Also absent from every blob in all 256 commits of repository history |
+| `Smoked Obsidian` (as a phrase)      | **No (in V3)**              | Original scan preceded the separate study merge; current intended artifact is separately named and identified in §3.2 |
 
-**Result: NOT VERIFIED.** No specimen named "Smoked Obsidian", "Smoked Obsidian · Monochrome", or any "monochrome" variant exists in the merged V3 artifact.
+**V3-specific result: NOT VERIFIED.** No specimen with the Smoked Obsidian name exists in the merged V3 artifact. The separate merged artifact `explorations/phase-02-smoked-obsidian-monochrome-study.html` is titled “Smoked Obsidian · Monochrome”; owner decision D1-b identifies that study as the intended reference. It remains an exploration, not a production-approved specimen.
 
-### 3.3 Closest existing specimen by appearance — and why it is not the named specimen
+### 3.3 V3 Premium Glass / Glow — similar surface cues, different specimen
 
 The nearest existing specimen in appearance is **`Premium Glass / Glow` (Dark)**. It matches several — not all — elements of the owner's visual direction:
 
@@ -106,18 +102,11 @@ The nearest existing specimen in appearance is **`Premium Glass / Glow` (Dark)**
 | Monochrome primary-button treatment           | Not monochrome (violet-lit surface), and the artifact's own hierarchy places this family as "calm primary entry" for non-destructive hero actions with `Solid Accent` reserved for high-salience commits (§7, row 5) | ❌ different treatment and hierarchy                        |
 | Violet / Indigo retained as accent, not fill  | The glass specimen itself uses violet/indigo in its surface layers                                                                                                                                                       | ❌ accent is inside the button surface, not outside it      |
 
-**`Premium Glass / Glow` is therefore not "Smoked Obsidian · Monochrome"**, and it may not be relabelled as such. It is a different named specimen with a different (violet-lit) surface treatment and a different hierarchy role in the artifact that defines it.
+**`Premium Glass / Glow` is not “Smoked Obsidian · Monochrome” and is not the selected D1-b reference.** It remains a distinct named V3 specimen with violet-lit layers and its own hierarchy role. The newer Smoked Obsidian exploration is a separate file and has not renamed or modified V3.
 
-### 3.4 Consequence under the owner's own condition
+### 3.4 Current owner decision and its limits
 
-The owner's direction permits use of the existing V3 specimen **only if** the exact name is verified, and forbids inventing or recreating a different specimen. Because the name is not verified:
-
-1. **No specimen is adopted under the name "Smoked Obsidian · Monochrome" by this brief.**
-2. **No specimen is invented, recreated, renamed, restyled or edited.** The merged V3 artifact is untouched (blob `a5fd7fe0…` unchanged).
-3. **No substitute specimen is silently mapped onto the owner's direction.** `Premium Glass / Glow` is described here only as the nearest existing specimen, for the owner's decision.
-4. **Specimen identity is an unresolved prerequisite (evidence item E1, §8.2)** and must be resolved by the owner before any contrast specification can be written against a named artifact.
-
-This is a blocking gap, not a defect in the direction. It is recorded, not worked around.
+The owner has explicitly selected D1-b: `docs/design/explorations/phase-02-smoked-obsidian-monochrome-study.html` is the intended study reference, distinct from V3 Premium Glass / Glow. This resolves the owner's direction choice about which artifact is meant, but **does not** make evidence item E1 complete: the E1–E7 ledger remains open/incomplete as required by the current owner instruction. No production specimen is approved. V3 is not relabelled, and neither study is edited by this decision-recording change.
 
 ---
 
@@ -272,20 +261,20 @@ The revised direction changes the **direction of travel** for `DEC-P02-02`; it c
 
 ---
 
-## 7. Why the existing decision framework cannot represent the revised direction
+## 7. Decision choices recorded and remaining framework/evidence limits
 
 The framework's `DEC-P02-02` question, in every revision to date, is: **which flat foreground/background hex pair replaces the blocked pair?** Its instruments assume a two-value token mapping — `color.semantic.dark.action.primary.background` plus `action.primary.foreground` / `text.onPrimary` — verified by one ratio per pair. The revised direction cannot be expressed in that shape:
 
 | #   | Framework assumption                                             | Revised direction                                                                                                  | Representable?                                                                   |
 | --- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | 1   | The decision is a **flat pair** of hex values                     | A **multi-layer glass surface**: base, rim, inset highlights, perimeter ring, glow, sheen, label colour, per state  | ❌ No — a treatment is not a pair                                                  |
-| 2   | Contrast is established by **one ratio per pair**                 | A layered/gradient surface cannot be reduced to one ratio; the artifact's own axe run left 264 nodes incomplete     | ❌ No — requires a measurement method, not a pair lookup                           |
-| 3   | The specimen already exists under the name the owner used         | "Smoked Obsidian · Monochrome" is not a specimen in the merged artifact (§3)                                         | ❌ No — identity unresolved (E1)                                                  |
+| 2   | Contrast is established by **one ratio per pair**                 | The new study calculates candidate CSS pairs, but reports 43 axe nodes incomplete and does not establish conformance | ❌ No — requires rendered-state evidence and an accepted method |
+| 3   | The specimen already exists under the name the owner used         | V3 does not contain that name; D1-b identifies the separate merged Smoked Obsidian study as the intended reference (§3) | ✅ Owner identity choice recorded; E1 ledger remains open/incomplete |
 | 4   | The candidate set is `R-A` / `R-B` / `R-C` (indigo/violet fills)  | Violet/indigo is retained as an accent role, **not** the primary button fill                                         | ❌ No — the entire live candidate set is excluded as a fill                        |
-| 5   | `Solid Accent` is the primary family for high-salience commits    | A monochrome glass primary removes `Solid Accent`'s primary role; the two high-impact contexts (Online Examination — Submit Answer; Staff Admin — Publish Question) are currently assigned to `Solid Accent` in brief §V2.5 | ❌ No — hierarchy and context assignment need an owner decision                    |
-| 6   | The treatment applies to a pair in **both** themes                | The direction names the **Dark** theme primary button; the Light counterpart is unspecified                          | ❌ No — Light remains open (`DEC-P02-01` re-sign; `DEC-P02-09` print policy)       |
+| 5   | `Solid Accent` is the primary family for high-salience commits    | D3-a retires Solid Accent as primary for Submit Answer and Publish Question                                            | ✅ Owner hierarchy choice recorded; evidence/implementation remain open |
+| 6   | The treatment applies to a pair in **both** themes                | D2-a records Dark-only; Light primary remains a separate open item under `DEC-P02-01`                                  | ✅ Owner scope choice recorded; Light remains open |
 
-**Conclusion: the existing decision framework cannot represent the revised direction without a new owner decision.** This brief is that decision brief. Approval is pending and nothing is preselected.
+**Conclusion:** the owner has recorded D1-b, D2-a, D3-a, D4-a and D5-a in §9. Direction and evidence-gate choices are recorded; E1–E7 remain open/incomplete, and `DEC-P02-02` remains `OPEN` / `BLOCKED`. These choices do not authorize production adoption or implementation.
 
 ---
 
@@ -295,12 +284,12 @@ The framework's `DEC-P02-02` question, in every revision to date, is: **which fl
 
 `DEC-P02-02` remains `OPEN` / `BLOCKED` until **all** of the following hold:
 
-1. **Specimen identity resolved (E1).** The owner states which artifact/specimen the direction names, or authorizes a new specimen as a separate, explicitly authorized change. Until then no contrast specification can be written against a named artifact.
+1. **Specimen identity decision recorded (D1-b); E1 status remains open/incomplete.** The owner named the separate Smoked Obsidian study as the intended reference. This records the decision but does not close E1 or adopt the exploration for production.
 2. **A complete, accessible contrast specification exists (E2–E7 minimum).** Layer-by-layer values for every state, a text-contrast method that resolves layered surfaces, and boundary evidence per surface tier. E8–E16 are scheduled under `DEC-P02-08` at implementation time.
-3. **Explicit owner approval is recorded** in §9 and mirrored into the [Owner Decision Pack](phase-02-owner-decision-pack.md).
+3. **Owner-approved D1–D5 choices are recorded** in §9 and mirrored into the [Owner Decision Pack](phase-02-owner-decision-pack.md); this is not production approval and does not close any evidence item.
 4. **`DEC-P02-01` re-sign remains separate and outstanding.** Selecting a treatment for `DEC-P02-02` does not re-sign Foundations.
 
-Until then: the `BLOCKED (do not ship)` markers stay verbatim; no token, CSS, component, specimen, Figma, database or deployment change is authorized.
+Until all closure gates are met, the `BLOCKED (do not ship)` markers stay verbatim; no token, CSS, component, production specimen, Figma, database or deployment change is authorized.
 
 ### 8.2 Required contrast and accessibility evidence
 
@@ -308,63 +297,63 @@ Button labels in the merged artifact are 15 px/600, 13 px/550 and 12 px — all 
 
 | #   | Evidence item                              | What must be produced                                                                                                                                                                     | Criterion (WCAG 2.2 AA)                                              | Status today                                              |
 | --- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------- |
-| E1  | Specimen identity                          | Owner statement naming the specimen the direction refers to, or explicit authorization to create one as a separate change. No invention or recreation under an unverified name.        | Prerequisite — not a WCAG criterion                                 | **Unresolved** (§3)                                        |
-| E2  | Complete layer specification               | Exact literals for base surface, rim/border, inset highlights, perimeter ring, glow, sheen and label/icon colour — for rest, hover, active/pressed, focus, disabled and loading.        | Specification completeness                                          | **Not available** (specimen values exist only for one family, and are not the named specimen) |
-| E3  | Text contrast over the composited surface  | A measurement method that resolves layered/gradient surfaces — e.g. worst-case sampling of the rendered surface across the label bounding box — reported per state and per surface tier. A single flat pair is not sufficient. | SC 1.4.3 — **≥ 4.5:1** for normal text, worst case                  | **Not available** (artifact's axe run left 264 nodes incomplete) |
-| E4  | Non-text component boundary                | Effective rim/edge contrast of the button against Canvas `#08090A`, Surface `#0F1011`, Elevated `#191A1B`, Hover `#28282C`, per state. On a near-black canvas the base fill cannot carry this (§4.5). | SC 1.4.11 — **≥ 3.0:1** for the visual information required to identify the component and its states | **Not available** (no boundary claim exists for glass surfaces) |
-| E5  | Monochrome differentiability               | Evidence that the primary action is distinguishable from secondary/ghost actions and from the surrounding surface **without hue** — luminance step, rim, elevation — including a grayscale rendering check. | SC 1.4.1 (no colour-only meaning) + SC 1.4.11                      | **Not available**                                          |
-| E6  | Accent-role separation                     | Evidence that violet/indigo is **not required** to identify the primary button (primary remains identifiable with the accent removed), and that accent text/links on or beside the smoked surface still meet their own contrast requirements. | SC 1.4.3 / 1.4.11 for the accent elements in their own right         | **Not available**                                          |
-| E7  | Focus indicator                            | Ring colour and geometry resolved — the specimen uses 2 px outline + 4 px offset while the token contract is 2 px + 2 px; ring-to-adjacent-surface contrast per tier; focus not obscured in real layouts. | SC 2.4.7 (visible) · SC 1.4.11 adjacency ≥ 3.0:1 · SC 2.4.11 (not obscured). SC 2.4.13 is AAA and is **not** claimed. | **Unresolved** (geometry discrepancy open)                  |
-| E8  | Disabled state                             | Explicit colours rather than blanket opacity, with reported pairs; a disabled high-impact control explains its missing prerequisite in words.                                              | Reported for readability (disabled components are excepted from SC 1.4.3 / 1.4.11) | **Specimen-only** (not implemented or tested)               |
-| E9  | Loading state                              | Text-stated progress phrase, `aria-busy="true"`, decorative spinner hidden from AT, duplicate-submission prevention, textual success/error announcements.                                  | Behaviour contract + AT verification                                | **Specification only**                                     |
-| E10 | Reduced motion                             | Glow, sheen, glint and lift removed under `prefers-reduced-motion`; vestibular-safety review of glow in real screens.                                                                     | Project rule; SC 2.3.3 (Animation from Interactions) is AAA and is **not** claimed as an AA requirement | **Specimen-only** (untested in the app)                    |
-| E11 | Assistive technology                       | Screen-reader verification (NVDA / JAWS / VoiceOver / TalkBack) of label, state and announcement behaviour.                                                                               | Project gate under `DEC-P02-08`                                     | **Not run** (artifact states screen-reader testing was not run) |
+| E1  | Specimen identity                          | Owner statement names `explorations/phase-02-smoked-obsidian-monochrome-study.html` as the intended study reference, distinct from V3; no production adoption implied. | Prerequisite — not a WCAG criterion | **Unresolved** (D1-b recorded; not marked complete) |
+| E2  | Complete layer specification               | Candidate literals exist in the separate study for base, rim/border, inset layers, glow, shadow, label/icon and states; a complete owner-approved specification for real screens/surface tiers is still required. | Specification completeness | **Not available** (candidate values are not an approved complete production specification) |
+| E3  | Text contrast over the composited surface  | The separate study provides reproducible proposed-CSS calculations for exact English/Bangla labels and long-label stress copy; rendered-state review and owner acceptance remain required. | SC 1.4.3 — **≥ 4.5:1** for normal text, worst case | **Not available** (study reports 43 axe nodes incomplete; arithmetic is not conformance) |
+| E4  | Non-text component boundary                | The separate study calculates candidate border ratios against the four named opaque tiers; rendered boundaries in actual layouts and contexts remain required. | SC 1.4.11 — **≥ 3.0:1** for the visual information required to identify the component and its states | **Not available** (candidate arithmetic only; no rendered-layout verification) |
+| E5  | Monochrome differentiability               | The separate study shows achromatic CTA roles and non-colour state cues; owner-reviewed grayscale and product-context hierarchy review remain required. | SC 1.4.1 (no colour-only meaning) + SC 1.4.11 | **Not available** (owner grayscale/context review not completed) |
+| E6  | Accent-role separation                     | The separate study keeps violet/indigo outside all CTA fills; independent review of primary recognition and adjacent accent contrast in real screens remains required. | SC 1.4.3 / 1.4.11 for the accent elements in their own right | **Not available** (real-screen separation/contrast review outstanding) |
+| E7  | Focus indicator                            | Resolve geometry against contract: V3 reports 2 px + 4 px; the separate study proposes 2 px + 3 px; token contract is 2 px + 2 px. Verify ring contrast per tier and non-obscuration in real layouts. | SC 2.4.7 (visible) · SC 1.4.11 adjacency ≥ 3.0:1 · SC 2.4.11 (not obscured). SC 2.4.13 is AAA and is **not** claimed. | **Unresolved** (geometry and real-layout checks open) |
+| E8  | Disabled state                             | The separate exploration specifies disabled-state colors and explanatory behavior; implementation and verification remain under the D4-a schedule in `DEC-P02-08`. | Reported for readability (disabled components are excepted from SC 1.4.3 / 1.4.11) | **Specimen-only** (not implemented or tested) |
+| E9  | Loading state                              | The separate exploration shows loading text, `aria-busy`, hidden decorative spinner and textual outcomes; application behavior/AT verification remain scheduled under D4-a. | Behaviour contract + AT verification | **Specification only** |
+| E10 | Reduced motion                             | The separate exploration contains reduced-motion rules; real application behavior and vestibular-safety review remain scheduled under D4-a. | Project rule; SC 2.3.3 (Animation from Interactions) is AAA and is **not** claimed as an AA requirement | **Specimen-only** (untested in the app) |
+| E11 | Assistive technology                       | Screen-reader verification (NVDA / JAWS / VoiceOver / TalkBack) of label, state and announcement behavior. | Project gate under `DEC-P02-08` | **Not run** (study states screen-reader testing was not run) |
 | E12 | Cross-browser / device                     | Behaviour across target browsers and devices, including 320 px and 200 % zoom.                                                                                                            | Project gate under `DEC-P02-08`                                     | **Not run**                                                 |
 | E13 | Print / PDF                               | Evidence that the glass treatment does not leak into print and that print keeps its own flat Light pair.                                                                                  | `DEC-P02-09` — print/PDF theme-independent Light                    | **Not available**                                          |
 | E14 | Light-theme counterpart                    | Owner decision on the Light primary button under the revised direction (the direction names the Dark theme only).                                                                        | Owner decision + `DEC-P02-01` re-sign                               | **Unresolved**                                             |
 | E15 | Token-model consequence                     | How a multi-layer treatment maps onto the semantic token model (`action.primary.background`, `action.primary.foreground`, `text.onPrimary`), including per-state values.                  | Owner decision + `DEC-P02-01` re-sign                               | **Unresolved** (no token change made here)                 |
-| E16 | Independent re-execution                    | The artifact-reported checks (axe summary, headless focus checks, viewport observations) re-executed against the specified treatment, with the 264 incomplete nodes closed or explicitly bounded by the stated method. | Evidence integrity                                                  | **Not done** (accepted as reported only)                    |
+| E16 | Independent re-execution                    | Re-execute the selected study's reported checks (axe summary, headless focus checks, viewport observations) with its 43 incomplete axe nodes resolved or explicitly bounded by a stated method. | Evidence integrity | **Not done** (study checks accepted as reported only) |
 
-**Summary of evidence classes:** verified calculation = the flat-pair arithmetic in §4.2 and the illustration in §4.5 only. Visual inspection = family appearance and hierarchy in the merged V3 artifact. Artifact-reported = the axe summary, headless-Chromium focus checks and viewport observations, accepted as reported and not re-executed against production code. Not available / not run = every item in the table above that is marked **Not available**, **Not run**, **Unresolved** or **Specimen-only**.
+**Summary of evidence classes:** verified calculation = the flat-pair arithmetic in §4.2 and illustration in §4.5 only. Visual inspection and proposed-CSS calculations are available from the separate Smoked Obsidian exploration; its reported browser/axe checks are study-level and not independently re-executed here or verified against production code. V3 evidence applies only to the distinct Premium Glass / Glow study. Not available / not run = every item marked **Not available**, **Not run**, **Unresolved**, **Open / incomplete**, or **Specimen-only**.
 
 ---
 
-## 9. Owner decision area (owner — fill in; approval pending)
+## 9. Owner decision record (D1–D5 recorded; evidence and production approval remain pending)
 
-> **Leave every box blank to keep `DEC-P02-02` `OPEN` / `BLOCKED`.** No option is preselected and this brief makes no recommendation among them. Nothing in this section is an approval until the owner completes it and it is mirrored into the [Owner Decision Pack](phase-02-owner-decision-pack.md).
+> The owner approved the five choices below in the current conversation; they are recorded for `DEC-P02-02` only and mirrored in the [Owner Decision Pack](phase-02-owner-decision-pack.md). These choices do not complete E1–E7, close `DEC-P02-02`, re-sign `DEC-P02-01`, approve the study for production, or authorize implementation. The study remains exploratory evidence only.
 
 ```markdown
 ### DEC-P02-02 — Dark Primary Button — OWNER DECISION (2026-12-02 revised direction)
 
 D1 — Specimen identity (required first; see §3 and E1)
 - [ ] **D1-a** — "Smoked Obsidian · Monochrome" refers to the existing V3 specimen `Premium Glass / Glow` (Dark); it is to be re-specified as a monochrome treatment under the owner's name in a separate authorized change
-- [ ] **D1-b** — It refers to a different existing artifact/specimen: _______________________ (exact artifact path + specimen name required)
-- [ ] **D1-c** — Authorize creation of a new specimen as a separate, explicitly authorized change (no specimen is created by this brief)
+- [x] **D1-b** — It refers to a different existing artifact/specimen: `docs/design/explorations/phase-02-smoked-obsidian-monochrome-study.html` — “Smoked Obsidian · Monochrome” (separate from V3 Premium Glass / Glow; exploration only, not production approval)
+- [ ] **D1-c** — Authorize creation of an additional specimen as a separate, explicitly authorized change (the separately merged Smoked Obsidian exploration exists and remains distinct; this option does not adopt or alter it)
 - [ ] **D1-d** — Revise the direction: _______________________
 
 D2 — Scope of the monochrome primary treatment
-- [ ] **D2-a** — Dark theme only; the Light primary button stays a separate open item under `DEC-P02-01`
+- [x] **D2-a** — Dark theme only; the Light primary button stays a separate open item under `DEC-P02-01`
 - [ ] **D2-b** — Dark and Light both; Light counterpart to be specified at: _______________________
 
 D3 — Hierarchy consequence (see §7, row 5)
-- [ ] **D3-a** — `Solid Accent` is retired as a primary family; Submit Answer and Publish Question use the monochrome primary treatment
+- [x] **D3-a** — `Solid Accent` is retired as a primary family; Submit Answer and Publish Question use the monochrome primary treatment
 - [ ] **D3-b** — `Solid Accent` is retained for a non-primary role: _______________________
 - [ ] **D3-c** — Other: _______________________
 
 D4 — Evidence gate (see §8.2)
-- [ ] **D4-a** — Approve E1–E16 as the definition of done for `DEC-P02-02`, with E2–E7 required before closure and E8–E16 scheduled under `DEC-P02-08`
+- [x] **D4-a** — Approve E1–E16 as the definition of done for `DEC-P02-02`, with E2–E7 required before closure and E8–E16 scheduled under `DEC-P02-08`
 - [ ] **D4-b** — Approve with amendments: _______________________
 
 D5 — Supersession confirmation (see §6)
-- [ ] **D5-a** — Confirmed: the previous R-B primary-fill selection is superseded; R-B is an accent-role reference only; no `R-A`/`R-B`/`R-C` flat fill is the primary-button fill
+- [x] **D5-a** — Confirmed: the previous R-B primary-fill selection is superseded; R-B is an accent-role reference only; no `R-A`/`R-B`/`R-C` flat fill is the primary-button fill
 - [ ] **D5-b** — Amend: _______________________
 
-Owner name: ______________________    Date: ____________
-Signature/approval reference: ______________________
-Scope acknowledged: this decision resolves `DEC-P02-02` only. `DEC-P02-01` still requires a separate Foundations re-sign. Implementation (tokens.json + globals.css + README §17.8 + parity re-verification) proceeds, if at all, as a separate authorized change; nothing is authorized by an unchecked form.
+Decision date: 2026-12-02 (current conversation; no owner name or signature reference supplied)
+Owner name: ______________________    Signature/approval reference: ______________________
+Scope acknowledged: these recorded choices resolve D1–D5 for `DEC-P02-02` only. `DEC-P02-01` still requires a separate Foundations re-sign. E1–E7 remain open/incomplete; `DEC-P02-02` remains `OPEN` / `BLOCKED`. No production implementation, token, CSS, component, or design-system change is authorized by these choices.
 ```
 
-Any checked box constitutes an owner decision **for `DEC-P02-02` only** and must be mirrored into the Owner Decision Pack before any implementation branch is opened. Absent that, nothing in this repository is authorized to change, and the `BLOCKED (do not ship)` markers remain exactly as they are.
+The checked boxes record owner-approved direction/evidence-gate choices **for `DEC-P02-02` only** and are mirrored into the Owner Decision Pack. They do not close the decision or authorize implementation; the `BLOCKED (do not ship)` markers remain exactly as they are.
 
 ---
 
@@ -374,9 +363,9 @@ Any checked box constitutes an owner decision **for `DEC-P02-02` only** and must
 
 - Documentation-only. No change to `docs/design/tokens.json`, `app/globals.css`, `tailwind.config.ts`, `app/`, `components/`, `lib/`, `server/`, `tests/`, `scripts/`, `prisma/`, `.github/` or any deployment configuration.
 - No production implementation, tokens, CSS, components, Figma edits, database changes or deployment.
-- **No specimen created, recreated, renamed, restyled or edited.** The merged V3 artifact is byte-identical to `origin/main` (blob `a5fd7fe0455dfa7048f608b4f6729b0ed5232bf9`).
-- **No claim that the glass specimen has passed complete contrast verification** (§4.4).
-- No decision status changed (§6.5). The `BLOCKED (do not ship)` markers remain verbatim.
+- **No specimen created, recreated, renamed, restyled or edited by this change.** The D1-b-selected Smoked Obsidian artifact remains an exploration; the merged V3 artifact is a distinct, unchanged file (blob `a5fd7fe0455dfa7048f608b4f6729b0ed5232bf9`).
+- **No claim that either study has passed complete contrast verification** (§4.4 and §8.2).
+- D1–D5 owner choices are recorded; no evidence item is closed. `DEC-P02-01` and `DEC-P02-02` governance statuses remain unchanged. The `BLOCKED (do not ship)` markers remain verbatim.
 - One branch, one PR; not merged, not approved.
 
 **Non-goals / explicitly out of scope:** implementing or prototyping any treatment; inventing hover/pressed/loading colour values; re-opening `DEC-P02-09`; changing `DEC-P02-10`'s authorized direction; any `OD-*` decision; Phase 02 Figma deliverables; any font or asset; any change to the V3 artifact.
@@ -387,12 +376,13 @@ Any checked box constitutes an owner decision **for `DEC-P02-02` only** and must
 
 | Step                          | Command / source                                                                                                       | Result                                                                                                                                    |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `origin/main` HEAD            | `git fetch origin --prune`; `git rev-parse origin/main`                                                                | `bca5f9da959a045ec118e20f773a8416b123f3cd`                                                                                                |
+| `origin/main` HEAD at original brief verification | `git fetch origin --prune`; `git rev-parse origin/main` | `bca5f9da959a045ec118e20f773a8416b123f3cd` (historical baseline; main later advanced) |
 | PR #44 state                  | `gh pr view 44 --json number,title,state,mergedAt,mergeCommit,baseRefName,headRefName,headRefOid,mergedBy,files,commits` | `MERGED`; `2026-12-02T13:17:20Z`; merge commit `bca5f9d…`; head `737b57d…`; 2 files (docs only)                                            |
-| V3 artifact on `main`         | `git cat-file -e origin/main:…`; `git hash-object …`; `gh api …/contents/…?ref=main`                                    | Present; blob `a5fd7fe0455dfa7048f608b4f6729b0ed5232bf9`; 185,816 bytes; identical in all three checks                                       |
+| V3 artifact on original `main`         | `git cat-file -e origin/main:…`; `git hash-object …`; `gh api …/contents/…?ref=main`                                    | Present; blob `a5fd7fe0455dfa7048f608b4f6729b0ed5232bf9`; 185,816 bytes; identical in all three checks                                       |
+| Separate Smoked Obsidian study on current `main` | Live remote tree/blob inspection | Present as distinct exploration; blob `a12d93f7231f6421ba94160d54a287e3b171beef`; D1-b identifies it as intended reference, not production approval |
 | Specimen names                | Text extraction of the merged artifact                                                                                  | `Outline / Ghost`; `Premium Glass / Glow`; `Solid Accent · R-A`; `Solid Accent · R-B`; `Solid Accent · R-C`                                |
 | Name verification             | `grep -n -i -E "smoked\|obsidian\|monochrome" docs/design/explorations/phase-02-premium-button-study.html`              | **0 matches**                                                                                                                             |
-| History-wide name scan        | `git fetch --unshallow`; `git grep -l -i -E "smoked\|obsidian" $(git rev-list --all)`                                  | **0 matches** across 256 commits                                                                                                          |
+| Historical name scan (before separate study merge) | `git fetch --unshallow`; `git grep -l -i -E "smoked\|obsidian" $(git rev-list --all)` | **0 matches** across then-256 commits; this result predates the separate study now on main |
 | R-B record search             | See §5.2 (8 scopes)                                                                                                     | No R-B owner-selection record found                                                                                                       |
 | `DEC-P02-02` status           | Pack §4; brief header; `grep -n -i "BLOCKED\|do not ship" docs/design/tokens.json app/globals.css`                     | `OPEN` / `BLOCKED`; verbatim `BLOCKED (do not ship)` in `app/globals.css:126–133`; blocking descriptions in `docs/design/tokens.json:164` and `:178`                                                |
 | Contrast arithmetic spot-check | Python 3, WCAG 2.2 relative luminance, sRGB, `0.04045` linearization threshold                                          | `#F7F8F8`/`#101114` 17.7443 → 17.74:1 · `#A1A6AD`/`#17191B` 7.1966 → 7.20:1 · `#828FFF`/`#0F1011` 6.6413 → 6.64:1 · `#232326`/`#F4F5F7` 14.3676 → 14.37:1 · `#08090A`/`#7170FF` 5.1850 → 5.18:1 · `#FFFFFF`/`#5E6AD2` 4.6999 → 4.70:1 · `#08090A`/`#828FFF` 6.9484 → 6.95:1 |
@@ -411,8 +401,9 @@ Any checked box constitutes an owner decision **for `DEC-P02-02` only** and must
 - [DEC-P02-02 Owner Decision Brief V2](phase-02-dec-p02-02-dark-primary-button-contrast-decision-brief.md) — V2 decision layer, now carrying a V3 supersession notice; §V2.7 selection form superseded as a live instrument
 - [DEC-P02-10 Reference-Led Color Foundation](phase-02-reference-led-color-foundation-brief.md) — accent family and roles (`#5E6AD2` / `#7170FF` / `#828FFF` / `#18182F`); §7.1 candidate table carries a 2026-12-02 pointer
 - [DEC-P02-01 Foundations & Brand Re-scope](phase-02-dec-p02-01-foundations-brand-rescope-brief.md) — §4.8 accent rules; §6.1 candidate table carries a 2026-12-02 pointer
-- [Premium Button Study V3](explorations/phase-02-premium-button-study.html) — merged visual evidence; specimen only; selects nothing and approves nothing
+- [Smoked Obsidian · Monochrome study](explorations/phase-02-smoked-obsidian-monochrome-study.html) — separate merged exploration selected by D1-b as intended reference; not production approval
+- [Premium Button Study V3](explorations/phase-02-premium-button-study.html) — distinct merged visual evidence; its Premium Glass / Glow specimen is not the D1-b selection
 
 ---
 
-*End of brief. `DEC-P02-02` remains `OPEN`/`BLOCKED` pending specimen identity (E1), a complete accessible contrast specification (E2–E7), and explicit owner approval in §9. Nothing in this document is an approval, and no specimen has passed complete contrast verification.*
+*End of brief. Owner-approved D1-b, D2-a, D3-a, D4-a and D5-a are recorded, but `DEC-P02-02` remains `OPEN` / `BLOCKED`; `DEC-P02-01` remains `OPEN`; E1–E7 remain open/incomplete. The Smoked Obsidian study is not production-approved, no complete contrast verification is claimed, and no production implementation is authorized.*
