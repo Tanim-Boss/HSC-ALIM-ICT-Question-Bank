@@ -246,6 +246,8 @@ Mapping to Geist Color 1–3 (tint/fill) · 4–6 (border) · 7–8 (high-contra
 
 ### 7.1 `DEC-P02-02` — Dark Primary Button Contrast — REMAINS `OPEN` (teal set superseded)
 
+> **⚠️ 2026-12-02 pointer — the filled-button candidates below are superseded as primary-button fill candidates.** The owner's revised direction (Smoked Obsidian · Monochrome; violet/indigo retained as an accent role, **not** the primary button fill) supersedes the previous R-B primary-fill selection and excludes `R-A` (`#5E6AD2`), `R-B` (`#7170FF`) and `R-C` (`#828FFF`) as primary-button fills. The specimen name "Smoked Obsidian · Monochrome" was **not** found in the merged V3 artifact, so no specimen is adopted under it and none is invented or recreated. The arithmetic in this section and in §8.5 remains valid for the hex values it describes and is retained as reference; the accent family and its roles (§4.3) are unchanged, and R-B is retained as an **accent-role reference only**. `DEC-P02-02` remains `OPEN`/`BLOCKED`; **`DEC-P02-10` remains `OWNER-AUTHORIZED` (direction only) and this pointer changes no status.** Live decision brief: [DEC-P02-02 — Smoked Obsidian · Monochrome](phase-02-dec-p02-02-smoked-obsidian-monochrome-decision-brief.md).
+
 Exactly one sentence the owner asked for, in full form:
 
 > **The former teal-specific button contrast decision (`DEC-P02-02`, Options A/B/C on `#55B8A5`/`#16766B`) is SUPERSEDED AS THE PROPOSED DIRECTION — not replaced, not approved, and its underlying question remains OPEN.** Neither the teal options nor any new pair is an implementation authorization. The `BLOCKED (do not ship)` markers remain until the owner explicitly selects a replacement pair **and** Foundations (`DEC-P02-01`) is re-signed.

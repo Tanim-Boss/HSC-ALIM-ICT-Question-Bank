@@ -12,12 +12,57 @@
 - **Visual evidence (merged on `main`):** [Premium Button Study V3](explorations/phase-02-premium-button-study.html) (`docs/design/explorations/phase-02-premium-button-study.html`)
 - **Verified `origin/main` HEAD (V2, 2026-12-01):** `330b1cd1b28b6834c0e60434a9f1087cdfd838c4` — "Merge pull request #43 from Tanim-Boss/arena/341ccc30-hsc-alim-ict-question-bank" (PR #43, "Refine Phase 02 premium button study V3", `MERGED` 2026-12-01T21:36:17Z; merge commit identical to `main` HEAD). The V3 artifact and this brief were both verified present on `main` at that SHA.
 - **Live candidate set (V2):** `R-A` / `R-B` / `R-C` in §V2.3 below (reference-led pairs from `DEC-P02-10`). The teal Options A/B/C in §§2–5 remain historical analysis only, superseded as candidates by `DEC-P02-10`.
+- **⚠️ V3 owner-direction notice (2026-12-02) — supersedes the V2 live candidate set:** The project owner revised the Dark primary-button direction to **Smoked Obsidian · Monochrome** (black/near-black canvas; smoked monochrome glass surface; restrained glow and layered depth; monochrome primary-button treatment; violet/indigo retained as an accent role, **not** the primary button fill). The owner's instruction was to use the existing V3 specimen with that exact name **only if verified in the merged artifact**, and not to invent or recreate a different specimen. **Verification result: the name is not present in the merged artifact** (0 matches for `smoked`, `obsidian`, `monochrome`; the artifact's specimens are `Outline / Ghost`, `Premium Glass / Glow`, `Solid Accent · R-A`, `Solid Accent · R-B`, `Solid Accent · R-C`). The **previous R-B primary-fill selection is superseded**; R-B is retained as an **accent-role reference only**. All three flat candidates (`R-A` / `R-B` / `R-C`) are indigo/violet fills and are superseded **as primary-button fill candidates**. The §V2.7 selection form is **superseded as a live selection instrument** and must not be used to record an approval. Live decision brief: [DEC-P02-02 — Smoked Obsidian · Monochrome](phase-02-dec-p02-02-smoked-obsidian-monochrome-decision-brief.md). **`DEC-P02-02` remains `OPEN`/`BLOCKED`; no status of any decision changed; no specimen has passed complete contrast verification.**
+- **Verified `origin/main` HEAD (V3 notice, 2026-12-02):** `bca5f9da959a045ec118e20f773a8416b123f3cd` — "Merge pull request #44 from Tanim-Boss/arena/601abb80-hsc-alim-ict-question-bank" (PR #44, `MERGED` 2026-12-02T13:17:20Z, merge commit identical to `main` HEAD). The V3 artifact on `main` at that SHA is blob `a5fd7fe0455dfa7048f608b4f6729b0ed5232bf9` (185,816 bytes), byte-identical to the working-tree copy. The V2 verification at `330b1cd` above remains the provenance of the V2 layer only.
 
 > # **DEC-P02-02 REMAINS `OPEN` / `BLOCKED`.**
 >
 > This brief **prepares** the decision; it does not take it. The Dark primary action remains marked **BLOCKED (do not ship)** in `tokens.json` and `app/globals.css`. **No option below is `OWNER-APPROVED`. `DEC-P02-09` (Theme Policy) is not reopened and no other decision is affected.** Implementation of any option requires a separate, post-decision change and is not authorized by this document.
 >
 > **Required owner response (V2):** select `SELECT R-A`, `SELECT R-B`, `SELECT R-C`, or `REQUEST REVISION / NONE` in the [V2 Owner Decision section](#v27-owner-decision--select-one-owner--fill-in) below (or record the same choice in the Phase 02 Owner Decision Pack sign-off template). The historical teal `Option A`/`Option B`/`Option C` wording in the block above is retained for traceability and is **not** the live choice. Until the owner acts, every status in this document remains `OPEN`/`BLOCKED`.
+>
+> **Superseded (V3, 2026-12-02):** this V2 required response is **no longer the live instrument**. The owner's revised direction (Smoked Obsidian · Monochrome) excludes every indigo/violet flat fill as the primary-button fill, so `SELECT R-A` / `SELECT R-B` / `SELECT R-C` must not be used to record an approval. The live owner decision area is §9 of the [Smoked Obsidian · Monochrome decision brief](phase-02-dec-p02-02-smoked-obsidian-monochrome-decision-brief.md). `DEC-P02-02` remains `OPEN`/`BLOCKED`.
+
+---
+
+## V3 owner-direction layer (2026-12-02) — supersedes the V2 live candidate set
+
+> **How to use this layer.** The project owner revised the Dark primary-button direction on 2026-12-02. This layer records that direction, the verification of the specimen name it depends on, and the supersession of the previous R-B primary-fill selection. It **changes no decision status**, **approves nothing**, **creates no specimen**, and **makes no claim that any glass specimen has passed complete contrast verification**. Sections V2.1–V2.7 and 1–8 below are retained as the historical record; where V3 and V2 differ, **V3 governs what the owner is being asked to decide**. Full brief: [DEC-P02-02 — Smoked Obsidian · Monochrome](phase-02-dec-p02-02-smoked-obsidian-monochrome-decision-brief.md).
+
+### V3.1 Owner direction (recorded as given)
+
+**Preferred Dark Theme primary button: Smoked Obsidian · Monochrome.** Visual direction: black / near-black canvas; smoked monochrome glass surface; restrained glow and layered depth; monochrome primary-button treatment; violet / indigo retained as an accent role, **not** the primary button fill. The owner's condition: use the existing V3 specimen with that exact name **if verified in the merged artifact**; **do not invent or recreate a different specimen**.
+
+### V3.2 Verification of the specimen name — NOT VERIFIED
+
+| Check                                                | Result                                                                                                                                                                |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Specimen names present in the merged V3 artifact     | `Outline / Ghost` · `Premium Glass / Glow` · `Solid Accent · R-A` · `Solid Accent · R-B` · `Solid Accent · R-C`                                                       |
+| `smoked` / `obsidian` / `monochrome` in the artifact | **0 matches each** (case-insensitive, whole file, blob `a5fd7fe0455dfa7048f608b4f6729b0ed5232bf9`)                                                                      |
+| Same words anywhere in repository history            | **0 matches** across all 256 commits                                                                                                                                   |
+| Consequence                                          | No specimen is adopted under that name; none is invented, recreated, renamed or edited; specimen identity is an unresolved prerequisite (evidence item E1)             |
+
+The nearest existing specimen by appearance is `Premium Glass / Glow` (Dark) — near-black layered glass with a metallic edge, fine highlight and **violet** perimeter light. It is **not monochrome** and is **not** "Smoked Obsidian · Monochrome"; it may not be relabelled as such.
+
+### V3.3 Supersession of the R-B primary-fill selection
+
+1. **The previous R-B primary-fill selection is superseded** by the owner's 2026-12-02 direction. R-B (`#08090A` on `#7170FF`, Dark) is **not** the approved primary-button pair and must not be retained or revived as the primary-button fill.
+2. **R-B is documented as an accent-role reference only.** `#7170FF` keeps its `DEC-P02-10` §4.3 role as the interactive accent (normal text on Canvas/Surface/Elevated: 5.18 / 4.96 / 4.53; large-text/icon-only on Hover: 3.82). R-B's flat-pair arithmetic (5.1850 → **5.18:1** Dark; 4.6999 → **4.70:1** Light) is retained as reference calculation only.
+3. **No R-B owner-selection record exists.** A search of the §V2.7 form, the Owner Decision Pack sign-off template, the DEC-P02-01 re-scope brief §6.1 form, the full commit history, PR #44 discussion, repository issues and remote branches found **no record** of an R-B owner selection. This brief records the supersession on the owner's instruction without creating or implying a prior approval record. R-B was never `OWNER-APPROVED` in any committed revision and is not `OWNER-APPROVED` now.
+4. **All three flat candidates are superseded as primary-button fill candidates.** `R-A` (`#5E6AD2`), `R-B` (`#7170FF`) and `R-C` (`#828FFF`) are members of the `DEC-P02-10` indigo accent family, and the revised direction reserves violet/indigo for the accent role. Their arithmetic in §V2.3 remains valid for the hex values it describes; none was ever approved; none may be recorded as the primary-button fill decision without a new explicit owner decision.
+5. **The §V2.7 form is superseded as a live selection instrument.** It remains in this document, with every box blank, as part of the historical record.
+
+### V3.4 Why the existing framework cannot represent the revised direction
+
+The framework's `DEC-P02-02` question is "which flat foreground/background hex pair replaces the blocked pair?", verified by one ratio per pair and expressed as two token values. A monochrome glass treatment is a multi-layer surface specification whose contrast cannot be reduced to one ratio, whose named specimen does not yet exist in the merged artifact, and whose hierarchy consequence removes `Solid Accent`'s primary role. **A new owner decision is therefore required**, and that decision brief has been prepared with approval pending.
+
+### V3.5 Gating conditions and required evidence
+
+`DEC-P02-02` remains `OPEN` / `BLOCKED` until: (1) specimen identity is resolved by the owner (E1); (2) a complete, accessible contrast specification exists — layer-by-layer values for every state (E2), a text-contrast method that resolves layered surfaces at **≥ 4.5:1** for normal text (E3), and boundary evidence at **≥ 3.0:1** per surface tier (E4), with monochrome differentiability (E5), accent-role separation (E6) and focus-indicator resolution (E7) — and E8–E16 scheduled under `DEC-P02-08`; (3) explicit owner approval is recorded and mirrored into the Owner Decision Pack; and (4) `DEC-P02-01` re-sign remains separate and outstanding. The full evidence table is §8.2 of the [Smoked Obsidian · Monochrome decision brief](phase-02-dec-p02-02-smoked-obsidian-monochrome-decision-brief.md).
+
+### V3.6 Statuses preserved
+
+`DEC-P02-02` `OPEN`/`BLOCKED` (unchanged) · `DEC-P02-01` `OPEN` (unchanged) · `DEC-P02-03`…`DEC-P02-08` `OPEN` (unchanged) · `DEC-P02-09` `OWNER-APPROVED` (unchanged) · `DEC-P02-10` `OWNER-AUTHORIZED`, direction only (unchanged) · all `OD-*` unchanged. The `BLOCKED (do not ship)` markers in `tokens.json` and `app/globals.css` remain verbatim. No production implementation, token, CSS, component, Figma, database or deployment change is made or authorized.
 
 ---
 
@@ -117,6 +162,8 @@ The V3 artifact is **visual and specimen evidence**. It is not, by itself, WCAG 
 **Summary of evidence classes:** verified calculations = §V2.3 flat-pair and boundary arithmetic. Visual inspection = family appearance, hierarchy, and workflow renderings in the V3 artifact. Artifact-reported checks = the headless-Chromium focus checks, axe summary, and viewport observations quoted above (accepted as reported, not independently re-executed against production code). Unverified/manual testing outstanding = screen-reader announcements, cross-browser/device behaviour, production focus order, reduced-motion behaviour in the app, glass-surface contrast, and all hover/pressed/disabled/loading behaviour in real components — all gated by `DEC-P02-08` at implementation time.
 
 ### V2.7 Owner decision — select one (owner — fill in)
+
+> **⚠️ Superseded as a live selection instrument (V3, 2026-12-02).** The owner's revised direction reserves violet/indigo for the accent role and excludes every indigo/violet flat fill as the primary-button fill, so `SELECT R-A`, `SELECT R-B` and `SELECT R-C` below must **not** be used to record an approval. The previous R-B primary-fill selection is superseded and R-B is an accent-role reference only (§V3.3). The form is retained verbatim, with every box blank, as part of the historical record. The live owner decision area is §9 of the [Smoked Obsidian · Monochrome decision brief](phase-02-dec-p02-02-smoked-obsidian-monochrome-decision-brief.md). `DEC-P02-02` remains `OPEN`/`BLOCKED`.
 
 > **Leave every option blank to keep `DEC-P02-02` `OPEN`/`BLOCKED`. No option is preselected and no recommendation among R-A/R-B/R-C is made by this brief or by the V3 artifact's family guidance.** Selecting a candidate resolves **only** `DEC-P02-02` (the Dark primary-button pair, with its paired Light values shown). It does **not** re-sign Foundations: **`DEC-P02-01` remains `OPEN` and still requires a separate Foundations re-sign**, `DEC-P02-09` remains `OWNER-APPROVED`, and `DEC-P02-10` remains `OWNER-AUTHORIZED` (direction only). Implementation (tokens/CSS/specimen/tests) proceeds, if at all, as a separate authorized change after both the selection below and the `DEC-P02-01` re-sign.
 
