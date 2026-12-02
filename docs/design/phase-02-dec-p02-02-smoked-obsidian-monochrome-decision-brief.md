@@ -3,7 +3,7 @@
 - **Date:** 2026-12-02
 - **Document type:** Owner decision record and evidence gate (owner-approved D1–D5 choices; **not** production approval or implementation)
 - **Decision:** `DEC-P02-02` — Dark Primary Button Contrast (Phase 02, Group A; hard WCAG 2.2 AA blocker)
-- **Status:** **`DEC-P02-02` REMAINS `OPEN` / `BLOCKED`.** D1–D5 direction choices are recorded; E1–E7 remain open/incomplete; no production treatment, specimen, token value or component is approved.
+- **Status:** **`DEC-P02-02` REMAINS `OPEN` / `BLOCKED`.** D1–D5 direction choices are recorded; **E1 `COMPLETE-SCOPED` (Amendment 1, 2026-12-02 — specimen identity only)**; E2–E7 remain open/incomplete; no production treatment, specimen, token value or component is approved.
 - **Owner decisions recorded:** 2026-12-02 — D1-b, D2-a, D3-a, D4-a and D5-a (owner name/signature reference not supplied)
 - **Repository:** `Tanim-Boss/HSC-ALIM-ICT-Question-Bank`
 - **Original brief authoring branch:** `arena/00650080-hsc-alim-ict-question-bank` (branched from `bca5f9da959a045ec118e20f773a8416b123f3cd`; historical provenance, not the current decision-recording branch)
@@ -13,7 +13,7 @@
 
 > # **`DEC-P02-02` REMAINS `OPEN` / `BLOCKED`.**
 >
-> D1-b, D2-a, D3-a, D4-a and D5-a are recorded as owner-approved **direction/evidence-gate decisions for DEC-P02-02 only** (recorded 2026-12-02; owner name/signature reference not supplied). They do **not** complete E1–E7, close `DEC-P02-02`, re-sign `DEC-P02-01`, approve Smoked Obsidian for production, or authorize implementation. The Dark primary action remains marked **BLOCKED (do not ship)** in `app/globals.css:126–133` and in `docs/design/tokens.json:164,178`. `DEC-P02-01` remains `OPEN`; `DEC-P02-09` remains `OWNER-APPROVED`; `DEC-P02-10` remains `OWNER-AUTHORIZED` (direction only). No production implementation, token, CSS, component, Figma, database or deployment change is made or authorized.
+> D1-b, D2-a, D3-a, D4-a and D5-a are recorded as owner-approved **direction/evidence-gate decisions for DEC-P02-02 only** (recorded 2026-12-02; owner name/signature reference not supplied). **E1 was closed `COMPLETE-SCOPED` on 2026-12-02 by attributable owner acceptance (GitHub account `Tanim-Boss`), limited to specimen identity.** These choices and that acceptance do **not** complete E2–E7, close `DEC-P02-02`, re-sign `DEC-P02-01`, approve Smoked Obsidian for production, or authorize implementation. The Dark primary action remains marked **BLOCKED (do not ship)** in `app/globals.css:126–133` and in `docs/design/tokens.json:164,178`. `DEC-P02-01` remains `OPEN`; `DEC-P02-09` remains `OWNER-APPROVED`; `DEC-P02-10` remains `OWNER-AUTHORIZED` (direction only). No production implementation, token, CSS, component, Figma, database or deployment change is made or authorized.
 >
 > **No study is production-approved or claimed to have passed complete contrast verification.** V3 and the newer Smoked Obsidian exploration are distinct study artifacts; evidence limitations for each remain explicit below.
 
@@ -106,7 +106,7 @@ The nearest existing specimen in appearance is **`Premium Glass / Glow` (Dark)**
 
 ### 3.4 Current owner decision and its limits
 
-The owner has explicitly selected D1-b: `docs/design/explorations/phase-02-smoked-obsidian-monochrome-study.html` is the intended study reference, distinct from V3 Premium Glass / Glow. This resolves the owner's direction choice about which artifact is meant, but **does not** make evidence item E1 complete: the E1–E7 ledger remains open/incomplete as required by the current owner instruction. No production specimen is approved. V3 is not relabelled, and neither study is edited by this decision-recording change.
+The owner has explicitly selected D1-b: `docs/design/explorations/phase-02-smoked-obsidian-monochrome-study.html` is the intended study reference, distinct from V3 Premium Glass / Glow. This resolves the owner's direction choice about which artifact is meant. It did **not** by itself make E1 complete: the E1–E7 ledger remained open/incomplete until the owner supplied attributable acceptance on 2026-12-02 (**Amendment 1**), which closed **E1 only** as `COMPLETE-SCOPED`; E2–E7 remain open/incomplete. No production specimen is approved. V3 is not relabelled, and neither study is edited by this decision-recording change.
 
 ---
 
@@ -269,12 +269,12 @@ The framework's `DEC-P02-02` question, in every revision to date, is: **which fl
 | --- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | 1   | The decision is a **flat pair** of hex values                     | A **multi-layer glass surface**: base, rim, inset highlights, perimeter ring, glow, sheen, label colour, per state  | ❌ No — a treatment is not a pair                                                  |
 | 2   | Contrast is established by **one ratio per pair**                 | The new study calculates candidate CSS pairs, but reports 43 axe nodes incomplete and does not establish conformance | ❌ No — requires rendered-state evidence and an accepted method |
-| 3   | The specimen already exists under the name the owner used         | V3 does not contain that name; D1-b identifies the separate merged Smoked Obsidian study as the intended reference (§3) | ✅ Owner identity choice recorded; E1 ledger remains open/incomplete |
+| 3   | The specimen already exists under the name the owner used         | V3 does not contain that name; D1-b identifies the separate merged Smoked Obsidian study as the intended reference (§3) | ✅ Owner identity choice recorded; **E1 `COMPLETE-SCOPED`** (Amendment 1, 2026-12-02) |
 | 4   | The candidate set is `R-A` / `R-B` / `R-C` (indigo/violet fills)  | Violet/indigo is retained as an accent role, **not** the primary button fill                                         | ❌ No — the entire live candidate set is excluded as a fill                        |
 | 5   | `Solid Accent` is the primary family for high-salience commits    | D3-a retires Solid Accent as primary for Submit Answer and Publish Question                                            | ✅ Owner hierarchy choice recorded; evidence/implementation remain open |
 | 6   | The treatment applies to a pair in **both** themes                | D2-a records Dark-only; Light primary remains a separate open item under `DEC-P02-01`                                  | ✅ Owner scope choice recorded; Light remains open |
 
-**Conclusion:** the owner has recorded D1-b, D2-a, D3-a, D4-a and D5-a in §9. Direction and evidence-gate choices are recorded; E1–E7 remain open/incomplete, and `DEC-P02-02` remains `OPEN` / `BLOCKED`. These choices do not authorize production adoption or implementation.
+**Conclusion:** the owner has recorded D1-b, D2-a, D3-a, D4-a and D5-a in §9. Direction and evidence-gate choices are recorded; **E1 is `COMPLETE-SCOPED`** (Amendment 1); E2–E7 remain open/incomplete, and `DEC-P02-02` remains `OPEN` / `BLOCKED`. These choices do not authorize production adoption or implementation.
 
 ---
 
@@ -284,7 +284,7 @@ The framework's `DEC-P02-02` question, in every revision to date, is: **which fl
 
 `DEC-P02-02` remains `OPEN` / `BLOCKED` until **all** of the following hold:
 
-1. **Specimen identity decision recorded (D1-b); E1 status remains open/incomplete.** The owner named the separate Smoked Obsidian study as the intended reference. This records the decision but does not close E1 or adopt the exploration for production.
+1. **Specimen identity decision recorded (D1-b); E1 `COMPLETE-SCOPED` as amended 2026-12-02.** The owner named the separate Smoked Obsidian study as the intended reference and supplied attributable acceptance (GitHub account `Tanim-Boss`; see [Evidence Audit](phase-02-e1-e7-evidence-audit.md) §6.1.5). E1 is complete **for specimen identity only**. This does **not** adopt the exploration for production, does **not** satisfy any accessibility requirement, and does **not** close `DEC-P02-02`.
 2. **A complete, accessible contrast specification exists (E2–E7 minimum).** Layer-by-layer values for every state, a text-contrast method that resolves layered surfaces, and boundary evidence per surface tier. E8–E16 are scheduled under `DEC-P02-08` at implementation time.
 3. **Owner-approved D1–D5 choices are recorded** in §9 and mirrored into the [Owner Decision Pack](phase-02-owner-decision-pack.md); this is not production approval and does not close any evidence item.
 4. **`DEC-P02-01` re-sign remains separate and outstanding.** Selecting a treatment for `DEC-P02-02` does not re-sign Foundations.
@@ -297,7 +297,7 @@ Button labels in the merged artifact are 15 px/600, 13 px/550 and 12 px — all 
 
 | #   | Evidence item                              | What must be produced                                                                                                                                                                     | Criterion (WCAG 2.2 AA)                                              | Status today                                              |
 | --- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------- |
-| E1  | Specimen identity                          | Owner statement names `explorations/phase-02-smoked-obsidian-monochrome-study.html` as the intended study reference, distinct from V3; no production adoption implied. | Prerequisite — not a WCAG criterion | **Unresolved** (D1-b recorded; not marked complete) |
+| E1  | Specimen identity                          | Owner statement names `explorations/phase-02-smoked-obsidian-monochrome-study.html` as the intended study reference, distinct from V3; no production adoption implied. | Prerequisite — not a WCAG criterion | **`COMPLETE-SCOPED`** (Amendment 1, 2026-12-02 — attributable acceptance by GitHub account `Tanim-Boss`, scope-limited; [Evidence Audit](phase-02-e1-e7-evidence-audit.md) §6.1.5). E2–E7 unaffected. |
 | E2  | Complete layer specification               | Candidate literals exist in the separate study for base, rim/border, inset layers, glow, shadow, label/icon and states; a complete owner-approved specification for real screens/surface tiers is still required. | Specification completeness | **Not available** (candidate values are not an approved complete production specification) |
 | E3  | Text contrast over the composited surface  | The separate study provides reproducible proposed-CSS calculations for exact English/Bangla labels and long-label stress copy; rendered-state review and owner acceptance remain required. | SC 1.4.3 — **≥ 4.5:1** for normal text, worst case | **Not available** (study reports 43 axe nodes incomplete; arithmetic is not conformance) |
 | E4  | Non-text component boundary                | The separate study calculates candidate border ratios against the four named opaque tiers; rendered boundaries in actual layouts and contexts remain required. | SC 1.4.11 — **≥ 3.0:1** for the visual information required to identify the component and its states | **Not available** (candidate arithmetic only; no rendered-layout verification) |
@@ -320,7 +320,7 @@ Button labels in the merged artifact are 15 px/600, 13 px/550 and 12 px — all 
 
 ## 9. Owner decision record (D1–D5 recorded; evidence and production approval remain pending)
 
-> The owner approved the five choices below in the current conversation; they are recorded for `DEC-P02-02` only and mirrored in the [Owner Decision Pack](phase-02-owner-decision-pack.md). These choices do not complete E1–E7, close `DEC-P02-02`, re-sign `DEC-P02-01`, approve the study for production, or authorize implementation. The study remains exploratory evidence only.
+> The owner approved the five choices below in the current conversation; they are recorded for `DEC-P02-02` only and mirrored in the [Owner Decision Pack](phase-02-owner-decision-pack.md). These choices do not complete E2–E7, close `DEC-P02-02`, re-sign `DEC-P02-01`, approve the study for production, or authorize implementation. The study remains exploratory evidence only. **E1 was separately closed `COMPLETE-SCOPED` by Amendment 1 (GitHub account `Tanim-Boss`, 2026-12-02) — specimen identity only.**
 
 ```markdown
 ### DEC-P02-02 — Dark Primary Button — OWNER DECISION (2026-12-02 revised direction)
@@ -350,7 +350,7 @@ D5 — Supersession confirmation (see §6)
 
 Decision date: 2026-12-02 (current conversation; no owner name or signature reference supplied)
 Owner name: ______________________    Signature/approval reference: ______________________
-Scope acknowledged: these recorded choices resolve D1–D5 for `DEC-P02-02` only. `DEC-P02-01` still requires a separate Foundations re-sign. E1–E7 remain open/incomplete; `DEC-P02-02` remains `OPEN` / `BLOCKED`. No production implementation, token, CSS, component, or design-system change is authorized by these choices.
+Scope acknowledged: these recorded choices resolve D1–D5 for `DEC-P02-02` only. `DEC-P02-01` still requires a separate Foundations re-sign. E1 is `COMPLETE-SCOPED` (Amendment 1 — specimen identity only); E2–E7 remain open/incomplete; `DEC-P02-02` remains `OPEN` / `BLOCKED`. No production implementation, token, CSS, component, or design-system change is authorized by these choices.
 ```
 
 The checked boxes record owner-approved direction/evidence-gate choices **for `DEC-P02-02` only** and are mirrored into the Owner Decision Pack. They do not close the decision or authorize implementation; the `BLOCKED (do not ship)` markers remain exactly as they are.
@@ -365,8 +365,8 @@ The checked boxes record owner-approved direction/evidence-gate choices **for `D
 - No production implementation, tokens, CSS, components, Figma edits, database changes or deployment.
 - **No specimen created, recreated, renamed, restyled or edited by this change.** The D1-b-selected Smoked Obsidian artifact remains an exploration; the merged V3 artifact is a distinct, unchanged file (blob `a5fd7fe0455dfa7048f608b4f6729b0ed5232bf9`).
 - **No claim that either study has passed complete contrast verification** (§4.4 and §8.2).
-- D1–D5 owner choices are recorded; no evidence item is closed. `DEC-P02-01` and `DEC-P02-02` governance statuses remain unchanged. The `BLOCKED (do not ship)` markers remain verbatim.
-- One branch, one PR for the decision-recording change: documentation merged into `main` via PR #47 (merge commit `8a5b10fa73b5535fccd50db2e24d73a4e700ee92`, merged 2026-12-02). This is a documentation merge only: D1–D5 remain owner-approved direction/evidence-gate choices, E1–E7 remain open/incomplete, and no production approval or implementation authorization is granted.
+- D1–D5 owner choices are recorded. **Amendment 1 (2026-12-02) closed E1 only** — specimen identity, on attributable owner acceptance (GitHub account `Tanim-Boss`); E2–E7 remain open/incomplete. `DEC-P02-01` and `DEC-P02-02` governance statuses remain unchanged. The `BLOCKED (do not ship)` markers remain verbatim.
+- One branch, one PR for the decision-recording change: documentation merged into `main` via PR #47 (merge commit `8a5b10fa73b5535fccd50db2e24d73a4e700ee92`, merged 2026-12-02). This is a documentation merge only: D1–D5 remain owner-approved direction/evidence-gate choices, **E1 is `COMPLETE-SCOPED` (Amendment 1)**, E2–E7 remain open/incomplete, and no production approval or implementation authorization is granted.
 
 **Non-goals / explicitly out of scope:** implementing or prototyping any treatment; inventing hover/pressed/loading colour values; re-opening `DEC-P02-09`; changing `DEC-P02-10`'s authorized direction; any `OD-*` decision; Phase 02 Figma deliverables; any font or asset; any change to the V3 artifact.
 
@@ -406,4 +406,4 @@ The checked boxes record owner-approved direction/evidence-gate choices **for `D
 
 ---
 
-*End of brief. Owner-approved D1-b, D2-a, D3-a, D4-a and D5-a are recorded, but `DEC-P02-02` remains `OPEN` / `BLOCKED`; `DEC-P02-01` remains `OPEN`; E1–E7 remain open/incomplete. The Smoked Obsidian study is not production-approved, no complete contrast verification is claimed, and no production implementation is authorized.*
+*End of brief. Owner-approved D1-b, D2-a, D3-a, D4-a and D5-a are recorded; **E1 is `COMPLETE-SCOPED`** on attributable owner acceptance (GitHub account `Tanim-Boss`, 2026-12-02, specimen identity only). `DEC-P02-02` remains `OPEN` / `BLOCKED`; `DEC-P02-01` remains `OPEN`; **E2–E7 remain open/incomplete**. The Smoked Obsidian study is not production-approved, no complete contrast verification is claimed, and no production implementation is authorized.*
