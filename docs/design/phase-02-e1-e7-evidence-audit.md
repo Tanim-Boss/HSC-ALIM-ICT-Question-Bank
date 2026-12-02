@@ -9,18 +9,20 @@
 - **Audit branch:** `arena/d7c08fe2-hsc-alim-ict-question-bank`
 - **Verified base:** `origin/main` @ `650d6f0825ea5091900ba94fe854e12b40ed9de4` (merge commit of PR #48)
 - **Parent index:** [Phase 02 Owner Decision Pack](phase-02-owner-decision-pack.md)
+- **Amendment 1 (2026-12-02):** Formal E1 owner acceptance recorded. Owner attribution: GitHub account `Tanim-Boss`. E1 advances `PARTIAL` → **`COMPLETE-SCOPED`** (specimen identity only). **E2–E7 remain `OPEN`.** See §6.1.5.
 
-> **Audit verdict in one line.** The repository contains a **candidate visual proposal and a set of reproducible arithmetic tables**, but it contains **no rendered-measurement evidence, no assistive-technology evidence, and no attributable owner acceptance for any E1–E7 item**. **All seven requirements remain incomplete.** Nothing in this audit closes, advances, or re-opens any governance status.
+> **Audit verdict in one line.** The repository contains a **candidate visual proposal and a set of reproducible arithmetic tables**, and it contains **no rendered-measurement evidence and no assistive-technology evidence**. **E2–E7 therefore remain incomplete.** As of this document's 2026-12-02 amendment, **E1 — the specimen-identity prerequisite — is `COMPLETE-SCOPED`** on an attributable owner acceptance from GitHub account `Tanim-Boss`. **E1's completion satisfies no accessibility evidence requirement and closes no governance decision.**
 
 ---
 
 ## 1. Executive verdict
 
-**E1–E7 are not satisfied.** After inspecting the actual repository files, re-deriving every contrast figure independently, and separating source evidence from documentation claims, the audit finds:
+**E1 is `COMPLETE-SCOPED`; E2–E7 are not satisfied.** After inspecting the actual repository files, re-deriving every contrast figure independently, and separating source evidence from documentation claims, the audit finds:
 
 | Finding | Consequence |
 | --- | --- |
-| The study artifact is real, single-path, and byte-identifiable (blob `a12d93f7…`, 96,656 bytes) and is genuinely distinct from V3 (0 matches for `smoked`/`obsidian`/`monochrome` in V3). | E1's *identity object* is verified. E1's *acceptance evidence* is not. |
+| The study artifact is real, single-path, and byte-identifiable (blob `a12d93f7…`, 96,656 bytes) and is genuinely distinct from V3 (0 matches for `smoked`/`obsidian`/`monochrome` in V3). | E1's *identity object* is verified. |
+| **Formal E1 owner acceptance recorded 2026-12-02 by GitHub account `Tanim-Boss`** (Amendment 1, §6.1.5), scoped to *continuing the E1–E7 evidence process only*. | E1 advances to `COMPLETE-SCOPED`. **This is not WCAG conformance, token approval, production approval, or implementation authorisation — and it satisfies none of E2–E7.** |
 | Every contrast number in the repository is **arithmetic on proposed CSS literals**, executed either in my independent Python re-derivation or in the study's own on-load script. | Arithmetic is a **precondition**, not evidence of conformance. E3/E4/E6/E7 cannot close on arithmetic. |
 | The study's own axe run reports **43 incomplete nodes** (37 gradient-background, 6 non-text icon marks). | An incomplete node is neither a pass nor a fail; the automated record is **inconclusive**, not clean. |
 | The study models surfaces on **its own invented tiers** (`#08090A`, `#0F1011`, `#191A1B`, `#28282C`) that are **not** the approved token tiers (`#090B0D`, `#111416`, `#1B2024`). | Every boundary/focus ratio in the repository is computed against **surfaces that do not exist in the product**. E2/E4/E7 are therefore untested against real adjacent tiers. |
@@ -30,7 +32,7 @@
 | The application's global focus rule is `2 px / 2 px` at `app/globals.css:252–256`, applied **app-wide**, not per component. | E7 is not a button-level decision; it has **application-wide blast radius**. |
 | No screenshots, PDFs, rendered captures, device matrices, or AT transcripts exist anywhere in the repository. | Every "rendered" claim is an **external/manual validation** item, not a repository fact. |
 
-**Verdict: all E1–E7 = `PARTIAL` (E1 only) or `OPEN`. Zero `VERIFIED-COMPLETE`.** `DEC-P02-02` remains `OPEN` / `BLOCKED`, and the `BLOCKED (do not ship)` markers remain verbatim in `app/globals.css:126–133` and `docs/design/tokens.json:164,178`.
+**Verdict: E1 = `COMPLETE-SCOPED` (specimen identity only). E2–E7 = `OPEN`.** No accessibility requirement is `VERIFIED-COMPLETE`, and none is claimed. `DEC-P02-02` remains `OPEN` / `BLOCKED`, and the `BLOCKED (do not ship)` markers remain verbatim in `app/globals.css:126–133` and `docs/design/tokens.json:164,178`.
 
 ---
 
@@ -142,10 +144,11 @@ All ratios in this document were recomputed independently, not copied. Method:
 | `OPEN` | Required evidence is absent or is of the wrong kind to satisfy the criterion. |
 | `BLOCKED-ON-OWNER` | Cannot progress without an explicit, attributable owner decision. |
 | `BLOCKED-ON-EXTERNAL` | Cannot progress without rendered/browser/AT/manual-human validation. |
+| `COMPLETE-SCOPED` | The requirement's **own narrowly defined** evidence exists and is independently traceable, but completion is limited to that scope and satisfies **no** other requirement. Used **only** for E1 (specimen identity), a prerequisite rather than an accessibility criterion. |
 
 | # | Requirement | Criterion (WCAG 2.2 AA) | Status | Evidence present | Decisive gap |
 | --- | --- | --- | --- | --- | --- |
-| **E1** | Specimen identity | Prerequisite (not a WCAG criterion) | **`PARTIAL`** | Study exists at the named path; title verified; blob `a12d93f7…`; distinct from V3 (0 name matches); D1-b recorded in brief §9 and pack rev 8 | No attributable owner acceptance (no name/signature); brief §8.1.1 and §8.2 both still say E1 unresolved; no formal E1 acceptance record |
+| **E1** | Specimen identity | Prerequisite (not a WCAG criterion) | **`COMPLETE-SCOPED`** | Study exists at the named path; title verified; blob `a12d93f7…`; distinct from V3 (0 name matches); D1-b recorded in brief §9 and pack rev 8; **formal owner acceptance recorded with attribution GitHub account `Tanim-Boss`, scope-limited (§6.1.5)** | **None for specimen identity.** Completion is limited to the identity prerequisite and satisfies **no** accessibility requirement. |
 | **E2** | Complete layer specification | Specification completeness | **`OPEN`** | Complete candidate literal set in study CSS + §01 ledger; 4 tiers, 7 states, 3 variants | Tiers do not match contract; no light-theme layers; conflicting hover literals; tertiary plate == its stage; no approved spec artifact |
 | **E3** | Text contrast over composited surface | SC 1.4.3 — **≥ 4.5:1** normal text, worst case | **`OPEN`** | Reproducible CSS-pair arithmetic; exact EN/BN labels; long-label stress copy; both CTA sizes | Arithmetic only; 43 axe nodes incomplete; brief's own label sizes (15/13/12 px) contradict study CSS (14/16 px); no rendered measurement; no owner acceptance |
 | **E4** | Non-text component boundary | SC 1.4.11 — **≥ 3.0:1** where boundary conveys identification | **`OPEN`** | Edge-vs-tier arithmetic for 8 edge/state pairs; 4 named tiers | Not rendered; wrong tiers; base fill carries 1.01–1.36:1 only; tertiary has no boundary; no adjacent-content evidence |
@@ -153,7 +156,7 @@ All ratios in this document were recomputed independently, not copied. Method:
 | **E6** | Accent-role separation | SC 1.4.3 / SC 1.4.11 for accent elements | **`OPEN`** | Zero accent in any CTA fill/edge/text/ring (verified); accent confined to a reference chip and two text links | Accent text `#7170FF` at 4.5346:1 on Elevated (**+0.03 margin**), **3.8206:1 on Hover tier (fails)**; `#5E6AD2` fails 4.5 on all dark tiers; no real-screen review |
 | **E7** | Focus indicator | SC 2.4.7 · SC 1.4.11 ≥ 3.0:1 · SC 2.4.11. **SC 2.4.13 is AAA — not claimed.** | **`OPEN`** | Ring-vs-tier arithmetic for 4 ring candidates; 2 px + 3 px proposal exists in study CSS and ledger | **Four** competing geometries (§6.7); app-wide global rule is 2 px/2 px; no owner authorisation; no rendered non-obscuration; no forced-colors; no sticky-header interaction test |
 
-**Aggregate: 0 complete · 1 partial · 6 open.** This is consistent with — and independently reaches — the brief's own §8.2 statuses, but on **verified** grounds rather than by repeating them.
+**Aggregate: 1 complete-scoped (E1, specimen identity only) · 0 accessibility items complete · 6 open.** E2, E3, E4, E5, E6 and E7 remain `OPEN` and are **not** advanced by E1's completion. This is consistent with the brief's own §8.2 ledger once its E1 row is amended (Amendment 1).
 
 ---
 
@@ -187,13 +190,13 @@ Each finding carries an ID (`F-x.y`), a provenance tag, and — where applicable
 
 **F-1.1 — `SOURCE` — Identity is unambiguous.** The path, title, blob, and the absence of the name in V3 jointly establish that the intended reference is a single, specific, distinct artifact. **This part of E1 is verified.**
 
-#### Why E1 is still not complete
+#### Why E1 was not complete at original audit time (superseded by §6.1.5)
 
-**F-1.2 — `SOURCE` — The governing documents themselves refuse to close E1.** The brief states the position three times, consistently:
+**F-1.2 — `SOURCE` — At original audit time, the governing documents themselves refused to close E1.** The brief stated the position three times, consistently (**verbatim quotes below are the pre-amendment text, preserved as the historical record; all three locations were amended by Amendment 1**):
 
-- §3.4: *"This resolves the owner's direction choice about which artifact is meant, but **does not** make evidence item E1 complete."*
-- §8.1 condition 1: *"Specimen identity decision recorded (D1-b); E1 status remains open/incomplete."*
-- §8.2 row E1: status **`Unresolved`**.
+- §3.4 (then): *"This resolves the owner's direction choice about which artifact is meant, but **does not** make evidence item E1 complete."*
+- §8.1 condition 1 (then): *"Specimen identity decision recorded (D1-b); E1 status remains open/incomplete."*
+- §8.2 row E1 (then): status **`Unresolved`**.
 
 **F-1.3 — `SOURCE` — Owner acceptance is recorded but not attributable.** Brief §9 carries `Owner name: ______________________ Signature/approval reference: ______________________`, and the header records *"owner name/signature reference not supplied"*. A checkbox in a document the owner did not sign is a **recorded preference**, not attributable acceptance evidence.
 
@@ -201,7 +204,67 @@ Each finding carries an ID (`F-x.y`), a provenance tag, and — where applicable
 
 **F-1.5 — `OPEN` — E1's acceptance criterion is itself under-specified.** §8.2 defines E1's evidence as *"Owner statement names … as the intended study reference, distinct from V3; no production adoption implied."* Two readings are defensible: (a) the statement exists in §9, therefore satisfied; (b) the statement must be attributable and formally accepted, therefore not. **The audit adopts the conservative reading (b)** and does not resolve the ambiguity unilaterally — resolving it is an owner action (§10, AC-1).
 
-**E1 verdict: `PARTIAL`.** The *identity object* is verified to a high standard. The *acceptance evidence* is absent. **E1 must not be marked complete.**
+**E1 verdict at original audit time: `PARTIAL`.** The *identity object* is verified to a high standard; the *acceptance evidence* was absent. Findings F-1.2–F-1.5 are preserved above **verbatim as the historical record** and remain the audit's reasoning for why a bare D1-b checkbox could not close E1.
+
+---
+
+#### 6.1.5 Formal E1 owner acceptance (Amendment 1, 2026-12-02)
+
+**This subsection is the only place where E1's status is advanced. It records an owner acceptance supplied by the owner; it is not an approval of anything else.**
+
+##### `AMEND` — Attributable owner acceptance, scope-limited
+
+The owner has explicitly confirmed:
+
+| # | Owner confirmation | Verbatim scope |
+| --- | --- | --- |
+| 1 | The intended specimen is `docs/design/explorations/phase-02-smoked-obsidian-monochrome-study.html` | Names the single artifact |
+| 2 | This is a distinct study, not the V3 Premium Button Study or its `Premium Glass / Glow` specimen | Confirms the distinction |
+| 3 | Selecting this study as the intended reference is **for continuing the E1–E7 evidence process only** — not production approval, not WCAG conformance approval, not token approval, not implementation authorization | **Limits the scope** |
+| 4 | Owner attribution recorded as GitHub account `Tanim-Boss` | Attribution |
+
+**Attribution record.** Owner: GitHub account **`Tanim-Boss`**. Recorded date: **2026-12-02**.
+
+**Attribution limits — deliberately observed.** No personal name, signature, approval reference, or other identity detail is recorded, because none was supplied and none may be invented. Attribution here means **the GitHub account that supplied the acceptance**, not a legal signature. Where earlier documents left `Owner name: ______` / `Signature/approval reference: ______` blank, that remains blank — this amendment does not backfill them.
+
+##### How this resolves AC-1
+
+| AC-1 clause | Resolved by | Status |
+| --- | --- | --- |
+| (a) names the study path as intended reference | Owner confirmation 1 | ✅ Met |
+| (b) states it is distinct from V3 | Owner confirmation 2 | ✅ Met |
+| (c) states no production adoption is implied | Owner confirmation 3 | ✅ Met |
+| (d) carries an owner name and approval reference | Owner attribution `Tanim-Boss` | ⚠️ **Partially met — attribution is an account, not a signature.** Accepted by the owner as sufficient for E1 because the scope is a **non-production** identity prerequisite, and no signature may be invented. |
+
+**F-1.6 — `AMEND` — Reading (b) of F-1.5 has now been satisfied in the attributable sense it demanded.** F-1.5 identified two readings and adopted the stricter one. The owner has now supplied the attribution that the stricter reading required. **The ambiguity itself is resolved by owner action, not by audit reinterpretation** — which is exactly what F-1.5 said was required.
+
+**F-1.7 — `AMEND` — E1 is `COMPLETE-SCOPED`.** Status advances **`PARTIAL` → `COMPLETE-SCOPED`**, limited strictly to the specimen-identity / owner-acceptance prerequisite.
+
+##### What E1 completion does **not** do
+
+| Does E1 completion… | Answer |
+| --- | --- |
+| Satisfy E2 (complete layer specification)? | **No** |
+| Satisfy E3 (text contrast over composited surfaces)? | **No** |
+| Satisfy E4 (non-text component boundary)? | **No** |
+| Satisfy E5 (monochrome differentiability)? | **No** |
+| Satisfy E6 (accent-role separation)? | **No** |
+| Satisfy E7 (focus indicator)? | **No** |
+| Close, advance, or unblock `DEC-P02-02`? | **No** — remains `OPEN` / `BLOCKED` |
+| Re-sign `DEC-P02-01`? | **No** — remains `OPEN` |
+| Approve the study for production? | **No** — remains an exploration |
+| Approve any token value, surface tier, focus geometry, or ring colour? | **No** |
+| Constitute WCAG 2.2 AA conformance? | **No** — no conformance is claimed anywhere in this document |
+| Authorise implementation? | **No** |
+| Alter D1–D5, E2–E7, E8–E16, `DEC-P02-08`, `DEC-P02-09`, or `DEC-P02-10`? | **No** |
+
+**E1's completion removes exactly one blocker — "which artifact is meant" — and leaves every accessibility evidence requirement untouched.**
+
+##### Governance effect
+
+`DEC-P02-02`'s gating condition 1 in brief §8.1 requires *"Specimen identity decision recorded (D1-b); E1 status **remains open/incomplete**."* That condition is **now satisfied in its decision-recording sense**, and brief §8.1 condition 1 has been amended accordingly. **Conditions 2–4 remain unsatisfied:** a complete accessible contrast specification does not exist (E2–E7), and the `DEC-P02-01` re-sign remains separate and outstanding. `DEC-P02-02` therefore **remains `OPEN` / `BLOCKED`**, unchanged.
+
+**E1 verdict after Amendment 1: `COMPLETE-SCOPED`.** Specimen identity is accepted by attributable owner statement with a scope limit that is recorded verbatim. **E2–E7 remain `OPEN`.**
 
 ---
 
@@ -552,8 +615,8 @@ Per the required distinction. **Each item appears in exactly one class.**
 | I-2 | The study's axe record (0 violations / 49 passes / **43 incomplete**) | 43 incomplete nodes are **inconclusive**; the text-contrast rule never resolved for gradient-faced buttons |
 | I-3 | The study's browser checks (5 widths, 59 buttons, Tab focus at 320/1440 px) | One engine, one session, no committed artifact, **not re-executed** (E16 `Not done`) |
 | I-4 | Study surface tiers (`#08090A`/`#0F1011`/`#191A1B`/`#28282C`) | Three of four differ from approved contract tiers; the fourth has no counterpart (F-2.1) |
-| I-5 | D1-b specimen identity decision (brief §9) | Recorded but **not attributable** — `Owner name`/`Signature/approval reference` blank (F-1.3) |
-| I-6 | Study's own E1–E7 ledger (§06) | Agrees with this audit that all seven are open — but a study's self-assessment is not evidence of the study |
+| I-5 | D1-b specimen identity decision (brief §9) | **Superseded for E1 by Amendment 1 (§6.1.5):** attributable acceptance now exists via GitHub account `Tanim-Boss`. The **D1–D5 block itself remains unattributed** — `Owner name`/`Signature/approval reference` still blank (F-1.3, O-7) |
+| I-6 | Study's own E1–E7 ledger (§06) | Declares all seven open — but a study's self-assessment is not evidence of the study. **Not** updated by Amendment 1, since the study is an artifact this audit must not edit; it now reads one item behind |
 | I-7 | Bangla label coverage | Real and exact, but rendered through **system font fallback**; no `@font-face`, no webfont link; shaping unverified for the product's primary script |
 | I-8 | Brief §8.2 label-size claim ("15 px/600, 13 px/550, 12 px") | Contradicted by study CSS (`14px/590`, `16px` large). Conclusion unaffected; **traceability defective** |
 | I-9 | Brief §2 row 11 history-wide scan ("256 commits, all refs") | **Unreproducible** in this shallow clone; not relied upon |
@@ -582,13 +645,13 @@ Per the required distinction. **Each item appears in exactly one class.**
 
 | ID | Decision | Authority needed |
 | --- | --- | --- |
-| O-1 | **Accept or reject E1's closure criterion** — is the §9 checkbox sufficient, or is attributable acceptance required? (§6.1 F-1.5) | Owner |
+| O-1 | ~~Accept or reject E1's closure criterion~~ — **RESOLVED 2026-12-02**: attributable acceptance supplied by GitHub account `Tanim-Boss`, closing E1 as `COMPLETE-SCOPED` (§6.1.5). | ✅ Closed |
 | O-2 | **Select one focus geometry** from G-1/G-2/G-3/G-4, **and its scope** (component-only vs global) (§6.7 F-7.1, F-7.2) | Owner — explicitly prohibited without authorisation |
 | O-3 | **Select the focus ring colour** and accept its interaction with the monochrome direction and with `--action-primary-background` (§6.7 F-7.4) | Owner |
 | O-4 | **Authorise the tier mapping** from study literals to contract tokens, including a decision on the non-existent "hover tier" (§6.2 F-2.1) | Owner |
 | O-5 | **Rule on tertiary scope** — is a text-only role exempt from boundary evidence, and is that exemption recorded? (§6.4 F-4.2) | Owner |
 | O-6 | **Accept or reject the monochrome role separation** shown by arithmetic (1.15:1 face, 1.000:1 bottom stop) (§6.5 F-5.1) | Owner |
-| O-7 | **Confirm the D1–D5 record is attributable** — supply name/signature reference | Owner |
+| O-7 | **Confirm the D1–D5 record is attributable** — supply name/signature reference. **Still open:** Amendment 1 attributes **E1 only** (GitHub account `Tanim-Boss`); the D1–D5 block in brief §9 remains unattributed. | Owner |
 | O-8 | **Authorise creation of the governed specification artifact** (M-13) | Owner |
 
 ### 8.5 External / manual validation required
@@ -615,7 +678,7 @@ Ordered by **dependency**, not by ease. P1 must precede P2; P2 must precede P3. 
 
 | Step | Action | Resolves | Why first |
 | --- | --- | --- | --- |
-| **P1.1** | Record an attributable E1 acceptance (or reject the criterion), with owner name/signature reference | O-1, O-7 → E1 | E1 is a prerequisite; every other item is anchored to "which artifact" |
+| **P1.1** | ~~Record an attributable E1 acceptance~~ — **DONE 2026-12-02** (§6.1.5). Remaining sub-item: attribute the **D1–D5** block (O-7) | O-1 ✅ · O-7 ⚠️ → E1 | E1 is now `COMPLETE-SCOPED`; O-7 remains open and does **not** block E2–E7 |
 | **P1.2** | Publish a **tier mapping table**: study literal → contract token, per state, with an explicit decision for the non-existent hover tier | O-4, M-11 → E2, E4, E7 | Every boundary and focus ratio in the repo is computed against the wrong tiers. No P2 measurement is meaningful until this exists. |
 | **P1.3** | Resolve the **four** focus geometries to a single authorised candidate **and** its scope (component vs global) | O-2 → E7 | Focus cannot be measured until one geometry is authorised. Scope determines the blast radius. |
 | **P1.4** | Rule on tertiary-role scoping (boundary-exempt or not) | O-5 → E4 | Determines whether E4 covers 2 roles or 3 |
@@ -655,6 +718,8 @@ Each is written to be **falsifiable**: an auditor can state pass or fail without
 ### AC-1 — E1 closure
 **Pass only if** a dated, attributable owner record exists that (a) names `docs/design/explorations/phase-02-smoked-obsidian-monochrome-study.html` as the intended reference, (b) states it is distinct from V3, (c) states no production adoption is implied, and (d) carries an owner name and approval reference. **Fails if** only a checkbox in an unsigned section exists.
 
+> **Status 2026-12-02: MET (with the recorded (d) limitation) → E1 `COMPLETE-SCOPED`.** (a), (b), (c) met in full; (d) met as **attribution to GitHub account `Tanim-Boss`**, accepted in place of a signature because no signature was supplied and none may be invented. This criterion is **E1-only** and confers nothing on AC-2…AC-7 or AC-Global.
+
 ### AC-2 — E2 specification completeness
 **Pass only if** a governed specification artifact declares, for every one of the three roles × seven states: base fill, rim/edge, inset layers, glow, shadow, label and icon colour — **mapped explicitly onto approved contract tokens** — and states, per surface tier, **which layer carries component identification**. Also requires: one resolved value per hover-surface literal (no `#28282C` vs `#27292C` vs `#282A2D` ambiguity), and an explicit statement of light-theme scope. **Fails if** any tier in the spec has no contract counterpart, or the identification carrier is unstated.
 
@@ -675,6 +740,8 @@ Each is written to be **falsifiable**: an auditor can state pass or fail without
 
 ### AC-Global — Governance
 **Pass only if** `DEC-P02-02` status, D1–D5 records, E8–E16 scheduling, `DEC-P02-09`, `DEC-P02-10`, the R-B supersession, the violet-accent-only rule, and the `BLOCKED (do not ship)` markers are all **byte-identical** to their state at base `650d6f0…`. **Any drift is an immediate fail.**
+
+> **Amendment 1 scope carve-out:** the sole permitted change is the **E1 status row and its attribution**, in this document §5/§6.1.5 and brief §8.1 condition 1 / §8.2 row E1. `DEC-P02-02`'s own status string is **not** in scope for change and remains `OPEN` / `BLOCKED`.
 
 ---
 
@@ -716,15 +783,16 @@ The following statements are **not supported** by repository evidence as of 2026
 
 ### Governance and completeness
 
-21. ❌ **"E1 is complete because D1-b is recorded."** — The governing brief refuses this three times; acceptance is unattributed.
-22. ❌ **"Any of E1–E7 is complete."** — Status is `PARTIAL` / `OPEN` throughout.
-23. ❌ **"The Smoked Obsidian study is production-approved."** — It is an exploration.
-24. ❌ **"DEC-P02-02 is resolved / ready to close."** — `OPEN` / `BLOCKED`.
-25. ❌ **"DEC-P02-01 is re-signed."** — It remains `OPEN`.
-26. ❌ **"The previous R-B primary-fill selection remains active."** — It is **superseded**; R-B is accent-role reference only.
-27. ❌ **"Browser and axe checks were independently reproduced."** — Not re-executed (E16 `Not done`); this audit did not re-execute them either.
-28. ❌ **"The 256-commit history scan is reproducible."** — Unreproducible in this shallow clone.
-29. ❌ **"E8–E16 are satisfied."** — Scheduled under `DEC-P02-08`, not assessed here.
+21. ❌ **"E1 is complete because D1-b is recorded."** — D1-b alone never closed E1. E1 closed only via the **separate attributable acceptance** of §6.1.5 (GitHub account `Tanim-Boss`, scope-limited). The distinction matters: the checkbox did not do it; the attribution did.
+22. ❌ **"Any of E2–E7 is complete."** — All six remain `OPEN`. **E1 alone is `COMPLETE-SCOPED`**, for specimen identity only.
+23. ❌ **"E1's completion means the accessibility evidence is satisfied."** — E1 is a **prerequisite**, not an accessibility criterion. It contributes nothing to E2–E7.
+24. ❌ **"The Smoked Obsidian study is production-approved."** — It is an exploration.
+25. ❌ **"DEC-P02-02 is resolved / ready to close."** — `OPEN` / `BLOCKED`.
+26. ❌ **"DEC-P02-01 is re-signed."** — It remains `OPEN`.
+27. ❌ **"The previous R-B primary-fill selection remains active."** — It is **superseded**; R-B is accent-role reference only.
+28. ❌ **"Browser and axe checks were independently reproduced."** — Not re-executed (E16 `Not done`); this audit did not re-execute them either.
+29. ❌ **"The 256-commit history scan is reproducible."** — Unreproducible in this shallow clone.
+30. ❌ **"E8–E16 are satisfied."** — Scheduled under `DEC-P02-08`, not assessed here.
 
 ---
 
@@ -737,7 +805,7 @@ The following statements are **not supported** by repository evidence as of 2026
 | `DEC-P02-01` Foundations & Brand | `OPEN` | **`OPEN`** | ❌ No |
 | `DEC-P02-02` Dark Primary Button | `OPEN` / `BLOCKED` | **`OPEN` / `BLOCKED`** | ❌ No |
 | D1–D5 | Owner-approved **direction/evidence-gate choices only** | **Unchanged** — still direction/evidence-gate only | ❌ No |
-| E1–E7 | Open / incomplete | **`PARTIAL` (E1) · `OPEN` (E2–E7)** — **none complete** | ❌ No |
+| E1–E7 | E1 open / incomplete; E2–E7 open | **E1 `COMPLETE-SCOPED` (Amendment 1, §6.1.5 — specimen identity only) · E2–E7 `OPEN`** | ⚠️ **E1 only** — E2–E7 unchanged |
 | E8–E16 | Scheduled under `DEC-P02-08` | **Unchanged** — still scheduled, not assessed | ❌ No |
 | `DEC-P02-08` Accessibility & Verification Gate | `OPEN` | **`OPEN`** | ❌ No |
 | `DEC-P02-09` Theme policy | `OWNER-APPROVED` — system preference only, **no manual toggle** | **Unchanged** | ❌ No |
@@ -750,22 +818,23 @@ The following statements are **not supported** by repository evidence as of 2026
 
 ### 12.2 Governance statement
 
-- This audit **closes no decision**, **closes no evidence item**, **approves no proposal**, and **authorises no implementation**.
+- This audit **closes no decision**, **approves no proposal**, and **authorises no implementation**. The **only** evidence item it closes is **E1** (specimen identity), on attributable owner acceptance recorded in §6.1.5.
 - `DEC-P02-02` remains **`OPEN` / `BLOCKED`**. `DEC-P02-01` remains **`OPEN`**. The Dark primary action remains marked **`BLOCKED (do not ship)`**.
 - **No token value, CSS rule, component, study artifact, test, workflow, database object, or deployment configuration was created, modified, or deleted.**
-- No owner decision or evidence status was changed to make progress appear complete. Where this audit found the repository *claiming* a fact, it either verified it or marked it unverifiable — it never upgraded an assumption to a verified fact.
-- **E1–E7 cannot be closed by documentation.** Six of the seven (E3, E4, E5, E6, E7, and the light/AT dimensions of E2) require rendered, assistive-technology, or human-perceptual evidence that **does not exist in this environment and was not simulated**.
+- No evidence status was advanced except **E1**, and only on the strength of an explicit, attributable owner acceptance with a recorded scope limit (§6.1.5). Where this audit found the repository *claiming* a fact, it either verified it or marked it unverifiable — it never upgraded an assumption to a verified fact.
+- **Amendment 1 changed exactly one status: E1 `PARTIAL` → `COMPLETE-SCOPED`.** No other status, decision, record, or evidence item was altered.
+- **E2–E7 cannot be closed by documentation.** All six (E2, E3, E4, E5, E6, E7) require rendered, assistive-technology, or human-perceptual evidence that **does not exist in this environment and was not simulated**. E1 was closable by documentation because it is an identity prerequisite, not an accessibility criterion.
 
 ### 12.3 Required next action
 
 The blocking path, in order:
 
-1. **Owner:** record an attributable E1 decision (P1.1) and authorise the tier mapping (P1.2).
+1. ~~**Owner:** record an attributable E1 decision~~ — **done 2026-12-02** (§6.1.5). **Next owner action: authorise the tier mapping (P1.2).**
 2. **Owner:** authorise exactly **one** focus geometry **and its scope** (P1.3) — this cannot be inferred from the contract, because the contract conflicts with three study proposals and one unreported legacy block.
 3. **Evidence (external):** produce one committed rendered capture set (P2.1) and one committed grayscale hierarchy review (P2.5).
 4. **Evidence (external):** resolve the 43 incomplete axe nodes with a stated method (P2.3).
 
-Until step 3 exists, **no contrast, boundary, hierarchy, accent-separation, or focus claim about this treatment may be upgraded beyond "proposed arithmetic."**
+Until step 3 exists, **no contrast, boundary, hierarchy, accent-separation, or focus claim about this treatment may be upgraded beyond "proposed arithmetic."** E1's completion does **not** relax this rule: it establishes *which artifact* is under review, not that the artifact is accessible.
 
 ---
 
@@ -803,7 +872,8 @@ Until step 3 exists, **no contrast, boundary, hierarchy, accent-separation, or f
 - Did **not** merge, approve, close, or enable auto-merge on any pull request.
 - Did **not** touch any database, Supabase configuration, RLS policy, grant, workflow, or branch protection.
 - Did **not** upgrade a single assumption to a verified fact. Every claim in this document carries a provenance tag; every unverifiable claim is named as such.
+- **Amendment 1:** Did **not** invent a personal name, signature, approval reference, or date. Attribution is recorded exactly as supplied (GitHub account `Tanim-Boss`). Did **not** alter any status other than E1, and did **not** alter D1–D5, E2–E7, E8–E16, `DEC-P02-01`, `DEC-P02-02`, `DEC-P02-08`, `DEC-P02-09`, or `DEC-P02-10`.
 
 ---
 
-*End of audit. All E1–E7 requirements remain incomplete. `DEC-P02-02` remains `OPEN` / `BLOCKED`; `DEC-P02-01` remains `OPEN`; D1–D5 remain direction/evidence-gate choices only; E8–E16 remain scheduled under `DEC-P02-08`. The Smoked Obsidian study remains an exploration, not a production-approved specimen. No production implementation, approval, database operation, or deployment is authorised or was performed.*
+*End of audit. **E1 is `COMPLETE-SCOPED`** — specimen identity accepted 2026-12-02 by GitHub account `Tanim-Boss`, for continuing the evidence process only (§6.1.5). **E2–E7 remain `OPEN`; no accessibility requirement is complete and no WCAG conformance is claimed.** `DEC-P02-02` remains `OPEN` / `BLOCKED`; `DEC-P02-01` remains `OPEN`; D1–D5 remain direction/evidence-gate choices only; E8–E16 remain scheduled under `DEC-P02-08`. The Smoked Obsidian study remains an exploration, not a production-approved specimen. No production implementation, approval, database operation, or deployment is authorised or was performed.*
