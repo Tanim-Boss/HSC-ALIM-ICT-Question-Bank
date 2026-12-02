@@ -1,19 +1,19 @@
 # ICT Atlas — E2 Owner Decision Pack: Complete Layer Specification
 
 **Decision:** `DEC-P02-02` — Dark Primary Button Contrast (Phase 02, Group A; hard WCAG 2.2 AA blocker)
-**Evidence item:** `E2` — Complete layer specification
+**Evidence item:** `E2` — Complete layer specification (**aggregate parent**); independently tracked child evidence items `E2-Dark` and `E2-Light`
 **Artifact status:** **DRAFT — NOT OWNER APPROVED**
-**Decision status:** `DEC-P02-02` remains **`OPEN` / `BLOCKED`**; `E2` remains **`OPEN`**
-**Scope:** Dark theme only, preserving `D2-a`. Light primary treatment remains separately tracked under `DEC-P02-01` / `E14`.
+**Decision status:** `DEC-P02-02` remains **`OPEN` / `BLOCKED`**; `E2`, `E2-Dark`, and `E2-Light` remain **`OPEN`**
+**Scope:** `E2-SCOPE-01` = **B-3** (owner-selected scope decision). `E2-Dark` covers the Dark-theme layer specification and preserves `D2-a`; `E2-Light` covers the Light-theme layer specification and remains coordinated with `DEC-P02-01` / `E14`. The two tracks have independent evidence, review, and completion records; aggregate parent `E2` completes only when both child tracks satisfy their respective acceptance criteria.
 **Repository:** `Tanim-Boss/HSC-ALIM-ICT-Question-Bank`
-**Verified baseline:** `origin/main` @ `7e70303cb6182d2bf4ed14a1857ad13ef34bf6d4` (merge of PR #49)
-**Branch:** `arena/a8a2d444-hsc-alim-ict-question-bank`
+**Verified baseline:** `origin/main` @ `1d4508353e5bac3445ea66e311d9b12a182b0348` (merge of PR #50; prior pack baseline `7e70303` was the merge of PR #49)
+**Branch:** `arena/ba3c86da-hsc-alim-ict-question-bank`
 **Date:** 2026-12-02
 **Prepared by:** Lead design-systems engineering review (decision preparation only; no design authority)
 
 > # **DRAFT — NOT OWNER APPROVED**
 >
-> This pack does **not** select, approve, or authorise any design value, layer, token, component, or theme treatment. Every owner decision in this document is **OPEN**. The candidate specification structure in Part D is a review scaffold with explicit placeholders, not a specification of record. `E2` remains **`OPEN`**; `E1` remains **`COMPLETE-SCOPED`** (specimen identity only); `E3`–`E7` remain **`OPEN`**; `DEC-P02-01` remains **`OPEN`**; `DEC-P02-09` remains **`OWNER-APPROVED`**; `DEC-P02-10` remains **`OWNER-AUTHORIZED`** (direction only); `E8`–`E16` remain under their existing `DEC-P02-08` schedule. `D1`–`D5` are unchanged, including **`D2-a` — Dark theme only**. The `BLOCKED (do not ship)` markers in `app/globals.css:126–133` and `docs/design/tokens.json:164,178` are preserved verbatim. No production implementation, CSS, token, component, Figma, screenshot, database, migration, or deployment change is made or authorised.
+> This pack does **not** select, approve, or authorise any design value, layer, token, component, or theme treatment. Every `E2-D-01`…`E2-D-07` option decision remains **OPEN**; the only owner decision recorded in this pack is the `E2-SCOPE-01` = **B-3** scope decision. The candidate specification structure in Part D is a review scaffold with explicit placeholders, not a specification of record. `E2` (aggregate parent), `E2-Dark`, and `E2-Light` remain **`OPEN`**; `E1` remains **`COMPLETE-SCOPED`** (specimen identity only); `E3`–`E7` remain **`OPEN`**; `DEC-P02-01` remains **`OPEN`**; `DEC-P02-09` remains **`OWNER-APPROVED`**; `DEC-P02-10` remains **`OWNER-AUTHORIZED`** (direction only); `E8`–`E16` remain under their existing `DEC-P02-08` schedule. `D1`–`D5` are unchanged, including **`D2-a` — Dark theme only**. The `BLOCKED (do not ship)` markers in `app/globals.css:126–133` and `docs/design/tokens.json:164,178` are preserved verbatim. No production implementation, CSS, token, component, Figma, screenshot, database, migration, or deployment change is made or authorised.
 
 ---
 
@@ -27,13 +27,15 @@ The [E1–E7 evidence audit](phase-02-e1-e7-evidence-audit.md) §6.2 defines `E2
 
 The audit's acceptance criterion `AC-2` requires a **governed specification artifact** that, for every one of the three roles × seven states, declares base fill, rim/edge, inset layers, glow, shadow, label and icon colour — **mapped explicitly onto approved contract tokens** — and states, per surface tier, **which layer carries component identification**. It also requires one resolved value per hover-surface literal and an explicit statement of Light-theme scope. The audit records `E2` as **`OPEN`** because the study's tiers are not the product's tiers, the identification-carrier rule is unstated, competing hover literals remain unresolved, and no governed specification artifact or Light-theme scope statement exists.
 
+Under `E2-SCOPE-01` = **B-3**, `AC-2` is applied independently to each child track: `AC-2-Dark` for the `DEC-P02-02` Dark artifact and `AC-2-Light` for the Light artifact governed by `DEC-P02-01` / `E14`. Aggregate `E2` completion requires both child acceptance records. This pack records the scope decision only; it completes neither child track nor the parent.
+
 This pack therefore does three things, and only three things:
 
-1. **Part A** reconciles the current study evidence against the current token/contract baseline, item by item, without inventing missing values.
-2. **Part B** isolates the Dark-only versus two-theme scope ambiguity as an explicit owner decision, without altering `D2-a`.
-3. **Parts C and D** prepare the exact owner choices and a placeholder-only candidate specification structure so that a governed artifact can be authored after the owner decides.
+1. **Part A** reconciles the current Dark study evidence against the current token/contract baseline, item by item, without inventing missing values.
+2. **Part B** records the owner-selected resolution of the Dark-only versus two-theme scope ambiguity as **B-3**, without altering `D2-a`.
+3. **Parts C and D** preserve the exact open owner choices and a placeholder-only candidate specification structure so that the governed `E2-Dark` artifact — and, separately, the `E2-Light` artifact — can be authored after the remaining owner decisions.
 
-This pack does **not** close `E2`. It is decision preparation, not the governed specification, not owner approval, and not rendered, assistive-technology, or human-perceptual evidence. The audit's position that `E2`–`E7` cannot be closed by documentation alone is preserved.
+This pack does **not** close `E2`, `E2-Dark`, or `E2-Light`. It is decision preparation, not the governed specification, not owner approval, and not rendered, assistive-technology, or human-perceptual evidence. The audit's position that `E2`–`E7` cannot be closed by documentation alone is preserved.
 
 ### 0.2 Evidence vocabulary
 
@@ -50,8 +52,8 @@ This pack does **not** close `E2`. It is decision preparation, not the governed 
 
 | # | Current source | What this pack takes from it |
 | --- | --- | --- |
-| 1 | [E1–E7 evidence audit](phase-02-e1-e7-evidence-audit.md) | `E2` requirement and `AC-2`; findings `F-2.1`–`F-2.7`; missing evidence `M-11`–`M-13`; owner decisions `O-4`, `O-5`, `O-8`; `E1` `COMPLETE-SCOPED` amendment. |
-| 2 | [Smoked Obsidian · Monochrome decision brief](phase-02-dec-p02-02-smoked-obsidian-monochrome-decision-brief.md) | `D1-b`, **`D2-a`**, `D3-a`, `D4-a`, `D5-a`; `E2`/`E14` ledger rows; §4.5 identification-carrier rationale; `E1`–`E16` schedule. |
+| 1 | [E1–E7 evidence audit](phase-02-e1-e7-evidence-audit.md) | Aggregate `E2` requirement and `AC-2`; child-track acceptance `AC-2-Dark` / `AC-2-Light`; findings `F-2.1`–`F-2.7`; missing evidence `M-11`–`M-13`; owner decisions `O-4`, `O-5`, `O-8`; `E1` `COMPLETE-SCOPED` amendment. |
+| 2 | [Smoked Obsidian · Monochrome decision brief](phase-02-dec-p02-02-smoked-obsidian-monochrome-decision-brief.md) | `D1-b`, **`D2-a`**, `D3-a`, `D4-a`, `D5-a`; `E2` parent / `E2-Dark` / `E14` (`E2-Light` coordination) ledger rows; §4.5 identification-carrier rationale; `E1`–`E16` schedule. |
 | 3 | [Phase 02 owner decision pack](phase-02-owner-decision-pack.md) | Master status index; `DEC-P02-02` `OPEN` / `BLOCKED`; `DEC-P02-01` `OPEN`; `DEC-P02-09` approved; `DEC-P02-10` direction-only. |
 | 4 | [Smoked Obsidian · Monochrome study](explorations/phase-02-smoked-obsidian-monochrome-study.html) | Exact exploratory tier, layer, state, role, focus-face, context, motion, and reduced-motion literals/behaviours. |
 | 5 | [Premium Button Study V3](explorations/phase-02-premium-button-study.html) | Distinct, non-selected reference; its Glass / Ghost / Solid families, Light proposal, 2 px / 4 px focus geometry, and layered-surface evidence limits. Not a source of approved values. |
@@ -64,12 +66,16 @@ Supporting cross-check: [component-architecture.md](component-architecture.md) l
 
 ---
 
-## 1. Governance snapshot — preserved, not changed
+## 1. Governance snapshot — statuses preserved; scope structure recorded
 
-| Item | Current state at baseline `7e70303` | State after this pack |
+| Item | Current state at baseline `1d45083` | State after this pack |
 | --- | --- | --- |
 | `E1` | **`COMPLETE-SCOPED`** — specimen identity only, attributable to GitHub account `Tanim-Boss` (audit Amendment 1) | **Unchanged.** No accessibility or approval scope added. |
-| `E2` | **`OPEN`** | **`OPEN`.** This pack prepares decisions only. |
+| `E2` | **`OPEN`** — aggregate parent | **`OPEN`.** B-3 defines the parent/child model; the parent completes only when both children satisfy their acceptance criteria. |
+| `E2-Dark` | **`OPEN`** — child track formalised by B-3 | **`OPEN`.** Dark-theme layer specification under `DEC-P02-02`, preserving `D2-a`; no evidence completed by this pack. |
+| `E2-Light` | **`OPEN`** — child track formalised by B-3 | **`OPEN`.** Light-theme layer specification under `DEC-P02-01` / `E14`; no Light values, evidence, or acceptance created. |
+| `E2-SCOPE-01` | **`OPEN`** | **DECIDED — B-3** (owner-selected scope decision). No owner name, signature, approval reference, or owner-decision date supplied; none invented. |
+| `E2-D-01`…`E2-D-07` | **`OPEN`** | **`OPEN`.** No option selected or approved. |
 | `E3`–`E7` | **`OPEN`** | **`OPEN`.** No evidence item is advanced. |
 | `DEC-P02-02` | **`OPEN` / `BLOCKED`** | **`OPEN` / `BLOCKED`.** |
 | `DEC-P02-01` | **`OPEN`** | **`OPEN`.** Light primary and Foundations re-sign remain separate. |
@@ -82,9 +88,11 @@ Supporting cross-check: [component-architecture.md](component-architecture.md) l
 
 ---
 
-# Part A — E2 evidence reconciliation
+# Part A — `E2-Dark` evidence reconciliation (Dark child track of aggregate `E2`)
 
 ## A.0 How to read the matrices
+
+**Track scope.** Part A reconciles the Dark study evidence for the `E2-Dark` child track. In Part A, an unqualified `E2` refers to that Dark child-track work unless the aggregate parent is named explicitly. `E2-Light` has no study evidence in this pack and remains separately `OPEN` under `DEC-P02-01` / `E14`; nothing in Part A completes either child track or the parent.
 
 Each row records, in order: **(1)** the current study value/behaviour, **(2)** the existing approved token/contract value where one exists, **(3)** whether they agree, **(4)** whether the value is exploratory or approved, and **(5)** the missing evidence or unresolved owner decision. "No counterpart" is a finding, not an invitation to invent a value.
 
@@ -198,10 +206,10 @@ These are separation figures, not SC 1.4.11 conformance figures. They show why t
 | Language and wrapping | English and Bangla short labels plus long stress labels at 44 px and 56 px minimum heights; `overflow-wrap: anywhere` (lines 1844–1883). | Bengali line-height ≥1.75, scoped Bengali font, no justification; 44 × 44 px targets; mobile inputs ≥16 px (`tokens.json` typography/accessibility; `typography.md`). | Coverage intent agrees. Study CTA line-height is 1.32 and no `@font-face`/webfont is declared; Bangla renders through system fallback. **EXPLORATORY**. | **OPEN — E2-D-07.** Reconcile CTA metrics with Bengali line-height rules; obtain shaping/font-substitution evidence (`E3`, `X-8`). |
 | Tiered contrast stage | Four opaque stages with per-tier edge/focus arithmetic (lines 1477–1489, 1920–1960). | Real product tiers are `dark.canvas` / `dark.surface` / `shared.elevated`; `surface.hover` is not a fourth tier (A.4). | **No.** **EXPLORATORY** tiers. | **OPEN — E2-D-01.** Recompute against approved tiers before any contextual measurement. |
 | Motion and reduced motion | 150 ms transform/background/border/shadow transitions; 800 ms spinner; `@media (prefers-reduced-motion: reduce)` removes transforms and spinner rotation while keeping text (lines 655–659, 860–893, 1368–1395). | `motion.duration.hover` = 120 ms; `buttonPress` = 100 ms; `easing.standard` = `ease-out`; reduced motion removes transforms/autoplay and never animates the exam timer. | **No exact mapping.** **EXPLORATORY** versus **CONTRACT**. | **OPEN — E2-D-05/07.** Map durations/easings or obtain approved exceptions; verify state recognition with reduced motion (`E5`, `E10`). |
-| Print / local dark surfaces | Study's print block sets `color-scheme: light` and exact print colour adjustment on selected containers (lines 1400–1418); it does not specify a Light button or a complete print button treatment. AI Tutor local-dark context is not exercised. | Print is theme-independent ink-on-paper Light (`DEC-P02-09`); AI Tutor may use a local dark surface in either global theme (`design-system.md` §3). | **Not covered for the button.** **EXPLORATORY/EXTERNAL**. | **OPEN — E2-D-07 and E2-SCOPE-01.** Decide whether print/local-dark button treatment is in E2 scope or separately tracked (`E13`/`E14`). |
+| Print / local dark surfaces | Study's print block sets `color-scheme: light` and exact print colour adjustment on selected containers (lines 1400–1418); it does not specify a Light button or a complete print button treatment. AI Tutor local-dark context is not exercised. | Print is theme-independent ink-on-paper Light (`DEC-P02-09`); AI Tutor may use a local dark surface in either global theme (`design-system.md` §3). | **Not covered for the button.** **EXPLORATORY/EXTERNAL**. | **OPEN — E2-D-07.** `E2-SCOPE-01` = B-3 is decided; assign print/local-dark button treatment to `E2-Dark` and/or `E2-Light` as applicable, or separately track it (`E13`/`E14`). |
 | Real product surfaces | Three controlled workflow cards and a state matrix; no production screen, sticky header, translucent panel, table, or adjacent divider. | `E2` requires sufficiency for **real product surfaces**; `E4`/`E5`/`E7` require real-layout/context evidence. | **No.** **EXTERNAL**. | **OPEN — E2-D-07.** Produce a context inventory and later rendered evidence at 320/390/768/1024/1440 px, 200% zoom, Light and Dark as applicable. |
 
-## A.6 Focus-state face semantics (E2 only; ring geometry and colour belong to E7)
+## A.6 Focus-state face semantics (`E2-Dark` only; ring geometry and colour belong to E7)
 
 | Aspect | (1) Existing study behaviour | (2) Existing token / contract | (3) Agreement and (4) status | (5) Missing evidence / unresolved owner decision |
 | --- | --- | --- | --- | --- |
@@ -233,15 +241,17 @@ Current sources pull in different directions:
 
 The ambiguity is therefore **not** whether `D2-a` means Dark only — it does. The ambiguity is what "E2 complete" is allowed to mean for a decision that is deliberately Dark-only inside a two-theme product.
 
+**Reading note after B-3.** In the historical table above, "E2 for `DEC-P02-02`" now maps to the `E2-Dark` child track, and "product-complete E2" maps to aggregate parent `E2`. The quoted findings are preserved as the pre-decision record; the operative parent/child model is the one recorded in §B.3.
+
 ## B.2 What each scope must cover
 
-| Scope | What E2 must contain | What must remain separately tracked |
+| Scope | What the track must contain | What remains separately tracked |
 | --- | --- | --- |
-| **Dark-only `DEC-P02-02` E2** | All three roles × seven states; every visual layer and compositing order; Dark surface-tier mapping onto `dark.canvas` / `dark.surface` / `shared.elevated`; the hover-tier decision; identification carrier per tier/state; tertiary scope; label/icon treatment; contextual/responsive usage; motion/reduced motion; token references versus study-only literals; evidence/verification requirements; an explicit Light-scope statement. | Light primary layer specification and owner decision under `DEC-P02-01` / `E14`; Light token mapping and re-sign; Light rendered evidence. Also `E3`–`E7` rendered/AT/perceptual evidence and `E8`–`E16` schedule. |
-| **Product-complete E2 (if the owner adopts the two-theme reading)** | Everything above **plus** a Light-theme layer specification with its own tier mapping, state/role matrices, identification rules, and verification. | Any Light values still requiring `DEC-P02-01` re-sign; implementation remains blocked until all applicable gates close. |
-| **Split-scope E2 (if the owner formalises two tracks)** | `E2-Dark` closes only the `DEC-P02-02` Dark treatment; `E2-Light` is a separately identified requirement under `DEC-P02-01` / `E14`, with its own artifact and closure record. | Cross-reference and naming governance; no implication that one track closes the other. |
+| **`E2-Dark` — `DEC-P02-02` child track (selected by B-3)** | All three roles × seven states; every visual layer and compositing order; Dark surface-tier mapping onto `dark.canvas` / `dark.surface` / `shared.elevated`; the hover-tier decision; identification carrier per tier/state; tertiary scope; label/icon treatment; contextual/responsive usage; motion/reduced motion; token references versus study-only literals; evidence/verification requirements; an explicit `E2-Light` scope cross-reference. | `E2-Light` Light primary layer specification and owner decision under `DEC-P02-01` / `E14`; Light token mapping and re-sign; Light rendered evidence. Also `E3`–`E7` rendered/AT/perceptual evidence and `E8`–`E16` schedule. |
+| **Aggregate `E2` — product-complete parent (B-3)** | Everything in **both** child tracks: the complete `E2-Dark` specification and acceptance record **plus** the complete `E2-Light` specification and acceptance record, each with its own tier mapping, state/role matrices, identification rules, and verification. | Any Light values still requiring `DEC-P02-01` re-sign; implementation remains blocked until all applicable gates close. Parent completion cannot be inferred from either child alone. |
+| **Split-scope model — selected (`E2-SCOPE-01` = B-3)** | `E2-Dark` closes only the `DEC-P02-02` Dark treatment; `E2-Light` is a separately identified requirement under `DEC-P02-01` / `E14`; each has its own artifact, status, acceptance record, and closure record; aggregate `E2` completes only when both children complete. | Cross-reference and naming governance; no implication that one track closes the other; parent completion requires both child acceptance records. |
 
-## B.3 Owner decision item — `E2-SCOPE-01` — **OPEN**
+## B.3 Owner decision item — `E2-SCOPE-01` — **DECIDED: B-3 (owner-selected scope decision)**
 
 **Question for the owner:** For `DEC-P02-02`, may `E2` be marked complete on a Dark-only layer specification with an explicit Light cross-reference, or must `E2` remain open until the Light primary treatment is also specified?
 
@@ -249,29 +259,30 @@ The ambiguity is therefore **not** whether `D2-a` means Dark only — it does. T
 | --- | --- | --- |
 | **B-1 — Decision-scoped Dark closure** | `E2` can close for `DEC-P02-02` when the Dark artifact is complete and explicitly states that Light is out of scope and governed by `DEC-P02-01` / `E14`. | Preserves `D2-a` and the separation the owner chose; allows the Dark evidence programme to proceed on its own merits. **Risk:** conflicts with the audit's literal statement that E2 cannot be complete for a two-theme product unless `AC-2`/the E2 ledger is clarified; a reader could mistake Dark E2 closure for product button completion. |
 | **B-2 — Two-theme E2 closure** | `E2` remains open until the Light primary treatment is also specified and mapped; `DEC-P02-02` remains blocked until then. | Satisfies the strict product-completeness reading and the README theme-parity rule. **Risk:** makes a deliberately Dark-only decision dependent on `DEC-P02-01` / `E14`, which `D2-a` separated; may be perceived as re-scoping through the evidence gate rather than by owner direction, although it does not alter `D2-a` itself. |
-| **B-3 — Formal split into `E2-Dark` and `E2-Light`** | `E2-Dark` is the `DEC-P02-02` requirement; `E2-Light` is created under `DEC-P02-01` / `E14`; each has a separate artifact, status, and closure record. | Makes the two authorities explicit and prevents accidental product-wide claims; preserves `D2-a`. **Cost:** requires new identifiers, ledger amendments, and cross-references in the audit, brief, and owner pack; more governance overhead for a single treatment. |
+| **B-3 — Formal split into `E2-Dark` and `E2-Light` — SELECTED** | `E2` is the aggregate parent. `E2-Dark` is the `DEC-P02-02` requirement; `E2-Light` is created under `DEC-P02-01` / `E14`; each has a separate artifact, status, acceptance record, and closure record. | Makes the two authorities explicit and prevents accidental product-wide claims; preserves `D2-a`. **Cost:** requires new identifiers, ledger amendments, and cross-references in the audit, brief, and owner pack; more governance overhead for a single treatment. |
 
-**Consequence of leaving `E2-SCOPE-01` unresolved:** the E2 closure criterion is ambiguous. A reviewer cannot tell whether a Dark-only artifact satisfies `AC-2` or whether missing Light layers are a permanent blocker. The ambiguity also leaves `M-12` ("Light-theme layer specification … E2 via E14") without a determinate owner, increasing the risk of a silent scope decision during implementation.
+**Owner record — `E2-SCOPE-01` = B-3 (owner-selected scope decision):**
 
-**Owner record (OPEN):**
+- **Selected option:** **B-3 — Formal split into `E2-Dark` and `E2-Light`.**
+- **Decision:** `E2` becomes the **aggregate parent evidence item**. `E2-Dark` covers the Dark-theme layer specification and preserves the existing owner-approved **`D2-a`** scope under `DEC-P02-02`. `E2-Light` covers the Light-theme layer specification and remains coordinated with **`DEC-P02-01` / `E14`**.
+- **Independent tracking:** `E2-Dark` and `E2-Light` are independently tracked child evidence items. Each child has its own `OPEN` / evidence-complete status and acceptance record. The parent `E2` cannot be marked complete until **both** child tracks satisfy their respective acceptance criteria. Completing `E2-Dark` alone does **not** imply Light-theme completion, and defining a child's scope does **not** complete that child.
+- **Owner attribution:** this is recorded as an **owner-selected scope decision** supplied for this change. No owner name, signature, approval reference, or owner-decision date was supplied; none is invented here.
+- **Effect on evidence:** none. `E2`, `E2-Dark`, and `E2-Light` remain **`OPEN`**; every `E2-D-01`…`E2-D-07` option decision remains **OPEN**.
 
-- Selected option: `________________`
-- Owner name / approval reference: `________________`
-- Date: `________________`
-- Scope note to be mirrored into the E2 ledger and `AC-2`: `________________`
+**Resolution of the former ambiguity.** The closure criterion is now determinate: `E2-Dark` may close only on its own Dark evidence and acceptance record, `E2-Light` only on its own Light evidence and acceptance record, and aggregate `E2` only when both children are complete. `M-12` ("Light-theme layer specification … E2 via E14") is owned by `E2-Light` under `DEC-P02-01` / `E14`; it is not a hidden `E2-Dark` requirement, and it is not silently discharged by any `DEC-P02-02` artifact.
 
-## B.4 Cross-reference / governance clarification required
+## B.4 Cross-reference / governance clarification applied
 
-Whichever option is selected, the following clarification must be added by a separately authorised documentation change. It is **proposed text**, not an edit made by this pack:
+`E2-SCOPE-01` = **B-3** is recorded in §B.3. The following clarification is applied by this authorised documentation change:
 
-> **E2 theme-scope clarification (`E2-SCOPE-01`, owner decision pending):** `D2-a` is unchanged: the Smoked Obsidian direction for `DEC-P02-02` is Dark theme only. The E2 artifact for this decision covers [Dark only / Dark and Light / the `E2-Dark` track]. The Light primary treatment remains governed by `DEC-P02-01` and evidence item `E14`; no E2 status, artifact, or approval in `DEC-P02-02` constitutes approval of a Light treatment. `DEC-P02-02` remains `OPEN` / `BLOCKED` until its own gates close.
+> **E2 theme-scope clarification (`E2-SCOPE-01` = B-3, owner-selected scope decision):** `E2` is the aggregate parent evidence item. `E2-Dark` is the `DEC-P02-02` Dark-theme layer-specification child track and preserves `D2-a`: the Smoked Obsidian direction for `DEC-P02-02` remains Dark theme only. `E2-Light` is the Light-theme layer-specification child track and remains coordinated with `DEC-P02-01` / `E14`. The two child tracks have independent evidence, review, and completion records. Aggregate `E2` completes only when both children satisfy their respective acceptance criteria; completing `E2-Dark` does not imply Light-theme completion, and scope definition alone completes neither child. No `E2` status, artifact, or approval in `DEC-P02-02` constitutes approval of a Light treatment. `DEC-P02-02` remains `OPEN` / `BLOCKED` until its own gates close.
 
-Required cross-reference locations after the owner decides:
+Applied cross-reference locations:
 
-1. `docs/design/phase-02-e1-e7-evidence-audit.md` — E2 row in §5, `F-2.5`, `M-12`, and `AC-2` (to distinguish decision-scoped from product-complete closure).
-2. `docs/design/phase-02-dec-p02-02-smoked-obsidian-monochrome-decision-brief.md` — §8.1 conditions and §8.2 E2/E14 rows.
-3. `docs/design/phase-02-owner-decision-pack.md` — `DEC-P02-02` record and sign-off template.
-4. The future governed E2 specification artifact — scope/authority section (Part D.2).
+1. `docs/design/phase-02-e1-e7-evidence-audit.md` — E2 parent row plus `E2-Dark` / `E2-Light` child rows in §5; `F-2.5`; `M-12`; and `AC-2` (split into `AC-2-Dark` / `AC-2-Light` with the aggregate parent rule).
+2. `docs/design/phase-02-dec-p02-02-smoked-obsidian-monochrome-decision-brief.md` — §8.1 conditions, §8.2 E2/E14 rows, and §9 scope note.
+3. `docs/design/phase-02-owner-decision-pack.md` — `DEC-P02-02` record, sign-off template, and revision history.
+4. The future governed `E2-Dark` specification artifact — scope/authority section (Part D.2); the future `E2-Light` artifact is separately governed under `DEC-P02-01` / `E14`.
 
 ---
 
@@ -288,9 +299,9 @@ Required cross-reference locations after the owner decides:
 | `E2-D-05` | State semantics: what changes, what stays stable, and where outcomes live | A.2; `E5`, `E8`–`E10` | **OPEN** |
 | `E2-D-06` | Focus face semantics (ring geometry/colour reserved to E7) | `F-2.6` | **OPEN** |
 | `E2-D-07` | Governed specification authority and artifact contents | `F-2.7`, `O-8`, `M-13` | **OPEN** |
-| `E2-SCOPE-01` | Dark-only versus two-theme E2 closure | `F-2.5`, `M-12`, `E14`, `D2-a` | **OPEN** |
+| `E2-SCOPE-01` | Aggregate `E2` parent/child split (`E2-Dark` / `E2-Light`) | `F-2.5`, `M-12`, `E14`, `D2-a` | **DECIDED — B-3** (owner-selected scope decision) |
 
-No preferred option is marked anywhere below. An option is identified as invalid only where the current evidence makes it objectively impossible to satisfy `AC-2`; that is a constraint, not owner approval.
+`E2-SCOPE-01` is a scope decision only. It selects no design value and completes no evidence item: `E2`, `E2-Dark`, and `E2-Light` remain **OPEN**, and every `E2-D-01`…`E2-D-07` record remains **OPEN** with no option preselected. No preferred option is marked anywhere below. An option is identified as invalid only where the current evidence makes it objectively impossible to satisfy `AC-2`; that is a constraint, not owner approval.
 
 ## C.1 `E2-D-01` — Surface tiers — **OPEN**
 
@@ -303,7 +314,7 @@ No preferred option is marked anywhere below. An option is identified as invalid
 | Option | Description | Trade-offs |
 | --- | --- | --- |
 | **ST-1 — Map to existing contract tiers** | Canvas → `dark.canvas`; Surface → `dark.surface`; Elevated/CTA stage → `shared.elevated`; resolve the hover tier through HT-1/HT-2/HT-3 below. | Preserves the token system and avoids new palette values. Changes the study's appearance slightly and invalidates the current study-tier ratio tables until they are recomputed. |
-| **ST-2 — Promote study literals to candidate tokens** | Seek approval for `#08090A`, `#0F1011`, `#191A1B`, and a hover tier as new product values, with the required `DEC-P02-01`/token governance. | Preserves the study's measured relationships. Adds near-duplicate tiers alongside existing tokens, conflicts with the current "do not add a new hue, shade, tint" discipline, and requires Foundations-level approval rather than an E2-only decision. |
+| **ST-2 — Promote study literals to candidate tokens** | Seek approval for `#08090A`, `#0F1011`, `#191A1B`, and a hover tier as new product values, with the required `DEC-P02-01`/token governance. | Preserves the study's measured relationships. Adds near-duplicate tiers alongside existing tokens, conflicts with the current "do not add a new hue, shade, tint" discipline, and requires Foundations-level approval rather than an `E2-Dark`-only decision. |
 | **ST-3 — Role-based mapping per real layout** | Map each study stage to the semantic role it actually occupies in a product screen (for example, a CTA stage may be `background.surface` in one layout and `background.elevated` in another), and publish a per-context tier table. | Most faithful to real compositing and adjacent content; handles the AI Tutor local-dark surface explicitly. Requires a real-screen inventory and more evidence; cannot be completed from the controlled study alone. |
 
 **Hover-tier sub-options (required under ST-1; relevant to ST-2/ST-3).**
@@ -404,7 +415,7 @@ No preferred option is marked anywhere below. An option is identified as invalid
 | --- | --- | --- |
 | **SS-1 — Face-stable outcome model** | Loading/success/error change content, iconography, and ARIA/feedback associations only; hover/active/disabled change face/rim; focus remains ring-only. Error uses associated result feedback, consistent with `component-architecture.md`. | Matches the study's loading/success construction and the existing component contract; minimises new colour/state values. Requires a rigorous behaviour specification (geometry, announcements, error association, retry, timing) and proof that state recognition survives without face changes, including under reduced motion. |
 | **SS-2 — Face-changing outcome states** | Success and error receive distinct face/rim treatments in addition to text/icon; loading may also receive a defined face treatment. | Stronger in-button signalling. **No such values exist** for Smoked Obsidian; new literals/tokens, contrast evidence, and hierarchy review would be required, and semantic colour could conflict with the monochrome direction and the violet-accent-only rule. |
-| **SS-3 — Split visual states from behavioural outcomes** | E2 specifies rest/hover/active/disabled/focus layers only; loading/success/error behaviour is wholly scheduled under `E8`–`E16` with E2 carrying stable-layer placeholders. | Reduces E2's immediate surface and aligns with the `D4-a` schedule. **However, `AC-2` currently requires all three roles × seven states**, so this option needs a formal `AC-2` scope amendment; otherwise it is objectively insufficient for E2 closure. |
+| **SS-3 — Split visual states from behavioural outcomes** | `E2-Dark` specifies rest/hover/active/disabled/focus layers only; loading/success/error behaviour is wholly scheduled under `E8`–`E16` with `E2-Dark` carrying stable-layer placeholders. | Reduces the `E2-Dark` immediate surface and aligns with the `D4-a` schedule. **However, `AC-2` currently requires all three roles × seven states**, so this option needs a formal `AC-2` scope amendment; otherwise it is objectively insufficient for `E2-Dark` closure. |
 
 **Consequence of leaving it unresolved.** `AC-2` cannot be satisfied for all seven states, loading can cause duplicate submissions or layout shift, success/error can become colour-only or unannounced, and reduced-motion state recognition remains unevidenced. `E5`, `E8`, `E9`, and `E10` inherit the ambiguity.
 
@@ -420,16 +431,16 @@ No preferred option is marked anywhere below. An option is identified as invalid
 
 | Option | Description | Trade-offs |
 | --- | --- | --- |
-| **FF-1 — Ring-only focus; face unchanged** | E2 records zero face/rim/inset/glow/shadow delta for focus. The focus indicator is entirely the separate ring, whose geometry/colour are resolved in E7. | Matches the study and the global CSS architecture; keeps E2 and E7 cleanly separated; avoids new face values. Makes the ring the sole focus carrier, so E7 contrast/non-obscuration evidence becomes critical; the face cannot be credited with focus identification. |
+| **FF-1 — Ring-only focus; face unchanged** | `E2-Dark` records zero face/rim/inset/glow/shadow delta for focus. The focus indicator is entirely the separate ring, whose geometry/colour are resolved in E7. | Matches the study and the global CSS architecture; keeps `E2-Dark` and E7 cleanly separated; avoids new face values. Makes the ring the sole focus carrier, so E7 contrast/non-obscuration evidence becomes critical; the face cannot be credited with focus identification. |
 | **FF-2 — Face and ring both change** | Focus adds a defined face/rim/inset delta in addition to the E7 ring. | Can reinforce focus and help where the ring is obscured. **No focus-face values exist** in the study; new values, token mappings, and per-tier contrast evidence would be required, and the change must remain distinguishable from hover/active. |
 
-**Consequence of leaving it unresolved.** The E2 focus row cannot be authored, and E7 cannot know whether focus-state face contrast must be measured in addition to ring contrast. A later face change could silently invalidate already-collected focus evidence.
+**Consequence of leaving it unresolved.** The `E2-Dark` focus row cannot be authored, and E7 cannot know whether focus-state face contrast must be measured in addition to ring contrast. A later face change could silently invalidate already-collected focus evidence.
 
 **Owner record (OPEN):** selected option `________`; owner/date/reference `________________`.
 
 ## C.7 `E2-D-07` — Specification authority and artifact contents — **OPEN**
 
-**Decision required.** Determine what the governed E2 specification artifact must contain and how it relates to `tokens.json`, `design-system.md`, `component-architecture.md`, and `README.md` §17.
+**Decision required.** Determine what the governed `E2-Dark` specification artifact must contain and how it relates to `tokens.json`, `design-system.md`, `component-architecture.md`, and `README.md` §17.
 
 **Evidence.** `F-2.7`: the only authoritative layer definition is the study's `<style>` block — a presentation artifact. No `docs/design/*-specification.md` exists for this treatment. The repository's authority model is: `README.md` §§4.5/17 owns locked decisions; `tokens.json` is the machine-readable mirror, not an independent palette; `design-system.md` owns rationale and semantic usage; `component-architecture.md` owns component contracts. `design-system.md` §7 is explicit that it is a proposal for review, not an approval. `O-8` / `M-13` require owner authorisation for a governed artifact.
 
@@ -437,7 +448,7 @@ No preferred option is marked anywhere below. An option is identified as invalid
 
 | Option | Description | Trade-offs |
 | --- | --- | --- |
-| **SA-1 — Dedicated governed treatment specification** | Create a new `docs/design/phase-02-…-layer-specification.md` (name to be approved) as the normative E2 artifact. It references token paths and records study-only literals as non-approved; `design-system.md` and `component-architecture.md` receive precise cross-references; `tokens.json` changes only after value approval. | One auditable artifact with room for compositing, per-tier carrier rules, state semantics, and evidence. Adds another document to keep in sync; authority boundaries must be explicit so it does not become a second token source. |
+| **SA-1 — Dedicated governed treatment specification** | Create a new `docs/design/phase-02-…-layer-specification.md` (name to be approved) as the normative `E2-Dark` artifact. It references token paths and records study-only literals as non-approved; `design-system.md` and `component-architecture.md` receive precise cross-references; `tokens.json` changes only after value approval. | One auditable artifact with room for compositing, per-tier carrier rules, state semantics, and evidence. Adds another document to keep in sync; authority boundaries must be explicit so it does not become a second token source. |
 | **SA-2 — Extend the existing design-system and component contracts** | Put the layer model and state matrices into `design-system.md` §2/§4 and the Button contract in `component-architecture.md`; no standalone treatment specification. | Reuses established authority documents and avoids a new file. Spreads one treatment across two documents, makes per-tier/per-state review harder, and risks implying Foundations approval while `DEC-P02-01` is open. |
 | **SA-3 — Token-first machine specification plus normative appendix** | Make `tokens.json` the primary layer/value specification (after approval) and add a concise normative appendix to `design-system.md` for carrier/state rules. | Strong machine-readability and parity-test potential. `tokens.json` is a mirror, not an authority, and cannot carry rationale, behaviour, context, or evidence; the appendix could become too small to govern compositing and state semantics. |
 
@@ -445,7 +456,7 @@ No preferred option is marked anywhere below. An option is identified as invalid
 
 1. Document control: status, owner, decision/evidence IDs, baseline SHA, scope, and explicit `DRAFT`/`APPROVED` state.
 2. Authority map: README §17 → tokens → design-system/component contracts → this artifact; conflict-resolution rule.
-3. Theme scope: `D2-a` Dark-only statement and the `E2-SCOPE-01` outcome, with `DEC-P02-01` / `E14` cross-reference.
+3. Theme scope: this artifact is the **`E2-Dark`** child specification; `D2-a` Dark-only statement; `E2-SCOPE-01` = **B-3**; `E2-Light` is a separate artifact and acceptance record under `DEC-P02-01` / `E14`; aggregate `E2` completion requires both child acceptance records.
 4. Evidence register: exact source files, study-only versus approved values, and non-claims.
 5. Surface-tier map: every stage to an approved token, including the hover-tier resolution.
 6. Layer model: every visual layer, its value/token reference, identification role, and compositing order.
@@ -468,7 +479,7 @@ No preferred option is marked anywhere below. An option is identified as invalid
 
 ## **DRAFT — NOT OWNER APPROVED**
 
-This is the proposed structure for the future governed E2 artifact. It is deliberately a **placeholder scaffold**. Every `[OWNER: …]`, `[TOKEN: …]`, and `[EVIDENCE: …]` marker must be resolved by an attributable owner decision and/or the specified evidence. No study literal below is promoted to a normative value, and no CSS is copied wholesale into a specification.
+This is the proposed structure for the future governed `E2-Dark` artifact. It is deliberately a **placeholder scaffold**. Every `[OWNER: …]`, `[TOKEN: …]`, and `[EVIDENCE: …]` marker must be resolved by an attributable owner decision and/or the specified evidence. No study literal below is promoted to a normative value, and no CSS is copied wholesale into a specification.
 
 ## D.1 Document control (template)
 
@@ -476,16 +487,17 @@ This is the proposed structure for the future governed E2 artifact. It is delibe
 | --- | --- |
 | Artifact title | `[OWNER: approve title, e.g. Smoked Obsidian Monochrome — Dark Action Layer Specification]` |
 | Status | `[OWNER: DRAFT / APPROVED]`; until then **DRAFT — NOT OWNER APPROVED** |
-| Decision / evidence | `DEC-P02-02`; `E2`; related `E3`–`E7`; `D1-b`–`D5-a` |
+| Decision / evidence | `DEC-P02-02`; aggregate `E2` parent; **`E2-Dark` (this artifact)**; `E2-Light` separately under `DEC-P02-01` / `E14`; related `E3`–`E7`; `D1-b`–`D5-a` |
 | Baseline | `[EVIDENCE: commit SHA at approval]` |
-| Theme scope | Dark only per `D2-a`; `[OWNER: E2-SCOPE-01 outcome]`; Light under `DEC-P02-01` / `E14` |
+| Theme scope | `E2-Dark` — Dark only per `D2-a`; `E2-SCOPE-01` = **B-3**; `E2-Light` separately governed under `DEC-P02-01` / `E14`; aggregate `E2` completes only when both child acceptance records are complete |
 | Authority | `README.md` §17 → `tokens.json` → `design-system.md` / `component-architecture.md` → this artifact |
 | Owner approval | `[OWNER: name / approval reference / date]` |
 
 ## D.2 Scope and non-scope (template)
 
-- **In scope:** `[OWNER: Dark primary/secondary/tertiary roles, states, tiers, contexts]`.
-- **Out of scope:** Light primary treatment (`DEC-P02-01` / `E14`); focus-ring geometry/colour (`E7`); production implementation; `E8`–`E16` behaviour except where `E2-D-05` assigns it.
+- **In scope:** `[OWNER: E2-Dark child track — Dark primary/secondary/tertiary roles, states, tiers, contexts]`.
+- **Out of scope:** `E2-Light` Light-theme layer specification (separately tracked under `DEC-P02-01` / `E14`); focus-ring geometry/colour (`E7`); production implementation; `E8`–`E16` behaviour except where `E2-D-05` assigns it.
+- **Parent/child rule:** this artifact can complete `E2-Dark` only. It cannot complete aggregate `E2` or `E2-Light`; parent completion requires both child acceptance records.
 - **Non-claims:** no WCAG conformance, no production approval, no rendered evidence unless listed in D.13.
 
 ## D.3 Evidence and source register (template)
@@ -521,7 +533,7 @@ The governed artifact must state the **logical and paint/compositing order** exp
 | 6 | Label and icon | `[TOKEN: text/icon roles]` | Text/icon recognition | `[OWNER]` |
 | 7 | Exterior shadow | `[OWNER: elevation reconciliation]` | `[OWNER: decorative / carrier]` | `[OWNER]` |
 | 8 | Glow | `[OWNER: retain / remove]` | `[OWNER: decorative only unless decided]` | `[OWNER]` |
-| 9 | Focus ring | `[E7: geometry/colour]`; E2 records face delta only | `[OWNER: E2-D-06]` | Focus-visible |
+| 9 | Focus ring | `[E7: geometry/colour]`; `E2-Dark` records face delta only | `[OWNER: E2-D-06]` | Focus-visible |
 
 ## D.6 Role specifications (template)
 
@@ -612,7 +624,8 @@ Use the same matrix, plus:
 - [ ] `[OWNER: every tier has an approved counterpart]`
 - [ ] `[OWNER: identification carrier declared per tier/state]`
 - [ ] `[OWNER: one resolved value per hover literal]`
-- [ ] `[OWNER: Light scope statement and E14 cross-reference present]`
+- [ ] `[OWNER: E2-Dark acceptance record is independent; no claim of E2-Light or aggregate E2 completion]`
+- [ ] `[OWNER: E2-Light scope statement and E14 cross-reference present; Light artifact and acceptance remain separate under DEC-P02-01 / E14]`
 - [ ] `[OWNER: error semantics decided; no silent omission]`
 - [ ] `[OWNER: reduced-motion state recognition specified]`
 
@@ -620,7 +633,9 @@ Use the same matrix, plus:
 
 | Requirement | Evidence required | Acceptance |
 | --- | --- | --- |
-| `AC-2` specification completeness | Governed artifact with all roles/states/layers mapped to tokens and per-tier carrier declarations | `[OWNER: name/date/reference]` |
+| `AC-2-Dark` — `E2-Dark` specification completeness | Governed Dark artifact with all roles/states/layers mapped to approved Dark tokens and per-tier carrier declarations; independent `E2-Dark` acceptance record | `[OWNER: name/date/reference]` |
+| `AC-2-Light` — `E2-Light` specification completeness | Separate governed Light artifact under `DEC-P02-01` / `E14`, with its own Light tier/token mapping, role/state matrices, identification carriers, and independent acceptance record | `[OWNER + EVIDENCE: separate track; not supplied by this pack]` |
+| Aggregate `AC-2` — parent `E2` completion | Both `AC-2-Dark` and `AC-2-Light` satisfied with independent acceptance records; no parent completion from one child alone | `[OWNER + EVIDENCE: both child records required]` |
 | `E3` text contrast | Rendered measurement over composited faces; exact English/Bangla labels; long-label worst stops; axe incomplete nodes resolved or bounded | `[OWNER + EVIDENCE]` |
 | `E4` boundary | Rendered boundary on real contract tiers and adjacent content; carrier declaration; tertiary decision | `[OWNER + EVIDENCE]` |
 | `E5` monochrome differentiability | Grayscale product-context hierarchy; reduced-motion state recognition; disabled/enabled distinction | `[OWNER + EVIDENCE]` |
@@ -631,9 +646,9 @@ Use the same matrix, plus:
 
 ## D.14 Approval and change control (template)
 
-- Owner decision references: `[OWNER: E2-D-01 … E2-D-07, E2-SCOPE-01]`.
-- Approval: `[OWNER: name / signature / date]`. **No approval is recorded in this pack.**
-- Re-open triggers: any tier/token change; any carrier change; any new state/role; any theme-scope change; any failed verification.
+- Owner decision references: `E2-SCOPE-01` = **B-3 (recorded)**; `[OWNER: E2-D-01 … E2-D-07]` (all **OPEN**).
+- Approval: `[OWNER: name / signature / date]`. **No design value, layer specification, or evidence-item approval is recorded in this pack.** The only owner decision recorded is the `E2-SCOPE-01` = B-3 scope decision.
+- Re-open triggers: any tier/token change; any carrier change; any new state/role; any theme-scope change; any child-track acceptance or parent-status change; any failed verification.
 - Mirror updates after approval: `tokens.json`, `design-system.md`, `component-architecture.md`, owner decision pack, and (only through the proper authority) `README.md` §17 / `app/globals.css`.
 
 ---
@@ -646,26 +661,26 @@ Use the same matrix, plus:
 | `F-2.2` — base surface is not a boundary carrier | A.1 (computed observation); C.3; D.5 |
 | `F-2.3` — conflicting hover literals | C.2; D.4 / D.11 |
 | `F-2.4` — tertiary has no boundary by construction | A.2.3; A.3; C.4; D.6.3 |
-| `F-2.5` — no Light-theme layer specification | Part B; D.2 / D.12 |
+| `F-2.5` — no Light-theme layer specification | Part B (B-3 resolution); D.2 / D.12; `E2-Light` under `DEC-P02-01` / `E14` |
 | `F-2.6` — focus has no distinct fill semantics | A.6; C.6; D.7 |
 | `F-2.7` — specification exists only as specimen CSS | C.7; Part D |
 | `M-11` — tier mapping table | A.4; C.1; D.4 |
-| `M-12` — Light-theme layer specification | Part B (scope decision only; no Light values invented) |
-| `M-13` — governed specification artifact | C.7; Part D |
+| `M-12` — Light-theme layer specification | B.3–B.4 (`E2-Light` ownership; no Light values invented) |
+| `M-13` — governed specification artifact | C.7; Part D (`E2-Dark` artifact; `E2-Light` artifact separately governed) |
 | `O-4` — authorise tier mapping | C.1 |
 | `O-5` — rule on tertiary scope | C.4 |
 | `O-8` — authorise governed specification artifact | C.7 |
-| `AC-2` — E2 specification completeness | A.1–A.6; C.1–C.7; D.12–D.13 |
+| `AC-2` — aggregate `E2` / `E2-Dark` / `E2-Light` specification completeness | A.1–A.6; B.3–B.4; C.1–C.7; D.12–D.13 |
 | `AC-4(c)` / `AC-4(d)` — carrier and tertiary declarations | C.3 / C.4 |
 
 ## Appendix 2 — Non-claims and verification notes for this pack
 
-- **No value selected or approved.** Every `E2-D-*` and `E2-SCOPE-01` record is blank and **OPEN**.
+- **No design value selected or approved.** Every `E2-D-01`…`E2-D-07` record remains blank and **OPEN**. The only owner decision recorded is `E2-SCOPE-01` = **B-3**, a scope decision; it selects no value and completes no evidence item.
 - **No rendering performed.** All ratios are `COMPUTED` from exact sRGB literals using the WCAG 2.2 relative-luminance formula. They are not screenshot, browser, axe, assistive-technology, or human-perceptual evidence.
-- **No Light values invented.** Part B defines scope options only; the Light primary treatment remains `DEC-P02-01` / `E14`.
-- **No existing decision or marker changed.** `E1` remains `COMPLETE-SCOPED`; `E2`–`E7` remain `OPEN`; `DEC-P02-02` remains `OPEN` / `BLOCKED`; `D2-a` remains Dark only; `DEC-P02-09` remains `OWNER-APPROVED`; `DEC-P02-10` remains direction-only; `E8`–`E16` remain scheduled; `BLOCKED (do not ship)` markers are untouched.
-- **No production change.** This is a single new documentation file under `docs/design/`. No CSS, token, component, Figma, screenshot, database, migration, deployment, test, or workflow file is changed.
+- **No Light values invented.** `E2-Light` is defined as an independent child track under `DEC-P02-01` / `E14`; no Light artifact, value, evidence, or acceptance is created here.
+- **No existing design decision or marker changed.** `E1` remains `COMPLETE-SCOPED`; `E2` (aggregate parent), `E2-Dark`, `E2-Light`, and `E3`–`E7` remain `OPEN`; `DEC-P02-02` remains `OPEN` / `BLOCKED`; `D2-a` remains Dark only; `DEC-P02-09` remains `OWNER-APPROVED`; `DEC-P02-10` remains direction-only; `E8`–`E16` remain scheduled; `BLOCKED (do not ship)` markers are untouched.
+- **No production change.** This is a documentation-only governance update under `docs/design/`. No CSS, token, component, Figma, screenshot, database, migration, deployment, test, or workflow file is changed.
 
 ---
 
-*End of pack. **DRAFT — NOT OWNER APPROVED.** `E2` remains `OPEN`; `DEC-P02-02` remains `OPEN` / `BLOCKED`; `DEC-P02-01` remains `OPEN`; `E1` remains `COMPLETE-SCOPED`; `E3`–`E7` remain `OPEN`; `D2-a` remains Dark theme only; `DEC-P02-09` remains `OWNER-APPROVED`; `DEC-P02-10` remains direction-only; `E8`–`E16` remain under their existing schedule. No design value is selected, no specification is approved, and no implementation is authorised.*
+*End of pack. **DRAFT — NOT OWNER APPROVED.** `E2-SCOPE-01` = **B-3** is recorded as an owner-selected scope decision. `E2` (aggregate parent), `E2-Dark`, and `E2-Light` remain `OPEN`; `DEC-P02-02` remains `OPEN` / `BLOCKED`; `DEC-P02-01` remains `OPEN`; `E1` remains `COMPLETE-SCOPED`; `E3`–`E7` remain `OPEN`; `D2-a` remains Dark theme only; `DEC-P02-09` remains `OWNER-APPROVED`; `DEC-P02-10` remains direction-only; `E8`–`E16` remain under their existing schedule. No `E2-D-01`…`E2-D-07` option is selected, no design value or specification is approved, no evidence item is completed, and no implementation is authorised.*

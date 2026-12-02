@@ -10,8 +10,9 @@
 - **Verified base:** `origin/main` @ `650d6f0825ea5091900ba94fe854e12b40ed9de4` (merge commit of PR #48)
 - **Parent index:** [Phase 02 Owner Decision Pack](phase-02-owner-decision-pack.md)
 - **Amendment 1 (2026-12-02):** Formal E1 owner acceptance recorded. Owner attribution: GitHub account `Tanim-Boss`. E1 advances `PARTIAL` → **`COMPLETE-SCOPED`** (specimen identity only). **E2–E7 remain `OPEN`.** See §6.1.5.
+- **Amendment 2 (scope split):** Owner-selected `E2-SCOPE-01` = **B-3** recorded from the owner's instruction for this change. `E2` is the aggregate parent evidence item; `E2-Dark` and `E2-Light` are independently tracked child evidence items with their own status and acceptance records. No owner name, signature, approval reference, or owner-decision date was supplied; none is invented. **No evidence item is completed: `E2`, `E2-Dark`, `E2-Light`, and `E3`–`E7` remain `OPEN`.** See §6.2 and `AC-2`.
 
-> **Audit verdict in one line.** The repository contains a **candidate visual proposal and a set of reproducible arithmetic tables**, and it contains **no rendered-measurement evidence and no assistive-technology evidence**. **E2–E7 therefore remain incomplete.** As of this document's 2026-12-02 amendment, **E1 — the specimen-identity prerequisite — is `COMPLETE-SCOPED`** on an attributable owner acceptance from GitHub account `Tanim-Boss`. **E1's completion satisfies no accessibility evidence requirement and closes no governance decision.**
+> **Audit verdict in one line.** The repository contains a **candidate visual proposal and a set of reproducible arithmetic tables**, and it contains **no rendered-measurement evidence and no assistive-technology evidence**. **E2–E7 therefore remain incomplete.** As of this document's 2026-12-02 amendment, **E1 — the specimen-identity prerequisite — is `COMPLETE-SCOPED`** on an attributable owner acceptance from GitHub account `Tanim-Boss`. **E1's completion satisfies no accessibility evidence requirement and closes no governance decision.** Under `E2-SCOPE-01` = **B-3**, `E2` is an aggregate parent whose `E2-Dark` and `E2-Light` child tracks are independently `OPEN`; the scope split completes nothing.
 
 ---
 
@@ -25,14 +26,14 @@
 | **Formal E1 owner acceptance recorded 2026-12-02 by GitHub account `Tanim-Boss`** (Amendment 1, §6.1.5), scoped to *continuing the E1–E7 evidence process only*. | E1 advances to `COMPLETE-SCOPED`. **This is not WCAG conformance, token approval, production approval, or implementation authorisation — and it satisfies none of E2–E7.** |
 | Every contrast number in the repository is **arithmetic on proposed CSS literals**, executed either in my independent Python re-derivation or in the study's own on-load script. | Arithmetic is a **precondition**, not evidence of conformance. E3/E4/E6/E7 cannot close on arithmetic. |
 | The study's own axe run reports **43 incomplete nodes** (37 gradient-background, 6 non-text icon marks). | An incomplete node is neither a pass nor a fail; the automated record is **inconclusive**, not clean. |
-| The study models surfaces on **its own invented tiers** (`#08090A`, `#0F1011`, `#191A1B`, `#28282C`) that are **not** the approved token tiers (`#090B0D`, `#111416`, `#1B2024`). | Every boundary/focus ratio in the repository is computed against **surfaces that do not exist in the product**. E2/E4/E7 are therefore untested against real adjacent tiers. |
+| The study models surfaces on **its own invented tiers** (`#08090A`, `#0F1011`, `#191A1B`, `#28282C`) that are **not** the approved token tiers (`#090B0D`, `#111416`, `#1B2024`). | Every boundary/focus ratio in the repository is computed against **surfaces that do not exist in the product**. E2-Dark/E4/E7 are therefore untested against real adjacent tiers. |
 | The monochrome family is **internally under-separated**: primary vs secondary bottom gradient stop is the **identical literal** `#191B1E` (1.000:1); primary vs disabled fill differ by 1.060:1. | E5's core question — does the monochrome hierarchy survive without hue? — **has no evidence at all**, and the arithmetic points the wrong way. |
 | The tertiary action's only boundary is a 1 px underline over a fill that is **identical to its own stage** (`#191A1B` vs `#191A1B`, 1.000:1). | E4 must resolve whether a text-only role is in scope, rather than silently inheriting a "no boundary needed" assumption. |
 | Focus geometry has **four competing definitions** in the repository, not three. | E7's conflict is **wider than documented**: an unreported V3 legacy block at `2 px + 3 px` also exists. |
 | The application's global focus rule is `2 px / 2 px` at `app/globals.css:252–256`, applied **app-wide**, not per component. | E7 is not a button-level decision; it has **application-wide blast radius**. |
 | No screenshots, PDFs, rendered captures, device matrices, or AT transcripts exist anywhere in the repository. | Every "rendered" claim is an **external/manual validation** item, not a repository fact. |
 
-**Verdict: E1 = `COMPLETE-SCOPED` (specimen identity only). E2–E7 = `OPEN`.** No accessibility requirement is `VERIFIED-COMPLETE`, and none is claimed. `DEC-P02-02` remains `OPEN` / `BLOCKED`, and the `BLOCKED (do not ship)` markers remain verbatim in `app/globals.css:126–133` and `docs/design/tokens.json:164,178`.
+**Verdict: E1 = `COMPLETE-SCOPED` (specimen identity only). E2–E7 = `OPEN`.** `E2` is the aggregate parent; `E2-Dark` and `E2-Light` are independently `OPEN` child tracks (Amendment 2). No accessibility requirement is `VERIFIED-COMPLETE`, and none is claimed. `DEC-P02-02` remains `OPEN` / `BLOCKED`, and the `BLOCKED (do not ship)` markers remain verbatim in `app/globals.css:126–133` and `docs/design/tokens.json:164,178`.
 
 ---
 
@@ -149,14 +150,16 @@ All ratios in this document were recomputed independently, not copied. Method:
 | # | Requirement | Criterion (WCAG 2.2 AA) | Status | Evidence present | Decisive gap |
 | --- | --- | --- | --- | --- | --- |
 | **E1** | Specimen identity | Prerequisite (not a WCAG criterion) | **`COMPLETE-SCOPED`** | Study exists at the named path; title verified; blob `a12d93f7…`; distinct from V3 (0 name matches); D1-b recorded in brief §9 and pack rev 8; **formal owner acceptance recorded with attribution GitHub account `Tanim-Boss`, scope-limited (§6.1.5)** | **None for specimen identity.** Completion is limited to the identity prerequisite and satisfies **no** accessibility requirement. |
-| **E2** | Complete layer specification | Specification completeness | **`OPEN`** | Complete candidate literal set in study CSS + §01 ledger; 4 tiers, 7 states, 3 variants | Tiers do not match contract; no light-theme layers; conflicting hover literals; tertiary plate == its stage; no approved spec artifact |
+| **E2** | Complete layer specification — **aggregate parent** | Specification completeness (parent: both child tracks) | **`OPEN`** | Dark candidate literal set in study CSS + §01 ledger; 4 tiers, 7 states, 3 variants; no Light artifact | Parent completes only when both `E2-Dark` and `E2-Light` satisfy their acceptance criteria; both children are `OPEN`. |
+| **E2-Dark** | Dark-theme layer specification — child of `E2`; `DEC-P02-02`; preserves `D2-a` | `AC-2-Dark` — specification completeness | **`OPEN`** | Complete candidate Dark literal set in study CSS + §01 ledger; 4 tiers, 7 states, 3 variants | Tiers do not match contract; conflicting hover literals; tertiary plate == its stage; no governed Dark spec artifact; `E2-D-01`…`E2-D-07` open. |
+| **E2-Light** | Light-theme layer specification — child of `E2`; coordinated with `DEC-P02-01` / `E14` | `AC-2-Light` — specification completeness | **`OPEN`** | **None.** No Light-theme layer specification exists; no Light values are invented. | Requires its own governed Light artifact, owner decision, and `DEC-P02-01` re-sign path via `E14`; independent acceptance record required. |
 | **E3** | Text contrast over composited surface | SC 1.4.3 — **≥ 4.5:1** normal text, worst case | **`OPEN`** | Reproducible CSS-pair arithmetic; exact EN/BN labels; long-label stress copy; both CTA sizes | Arithmetic only; 43 axe nodes incomplete; brief's own label sizes (15/13/12 px) contradict study CSS (14/16 px); no rendered measurement; no owner acceptance |
 | **E4** | Non-text component boundary | SC 1.4.11 — **≥ 3.0:1** where boundary conveys identification | **`OPEN`** | Edge-vs-tier arithmetic for 8 edge/state pairs; 4 named tiers | Not rendered; wrong tiers; base fill carries 1.01–1.36:1 only; tertiary has no boundary; no adjacent-content evidence |
 | **E5** | Monochrome differentiability | SC 1.4.1 + SC 1.4.11 | **`OPEN`** | Achromatic CTA surfaces confirmed; shape/text/icon state cues present in CSS | Primary vs secondary bottom stop **identical** (1.000:1); edge separation 1.211:1; disabled vs default 1.060:1; no grayscale render; no product-context review |
 | **E6** | Accent-role separation | SC 1.4.3 / SC 1.4.11 for accent elements | **`OPEN`** | Zero accent in any CTA fill/edge/text/ring (verified); accent confined to a reference chip and two text links | Accent text `#7170FF` at 4.5346:1 on Elevated (**+0.03 margin**), **3.8206:1 on Hover tier (fails)**; `#5E6AD2` fails 4.5 on all dark tiers; no real-screen review |
 | **E7** | Focus indicator | SC 2.4.7 · SC 1.4.11 ≥ 3.0:1 · SC 2.4.11. **SC 2.4.13 is AAA — not claimed.** | **`OPEN`** | Ring-vs-tier arithmetic for 4 ring candidates; 2 px + 3 px proposal exists in study CSS and ledger | **Four** competing geometries (§6.7); app-wide global rule is 2 px/2 px; no owner authorisation; no rendered non-obscuration; no forced-colors; no sticky-header interaction test |
 
-**Aggregate: 1 complete-scoped (E1, specimen identity only) · 0 accessibility items complete · 6 open.** E2, E3, E4, E5, E6 and E7 remain `OPEN` and are **not** advanced by E1's completion. This is consistent with the brief's own §8.2 ledger once its E1 row is amended (Amendment 1).
+**Aggregate: 1 complete-scoped (E1, specimen identity only) · 0 accessibility items complete.** `E2` (aggregate parent), `E2-Dark`, `E2-Light`, `E3`, `E4`, `E5`, `E6` and `E7` remain `OPEN` and are **not** advanced by E1's completion or by the B-3 scope decision. This is consistent with the brief's own §8.2 ledger once its E1 row is amended (Amendment 1) and its E2 rows reflect the B-3 split (Amendment 2).
 
 ---
 
@@ -268,7 +271,9 @@ The owner has explicitly confirmed:
 
 ---
 
-### 6.2 E2 — Complete layer specification
+### 6.2 E2 — Complete layer specification (aggregate parent; children `E2-Dark` / `E2-Light`)
+
+**Track model (Amendment 2, `E2-SCOPE-01` = B-3).** `E2` is the aggregate parent evidence item. `E2-Dark` is the `DEC-P02-02` Dark-theme child track and preserves `D2-a`; `E2-Light` is the Light-theme child track coordinated with `DEC-P02-01` / `E14`. Findings `F-2.1`–`F-2.7` below concern the Dark study and therefore block `E2-Dark`; the product-level Light gap (`F-2.5`) is carried by `E2-Light`. Each child has an independent status and acceptance record, and the parent completes only when both children are complete. This amendment changes scope structure only: `E2`, `E2-Dark`, `E2-Light`, and `E3`–`E7` remain `OPEN`.
 
 **Requirement.** All required layers and states defined sufficiently for real product surfaces: base surface, rim and border, inset layers, glow, shadow, label and icon, interactive states, surface tiers and contextual usage.
 
@@ -288,7 +293,7 @@ The study does provide a genuinely thorough **candidate** layer set:
 | States | 7 visible states × 3 variants = 21 specimens | study §02–§03, lines ~1595–1840 |
 | Overlay ledger | Per-state inset/glow/shadow table, 13 rows | study §01 `details`, lines ~1541–1565 |
 
-**F-2.1 — `COMPUTED` — CRITICAL: the study's surface tiers are not the product's surface tiers.** E2 requires layers defined *"for real product surfaces."* They are not:
+**F-2.1 — `COMPUTED` — CRITICAL: the study's surface tiers are not the product's surface tiers.** `E2-Dark` requires layers defined *"for real product surfaces."* They are not:
 
 | Study tier (study §01, lines 1470–1490) | Study value | Approved contract tier (`docs/design/tokens.json` §`color.palette`) | Contract value | Ratio between them |
 | --- | --- | --- | --- | --- |
@@ -307,7 +312,7 @@ Every boundary and focus ratio in the repository is therefore computed against *
 | `#242629` (primary mid) | 1.149:1 | 1.314:1 |
 | `#191B1E` (primary bottom) | **1.010:1** | 1.155:1 |
 
-The bottom gradient stop is **effectively identical to the stage it sits on**. The decision brief anticipates this qualitatively at §4.5 (*"component identification rests on the rim/edge layers, not on the base fill"*) — but the brief's §4.5 was written about **V3**, and this audit confirms the same structural property **quantitatively holds for the Smoked Obsidian study**. The layer specification does not state a per-tier rule for this, so a consumer of the spec cannot know which layer carries identification at which tier. **That is exactly what E2 must resolve.**
+The bottom gradient stop is **effectively identical to the stage it sits on**. The decision brief anticipates this qualitatively at §4.5 (*"component identification rests on the rim/edge layers, not on the base fill"*) — but the brief's §4.5 was written about **V3**, and this audit confirms the same structural property **quantitatively holds for the Smoked Obsidian study**. The layer specification does not state a per-tier rule for this, so a consumer of the spec cannot know which layer carries identification at which tier. **That is exactly what `E2-Dark` must resolve.**
 
 **F-2.3 — `SOURCE` — Conflicting literals for the hover surface tier.** The study declares a canonical hover tier of `#28282C` (line 15, line 1484, line 1937, line 2092), but then uses **`#27292C`** for the tertiary hover plate (lines 765–767, 1560) and **`#282A2D`** for two gradient mid-stops (lines 737, 752) and for a masthead border (line 92). Four distinct near-hover literals exist. They are within ~1.01:1 of each other, so this is **not** a contrast failure — it is a **specification integrity failure**: a complete layer spec cannot leave four competing "the hover surface" values unresolved.
 
@@ -315,11 +320,13 @@ The bottom gradient stop is **effectively identical to the stage it sits on**. T
 
 **F-2.5 — `SOURCE` — No light-theme layer specification at all.** The study is `color-scheme: dark` only (`:root`, line 11). It declares itself scoped to one dark action (hero guardrail). This is correct scope discipline — but E2 requires layers *"sufficient for real product surfaces,"* and the product ships both themes (`app/globals.css` `:root` light base + `@media (prefers-color-scheme: dark)`). The light counterpart is deferred to E14 and `DEC-P02-01` re-sign. **E2 therefore cannot be complete for a two-theme product**, regardless of study quality.
 
+**B-3 disposition (Amendment 2).** This finding is now owned by `E2-Light` (with `DEC-P02-01` / `E14`) for the Light specification and by the aggregate parent rule for product-level completion. It does not make `E2-Dark`'s Dark scope ambiguous: `E2-Dark` may complete only on its own Dark evidence and acceptance record, and aggregate `E2` remains `OPEN` until both children complete.
+
 **F-2.6 — `SOURCE` — Focus state has no distinct fill semantics.** The focus specimens reuse the default fill variables and add only `outline` + `outline-offset` (study `.cta--*:focus-visible`, lines 811–819). A complete state specification should state whether focus modifies the face, the ring only, or both — especially given F-2.2 (the face carries no identification).
 
 **F-2.7 — `SOURCE` — The specification exists only as specimen CSS, not as a spec artifact.** There is no `docs/design/*-specification.md` for this treatment. The authoritative layer definition is the study's `<style>` block — a **presentation artifact**, not a governed specification. The approved-model precedent is `docs/design/tokens.json` + `docs/design/design-system.md`; nothing equivalent exists for Smoked Obsidian.
 
-**E2 verdict: `OPEN`.** Candidate literals are unusually complete; the *specification* is not. Four defects block it: wrong tiers (F-2.1), an unstated identification-carrier rule (F-2.2), unresolved competing literals (F-2.3), and no light-theme or spec-artifact form (F-2.5, F-2.7).
+**E2 verdict: `OPEN` (aggregate parent). `E2-Dark`: `OPEN`. `E2-Light`: `OPEN`.** Candidate literals are unusually complete for the Dark child track; the *specification* is not. Four defects block `E2-Dark`: wrong tiers (F-2.1), an unstated identification-carrier rule (F-2.2), unresolved competing literals (F-2.3), and no governed spec-artifact form (F-2.7). The Light child track has no specification at all (F-2.5) and remains separately governed under `DEC-P02-01` / `E14`; aggregate `E2` cannot complete until both children do.
 
 ---
 
@@ -636,9 +643,9 @@ Per the required distinction. **Each item appears in exactly one class.**
 | M-8 | Keyboard focus transcript/capture per candidate geometry per tier | E7 |
 | M-9 | SC 2.4.11 non-obscuration measurement against the `z-40` sticky header | E7 |
 | M-10 | Forced-colours render for G-2's shadow-based separator and G-3's outline | E7 |
-| M-11 | Tier mapping table: study tier → contract token, per state | E2, E4, E7 |
-| M-12 | Light-theme layer specification | E2 (via E14) |
-| M-13 | A governed specification artifact for the treatment (not specimen CSS) | E2 |
+| M-11 | Tier mapping table: study tier → contract token, per state | E2-Dark, E4, E7 |
+| M-12 | Light-theme layer specification | E2-Light (via E14); aggregate E2 |
+| M-13 | A governed specification artifact for the treatment (not specimen CSS) | E2-Dark (Dark artifact); E2-Light requires its own separate artifact under DEC-P02-01 / E14 |
 | M-14 | A test or lint guard preventing accent promotion into `action.primary.background` | E6 (durability) |
 
 ### 8.4 Owner decision required
@@ -679,10 +686,10 @@ Ordered by **dependency**, not by ease. P1 must precede P2; P2 must precede P3. 
 | Step | Action | Resolves | Why first |
 | --- | --- | --- | --- |
 | **P1.1** | ~~Record an attributable E1 acceptance~~ — **DONE 2026-12-02** (§6.1.5). Remaining sub-item: attribute the **D1–D5** block (O-7) | O-1 ✅ · O-7 ⚠️ → E1 | E1 is now `COMPLETE-SCOPED`; O-7 remains open and does **not** block E2–E7 |
-| **P1.2** | Publish a **tier mapping table**: study literal → contract token, per state, with an explicit decision for the non-existent hover tier | O-4, M-11 → E2, E4, E7 | Every boundary and focus ratio in the repo is computed against the wrong tiers. No P2 measurement is meaningful until this exists. |
+| **P1.2** | Publish a **tier mapping table**: study literal → contract token, per state, with an explicit decision for the non-existent hover tier | O-4, M-11 → E2-Dark, E4, E7 | Every boundary and focus ratio in the repo is computed against the wrong tiers. No P2 measurement is meaningful until this exists. |
 | **P1.3** | Resolve the **four** focus geometries to a single authorised candidate **and** its scope (component vs global) | O-2 → E7 | Focus cannot be measured until one geometry is authorised. Scope determines the blast radius. |
 | **P1.4** | Rule on tertiary-role scoping (boundary-exempt or not) | O-5 → E4 | Determines whether E4 covers 2 roles or 3 |
-| **P1.5** | Authorise (or decline) a governed specification artifact for the treatment | O-8, M-13 → E2 | Converts specimen CSS into an auditable specification |
+| **P1.5** | Authorise (or decline) a governed specification artifact for the treatment | O-8, M-13 → E2-Dark | Converts specimen CSS into an auditable `E2-Dark` specification; `E2-Light` requires its own separate artifact under `DEC-P02-01` / `E14` |
 
 ### P2 — Produce the rendered evidence (requires a browser environment)
 
@@ -720,8 +727,13 @@ Each is written to be **falsifiable**: an auditor can state pass or fail without
 
 > **Status 2026-12-02: MET (with the recorded (d) limitation) → E1 `COMPLETE-SCOPED`.** (a), (b), (c) met in full; (d) met as **attribution to GitHub account `Tanim-Boss`**, accepted in place of a signature because no signature was supplied and none may be invented. This criterion is **E1-only** and confers nothing on AC-2…AC-7 or AC-Global.
 
-### AC-2 — E2 specification completeness
-**Pass only if** a governed specification artifact declares, for every one of the three roles × seven states: base fill, rim/edge, inset layers, glow, shadow, label and icon colour — **mapped explicitly onto approved contract tokens** — and states, per surface tier, **which layer carries component identification**. Also requires: one resolved value per hover-surface literal (no `#28282C` vs `#27292C` vs `#282A2D` ambiguity), and an explicit statement of light-theme scope. **Fails if** any tier in the spec has no contract counterpart, or the identification carrier is unstated.
+### AC-2 — E2 specification completeness (aggregate parent and child tracks)
+
+**Parent rule (`E2`).** Aggregate `AC-2` passes only when **both** `AC-2-Dark` and `AC-2-Light` pass, each with its own independent acceptance record. `E2` cannot be marked complete from either child alone; completing `E2-Dark` does not imply Light-theme completion, and defining a child's scope does not complete that child.
+
+**AC-2-Dark — `E2-Dark` (Dark child track; `DEC-P02-02`; preserves `D2-a`).** **Pass only if** a governed Dark specification artifact declares, for every one of the three roles × seven states: base fill, rim/edge, inset layers, glow, shadow, label and icon colour — **mapped explicitly onto approved Dark contract tokens** — and states, per surface tier, **which layer carries component identification**. Also requires: one resolved value per hover-surface literal (no `#28282C` vs `#27292C` vs `#282A2D` ambiguity), and an explicit `E2-Light` scope cross-reference stating that Light remains separately governed under `DEC-P02-01` / `E14` and that no Light approval is implied. **Fails if** any tier in the Dark spec has no contract counterpart, or the identification carrier is unstated.
+
+**AC-2-Light — `E2-Light` (Light child track; `DEC-P02-01` / `E14`).** **Pass only if** a separate governed Light specification artifact, under `DEC-P02-01` / `E14`, declares the equivalent Light-theme completeness: all three roles × seven states; base fill, rim/edge, inset layers, glow, shadow, label and icon colour — **mapped explicitly onto approved Light contract tokens** — the per-surface-tier identification carrier; one resolved value per hover/state literal; and an explicit `DEC-P02-01` / `E14` authority and cross-reference statement — with an **independent Light acceptance record**. **Fails if** Dark evidence is reused as Light evidence, any Light tier lacks an approved counterpart, the Light identification carrier is unstated, or no independent Light artifact and acceptance record exists. No Light values may be inferred from the Dark study.
 
 ### AC-3 — E3 text contrast
 **Pass only if** (a) every text/face pair is measured **on a committed render**, not computed from CSS; (b) the 43 incomplete axe nodes are each resolved or formally bounded with a stated method; (c) Normal-text status is established for 14 px and 16 px CTA sizes against the **4.5:1** threshold; (d) English and Bangla long-label multi-line cases are measured on the worst gradient stop actually under the glyphs; (e) an owner acceptance is recorded. **Fails if** the only evidence is arithmetic, or axe remains 43-incomplete.
@@ -784,7 +796,7 @@ The following statements are **not supported** by repository evidence as of 2026
 ### Governance and completeness
 
 21. ❌ **"E1 is complete because D1-b is recorded."** — D1-b alone never closed E1. E1 closed only via the **separate attributable acceptance** of §6.1.5 (GitHub account `Tanim-Boss`, scope-limited). The distinction matters: the checkbox did not do it; the attribution did.
-22. ❌ **"Any of E2–E7 is complete."** — All six remain `OPEN`. **E1 alone is `COMPLETE-SCOPED`**, for specimen identity only.
+22. ❌ **"Any of E2–E7 is complete."** — All six remain `OPEN`, and the `E2` child tracks `E2-Dark` / `E2-Light` are also `OPEN`. **E1 alone is `COMPLETE-SCOPED`**, for specimen identity only.
 23. ❌ **"E1's completion means the accessibility evidence is satisfied."** — E1 is a **prerequisite**, not an accessibility criterion. It contributes nothing to E2–E7.
 24. ❌ **"The Smoked Obsidian study is production-approved."** — It is an exploration.
 25. ❌ **"DEC-P02-02 is resolved / ready to close."** — `OPEN` / `BLOCKED`.
@@ -805,7 +817,8 @@ The following statements are **not supported** by repository evidence as of 2026
 | `DEC-P02-01` Foundations & Brand | `OPEN` | **`OPEN`** | ❌ No |
 | `DEC-P02-02` Dark Primary Button | `OPEN` / `BLOCKED` | **`OPEN` / `BLOCKED`** | ❌ No |
 | D1–D5 | Owner-approved **direction/evidence-gate choices only** | **Unchanged** — still direction/evidence-gate only | ❌ No |
-| E1–E7 | E1 open / incomplete; E2–E7 open | **E1 `COMPLETE-SCOPED` (Amendment 1, §6.1.5 — specimen identity only) · E2–E7 `OPEN`** | ⚠️ **E1 only** — E2–E7 unchanged |
+| E1–E7 | E1 open / incomplete; E2–E7 open | **E1 `COMPLETE-SCOPED` (Amendment 1, §6.1.5 — specimen identity only) · E2 (aggregate), E2-Dark, E2-Light, E3–E7 `OPEN` (Amendment 2 records the B-3 scope split only)** | ⚠️ **E1 only** — E2–E7 and both child tracks unchanged in status |
+| `E2-SCOPE-01` | `OPEN` | **DECIDED — B-3** (owner-selected scope decision; no owner name, signature, approval reference, or owner-decision date supplied) | ⚠️ **Scope structure only** — no evidence status changed |
 | E8–E16 | Scheduled under `DEC-P02-08` | **Unchanged** — still scheduled, not assessed | ❌ No |
 | `DEC-P02-08` Accessibility & Verification Gate | `OPEN` | **`OPEN`** | ❌ No |
 | `DEC-P02-09` Theme policy | `OWNER-APPROVED` — system preference only, **no manual toggle** | **Unchanged** | ❌ No |
@@ -823,7 +836,8 @@ The following statements are **not supported** by repository evidence as of 2026
 - **No token value, CSS rule, component, study artifact, test, workflow, database object, or deployment configuration was created, modified, or deleted.**
 - No evidence status was advanced except **E1**, and only on the strength of an explicit, attributable owner acceptance with a recorded scope limit (§6.1.5). Where this audit found the repository *claiming* a fact, it either verified it or marked it unverifiable — it never upgraded an assumption to a verified fact.
 - **Amendment 1 changed exactly one status: E1 `PARTIAL` → `COMPLETE-SCOPED`.** No other status, decision, record, or evidence item was altered.
-- **E2–E7 cannot be closed by documentation.** All six (E2, E3, E4, E5, E6, E7) require rendered, assistive-technology, or human-perceptual evidence that **does not exist in this environment and was not simulated**. E1 was closable by documentation because it is an identity prerequisite, not an accessibility criterion.
+- **Amendment 2 changed scope structure only: `E2-SCOPE-01` = B-3.** `E2` is recorded as the aggregate parent and `E2-Dark` / `E2-Light` as independently tracked child evidence items. No owner name, signature, approval reference, or owner-decision date was invented; no evidence status changed; `E2`, `E2-Dark`, `E2-Light`, and `E3`–`E7` remain `OPEN`; every `E2-D-01`…`E2-D-07` option remains `OPEN`; and no other decision or marker was altered.
+- **E2–E7 cannot be closed by documentation.** All six (E2, E3, E4, E5, E6, E7) require rendered, assistive-technology, or human-perceptual evidence that **does not exist in this environment and was not simulated**. E1 was closable by documentation because it is an identity prerequisite, not an accessibility criterion. The B-3 scope split is a governance structure decision and closes no evidence item.
 
 ### 12.3 Required next action
 
@@ -873,7 +887,8 @@ Until step 3 exists, **no contrast, boundary, hierarchy, accent-separation, or f
 - Did **not** touch any database, Supabase configuration, RLS policy, grant, workflow, or branch protection.
 - Did **not** upgrade a single assumption to a verified fact. Every claim in this document carries a provenance tag; every unverifiable claim is named as such.
 - **Amendment 1:** Did **not** invent a personal name, signature, approval reference, or date. Attribution is recorded exactly as supplied (GitHub account `Tanim-Boss`). Did **not** alter any status other than E1, and did **not** alter D1–D5, E2–E7, E8–E16, `DEC-P02-01`, `DEC-P02-02`, `DEC-P02-08`, `DEC-P02-09`, or `DEC-P02-10`.
+- **Amendment 2:** Recorded only the owner-selected `E2-SCOPE-01` = **B-3** scope decision. Did **not** invent an owner name, signature, approval reference, or owner-decision date; did **not** complete `E2`, `E2-Dark`, `E2-Light`, or any other evidence item; did **not** select any `E2-D-01`…`E2-D-07` option; and did **not** alter D1–D5, E1, E3–E7, E8–E16, `DEC-P02-01`, `DEC-P02-02`, `DEC-P02-08`, `DEC-P02-09`, `DEC-P02-10`, or any `BLOCKED (do not ship)` marker.
 
 ---
 
-*End of audit. **E1 is `COMPLETE-SCOPED`** — specimen identity accepted 2026-12-02 by GitHub account `Tanim-Boss`, for continuing the evidence process only (§6.1.5). **E2–E7 remain `OPEN`; no accessibility requirement is complete and no WCAG conformance is claimed.** `DEC-P02-02` remains `OPEN` / `BLOCKED`; `DEC-P02-01` remains `OPEN`; D1–D5 remain direction/evidence-gate choices only; E8–E16 remain scheduled under `DEC-P02-08`. The Smoked Obsidian study remains an exploration, not a production-approved specimen. No production implementation, approval, database operation, or deployment is authorised or was performed.*
+*End of audit. **E1 is `COMPLETE-SCOPED`** — specimen identity accepted 2026-12-02 by GitHub account `Tanim-Boss`, for continuing the evidence process only (§6.1.5). **E2–E7 remain `OPEN`; no accessibility requirement is complete and no WCAG conformance is claimed.** `E2-SCOPE-01` = **B-3** is an owner-selected scope decision: `E2` is the aggregate parent, and `E2-Dark` / `E2-Light` are independently tracked child evidence items that remain `OPEN` with separate acceptance records; parent completion requires both children. `DEC-P02-02` remains `OPEN` / `BLOCKED`; `DEC-P02-01` remains `OPEN`; D1–D5 remain direction/evidence-gate choices only; E8–E16 remain scheduled under `DEC-P02-08`. The Smoked Obsidian study remains an exploration, not a production-approved specimen. No production implementation, approval, database operation, or deployment is authorised or was performed.*
