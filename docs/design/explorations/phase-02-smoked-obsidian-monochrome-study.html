@@ -1,0 +1,2327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="An independent ICT Atlas Phase 02 visual exploration of a smoked-obsidian monochrome button direction.">
+  <title>Smoked Obsidian · Monochrome — ICT Atlas Phase 02 Study</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --canvas: #08090A;
+      --surface: #0F1011;
+      --elevated: #191A1B;
+      --hover-surface: #28282C;
+      --ink: #F7F8F8;
+      --ink-secondary: #D7D9DD;
+      --ink-muted: #B9BDC3;
+      --line: #3A3D42;
+      --accent: #7170FF;
+      --focus-ring: #D8DADE;
+      --font-sans: Inter, "Geist Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --content-width: 1180px;
+      --page-gutter: clamp(18px, 4.2vw, 52px);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-width: 320px;
+      scroll-behavior: smooth;
+      background: var(--canvas);
+    }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .skip-link {
+      position: fixed;
+      z-index: 20;
+      top: 12px;
+      left: 12px;
+      padding: 10px 14px;
+      transform: translateY(-160%);
+      border: 2px solid var(--focus-ring);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .skip-link:focus-visible {
+      transform: translateY(0);
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    .shell {
+      width: min(var(--content-width), 100%);
+      margin-inline: auto;
+      padding-inline: var(--page-gutter);
+    }
+
+    .masthead {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 24px;
+      min-height: 74px;
+      border-bottom: 1px solid #282A2D;
+    }
+
+    .wordmark {
+      display: inline-flex;
+      gap: 8px;
+      align-items: baseline;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: 0.11em;
+      text-decoration: none;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .wordmark span {
+      color: var(--ink-secondary);
+      font-weight: 450;
+    }
+
+    .masthead-note,
+    .eyebrow,
+    .meta-label,
+    .surface-role,
+    .state-name,
+    .mini-label,
+    .tag,
+    .workflow-kicker,
+    .audit-code,
+    .governance-status {
+      font-family: var(--font-mono);
+      letter-spacing: 0.045em;
+      text-transform: uppercase;
+    }
+
+    .masthead-note {
+      justify-self: center;
+      color: #B9BDC3;
+      font-size: 10px;
+      text-align: center;
+    }
+
+    .section-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 16px;
+      color: #D0D2D6;
+      font-size: 12px;
+    }
+
+    .section-nav a {
+      text-decoration-color: #777B81;
+      text-underline-offset: 4px;
+    }
+
+    .section-nav a:hover {
+      text-decoration-thickness: 2px;
+    }
+
+    .section-nav a:focus-visible,
+    .text-link:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 4px;
+      border-radius: 2px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(250px, 0.65fr);
+      align-items: end;
+      gap: clamp(28px, 6vw, 76px);
+      padding-block: clamp(44px, 8vw, 88px) 50px;
+    }
+
+    .eyebrow {
+      margin: 0 0 16px;
+      color: #C8C9CD;
+      font-size: 10px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      max-width: 840px;
+      margin-bottom: 20px;
+      font-size: clamp(38px, 7vw, 78px);
+      font-weight: 480;
+      letter-spacing: -0.065em;
+      line-height: 0.99;
+    }
+
+    h1 span {
+      color: #BFC1C5;
+      font-weight: 390;
+    }
+
+    .hero-copy {
+      max-width: 760px;
+      margin-bottom: 0;
+      color: #D1D3D7;
+      font-size: clamp(15px, 1.7vw, 18px);
+      line-height: 1.6;
+    }
+
+    .hero-copy strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .hero-aside {
+      padding: 18px;
+      border: 1px solid #55585E;
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
+    }
+
+    .hero-aside .meta-label {
+      display: block;
+      margin-bottom: 11px;
+      color: #C6C8CC;
+      font-size: 9px;
+    }
+
+    .hero-aside p {
+      margin-bottom: 0;
+      color: #E0E2E5;
+      font-size: 13px;
+    }
+
+    .hero-aside p + p {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #3A3D42;
+      color: #C6C8CC;
+    }
+
+    .hero-aside strong {
+      color: var(--ink);
+      font-weight: 620;
+    }
+
+    .hero-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 24px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 5px 9px;
+      border: 1px solid #55585E;
+      border-radius: 999px;
+      background: #101112;
+      color: #E1E3E6;
+      font-size: 9px;
+      line-height: 1.35;
+    }
+
+    .tag--quiet {
+      border-color: #45484D;
+      color: #D2D4D8;
+    }
+
+    main {
+      padding-bottom: 72px;
+    }
+
+    .section {
+      padding-block: 38px 42px;
+      border-top: 1px solid #383A3F;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 22px;
+    }
+
+    .section-heading h2 {
+      margin-bottom: 0;
+      font-size: clamp(22px, 3.4vw, 34px);
+      font-weight: 480;
+      letter-spacing: -0.045em;
+      line-height: 1.15;
+    }
+
+    .section-heading p {
+      max-width: 470px;
+      margin-bottom: 0;
+      color: #C6C8CC;
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .section-index {
+      display: block;
+      margin-bottom: 8px;
+      color: #BFC1C5;
+      font: 10px var(--font-mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .surface-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .surface-swatch {
+      display: flex;
+      min-height: 140px;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+      border: 1px solid #64676D;
+      border-radius: 12px;
+      background: var(--swatch-color);
+    }
+
+    .surface-role {
+      color: #E1E3E6;
+      font-size: 9px;
+    }
+
+    .surface-swatch strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .surface-swatch code,
+    code,
+    .hex {
+      color: #E2E4E7;
+      font: 11px var(--font-mono);
+    }
+
+    .role-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 22px;
+      margin-top: 14px;
+      padding: 16px 18px;
+      border: 1px solid #55585E;
+      border-radius: 13px;
+      background: var(--elevated);
+    }
+
+    .role-strip h3 {
+      margin-bottom: 4px;
+      font-size: 14px;
+      font-weight: 590;
+    }
+
+    .role-strip p {
+      margin-bottom: 0;
+      color: #D1D3D7;
+      font-size: 12px;
+    }
+
+    .accent-reference {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+      white-space: nowrap;
+    }
+
+    .accent-chip {
+      width: 15px;
+      height: 15px;
+      border: 1px solid #D8D9FF;
+      border-radius: 4px;
+      background: var(--accent);
+    }
+
+    .accent-metric {
+      grid-column: 1 / -1;
+      margin: 0;
+      padding-top: 12px;
+      border-top: 1px solid #4D5055;
+      color: #D3D5D9;
+      font-size: 11px;
+    }
+
+    .accent-metric strong {
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .value-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .value-card {
+      min-width: 0;
+      padding: 13px 14px;
+      border: 1px solid #484B50;
+      border-radius: 11px;
+      background: var(--surface);
+    }
+
+    .value-card dt {
+      margin-bottom: 7px;
+      color: #C5C7CB;
+      font: 9px var(--font-mono);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .value-card dd {
+      margin: 0;
+      color: #F0F1F3;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .feature-stage,
+    .state-stage,
+    .stress-stage,
+    .workflow-card {
+      border: 1px solid #55585E;
+      border-radius: 16px;
+      background: var(--elevated);
+    }
+
+    .feature-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(250px, 0.8fr);
+      align-items: center;
+      gap: 26px;
+      padding: clamp(18px, 3vw, 30px);
+    }
+
+    .stage-label {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-bottom: 18px;
+      color: #C4C6CA;
+      font: 9px var(--font-mono);
+      letter-spacing: 0.045em;
+      text-transform: uppercase;
+    }
+
+    .feature-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      align-items: center;
+    }
+
+    .feature-actions .cta {
+      width: 100%;
+    }
+
+    .feature-notes {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .feature-notes li {
+      display: grid;
+      grid-template-columns: 70px minmax(0, 1fr);
+      gap: 12px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid #44474C;
+      color: #E0E2E5;
+      font-size: 12px;
+    }
+
+    .feature-notes li:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .feature-notes strong {
+      color: #BFC1C5;
+      font: 9px var(--font-mono);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .note {
+      margin: 14px 0 0;
+      color: #C4C6CA;
+      font-size: 12px;
+    }
+
+    .note strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .workflow-card {
+      min-width: 0;
+      padding: 17px;
+    }
+
+    .workflow-kicker {
+      display: block;
+      margin-bottom: 9px;
+      color: #C4C6CA;
+      font-size: 9px;
+    }
+
+    .workflow-card h3 {
+      margin-bottom: 7px;
+      font-size: 15px;
+      font-weight: 580;
+    }
+
+    .workflow-card p {
+      margin-bottom: 14px;
+      color: #D1D3D7;
+      font-size: 12px;
+    }
+
+    .workflow-card .cta {
+      width: 100%;
+    }
+
+    .variant-block + .variant-block {
+      margin-top: 28px;
+    }
+
+    .variant-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 12px;
+    }
+
+    .variant-heading h3 {
+      margin-bottom: 2px;
+      font-size: 18px;
+      font-weight: 560;
+      letter-spacing: -0.025em;
+    }
+
+    .variant-heading p {
+      margin-bottom: 0;
+      color: #C4C6CA;
+      font-size: 12px;
+    }
+
+    .variant-heading .tag {
+      flex: 0 0 auto;
+    }
+
+    .state-stage {
+      padding: 14px;
+    }
+
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .state-card {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid #4B4E53;
+      border-radius: 11px;
+      background: var(--elevated);
+    }
+
+    .state-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .state-name {
+      color: #E0E2E5;
+      font-size: 9px;
+    }
+
+    .state-index {
+      color: #B9BDC3;
+      font: 9px var(--font-mono);
+    }
+
+    .state-buttons {
+      display: grid;
+      gap: 7px;
+    }
+
+    .state-help {
+      display: block;
+      min-height: 2.5em;
+      margin-top: 9px;
+      color: #C5C7CB;
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .cta {
+      --contrast-fg: #F7F8F8;
+      --contrast-bg-1: #191A1B;
+      --contrast-bg-2: #191A1B;
+      --contrast-bg-3: #191A1B;
+      --contrast-edge: none;
+      position: relative;
+      display: inline-flex;
+      min-width: 0;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 10px 15px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      color: var(--contrast-fg);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 590;
+      letter-spacing: 0.005em;
+      line-height: 1.32;
+      text-align: center;
+      text-decoration: none;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+      isolation: isolate;
+      transition:
+        transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 150ms ease,
+        border-color 150ms ease,
+        box-shadow 150ms ease;
+    }
+
+    .cta .label {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .cta--large {
+      min-height: 56px;
+      padding: 13px 19px;
+      border-radius: 14px;
+      font-size: 16px;
+    }
+
+    .cta--primary {
+      --contrast-fg: #F7F8F8;
+      --contrast-bg-1: #303236;
+      --contrast-bg-2: #242629;
+      --contrast-bg-3: #191B1E;
+      --contrast-edge: #9A9DA3;
+      background-color: var(--contrast-bg-3);
+      background-image: linear-gradient(
+        180deg in srgb,
+        var(--contrast-bg-1) 0%,
+        var(--contrast-bg-2) 52%,
+        var(--contrast-bg-3) 100%
+      );
+      border-color: var(--contrast-edge);
+      box-shadow:
+        inset 0 1px 0 rgba(247, 248, 248, 0.18),
+        inset 0 0 0 1px rgba(247, 248, 248, 0.035),
+        0 12px 28px rgba(0, 0, 0, 0.38),
+        0 0 18px rgba(247, 248, 248, 0.045);
+    }
+
+    .cta--secondary {
+      --contrast-fg: #F7F8F8;
+      --contrast-bg-1: #26282B;
+      --contrast-bg-2: #202225;
+      --contrast-bg-3: #191B1E;
+      --contrast-edge: #8A8E94;
+      background-color: var(--contrast-bg-3);
+      background-image: linear-gradient(
+        180deg in srgb,
+        var(--contrast-bg-1) 0%,
+        var(--contrast-bg-2) 54%,
+        var(--contrast-bg-3) 100%
+      );
+      border-color: var(--contrast-edge);
+      box-shadow:
+        inset 0 1px 0 rgba(247, 248, 248, 0.12),
+        0 5px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .cta--tertiary {
+      --contrast-fg: #E5E7EA;
+      --contrast-bg-1: #191A1B;
+      --contrast-bg-2: #191A1B;
+      --contrast-bg-3: #191A1B;
+      --contrast-edge: none;
+      background-color: var(--contrast-bg-1);
+      border-color: transparent;
+      text-decoration: underline;
+      text-decoration-color: currentColor;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 5px;
+      box-shadow: none;
+    }
+
+    .cta--tertiary:hover:not(:disabled),
+    .cta--tertiary.state-hover:not(:disabled) {
+      text-decoration-thickness: 2px;
+    }
+
+    .cta--primary.state-hover,
+    .cta--primary:hover:not(:disabled) {
+      --contrast-bg-1: #34363A;
+      --contrast-bg-2: #282A2D;
+      --contrast-bg-3: #202225;
+      --contrast-edge: #BEC0C5;
+      transform: translateY(-1px);
+      border-color: var(--contrast-edge);
+      box-shadow:
+        inset 0 1px 0 rgba(247, 248, 248, 0.22),
+        inset 0 0 0 1px rgba(247, 248, 248, 0.045),
+        0 16px 32px rgba(0, 0, 0, 0.42),
+        0 0 22px rgba(247, 248, 248, 0.06);
+    }
+
+    .cta--secondary.state-hover,
+    .cta--secondary:hover:not(:disabled) {
+      --contrast-bg-1: #303236;
+      --contrast-bg-2: #282A2D;
+      --contrast-bg-3: #222427;
+      --contrast-edge: #BEC0C5;
+      transform: translateY(-1px);
+      border-color: var(--contrast-edge);
+      box-shadow:
+        inset 0 1px 0 rgba(247, 248, 248, 0.17),
+        0 11px 22px rgba(0, 0, 0, 0.34);
+    }
+
+    .cta--tertiary.state-hover,
+    .cta--tertiary:hover:not(:disabled) {
+      --contrast-fg: #F7F8F8;
+      --contrast-bg-1: #27292C;
+      --contrast-bg-2: #27292C;
+      --contrast-bg-3: #27292C;
+      transform: translateY(-1px);
+      background-color: var(--contrast-bg-1);
+      text-decoration-thickness: 2px;
+    }
+
+    .cta--primary.state-active,
+    .cta--primary:active:not(:disabled) {
+      --contrast-bg-1: #1D1F22;
+      --contrast-bg-2: #17191B;
+      --contrast-bg-3: #121416;
+      --contrast-edge: #82868C;
+      transform: translateY(1px);
+      border-color: var(--contrast-edge);
+      box-shadow:
+        inset 0 1px 0 rgba(247, 248, 248, 0.08),
+        0 1px 2px rgba(0, 0, 0, 0.24);
+    }
+
+    .cta--secondary.state-active,
+    .cta--secondary:active:not(:disabled) {
+      --contrast-bg-1: #181A1D;
+      --contrast-bg-2: #141619;
+      --contrast-bg-3: #101214;
+      --contrast-edge: #82868C;
+      transform: translateY(1px);
+      border-color: var(--contrast-edge);
+      box-shadow:
+        inset 0 1px 0 rgba(247, 248, 248, 0.08),
+        0 1px 2px rgba(0, 0, 0, 0.24);
+    }
+
+    .cta--tertiary.state-active,
+    .cta--tertiary:active:not(:disabled) {
+      --contrast-fg: #F7F8F8;
+      --contrast-bg-1: #111315;
+      --contrast-bg-2: #111315;
+      --contrast-bg-3: #111315;
+      transform: translateY(1px);
+      background-color: var(--contrast-bg-1);
+      box-shadow: none;
+      text-decoration-thickness: 2px;
+    }
+
+    .cta--primary:focus-visible,
+    .cta--primary.state-focus,
+    .cta--secondary:focus-visible,
+    .cta--secondary.state-focus,
+    .cta--tertiary:focus-visible,
+    .cta--tertiary.state-focus {
+      z-index: 2;
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    .cta--primary:disabled,
+    .cta--primary.state-disabled {
+      --contrast-fg: #B9BDC3;
+      --contrast-bg-1: #2C2E31;
+      --contrast-bg-2: #25272A;
+      --contrast-bg-3: #1E2023;
+      --contrast-edge: #777B81;
+      border-color: var(--contrast-edge);
+      border-style: dashed;
+      box-shadow: inset 0 1px 0 rgba(247, 248, 248, 0.1);
+      cursor: not-allowed;
+    }
+
+    .cta--secondary:disabled,
+    .cta--secondary.state-disabled {
+      --contrast-fg: #B9BDC3;
+      --contrast-bg-1: #242629;
+      --contrast-bg-2: #202225;
+      --contrast-bg-3: #191B1E;
+      --contrast-edge: #777B81;
+      border-color: var(--contrast-edge);
+      border-style: dashed;
+      box-shadow: inset 0 1px 0 rgba(247, 248, 248, 0.08);
+      cursor: not-allowed;
+    }
+
+    .cta--tertiary:disabled,
+    .cta--tertiary.state-disabled {
+      --contrast-fg: #B9BDC3;
+      --contrast-bg-1: #191A1B;
+      --contrast-bg-2: #191A1B;
+      --contrast-bg-3: #191A1B;
+      color: var(--contrast-fg);
+      cursor: not-allowed;
+      text-decoration-style: dashed;
+      text-decoration-thickness: 2px;
+    }
+
+    .cta--primary.state-loading .spinner,
+    .cta--secondary.state-loading .spinner,
+    .cta--tertiary.state-loading .spinner {
+      animation: spin 800ms linear infinite;
+    }
+
+    .cta--tertiary.state-loading .spinner,
+    .cta--tertiary.state-success .state-mark {
+      color: currentColor;
+    }
+
+    .cta--primary.state-success .state-mark,
+    .cta--secondary.state-success .state-mark,
+    .cta--tertiary.state-success .state-mark {
+      display: inline-grid;
+      width: 1.05em;
+      height: 1.05em;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      font-size: 0.85em;
+      line-height: 1;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      flex: 0 0 14px;
+      border: 1.5px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+    }
+
+    .state-mark {
+      display: inline-block;
+      flex: 0 0 auto;
+      line-height: 1;
+    }
+
+    .icon-label {
+      display: inline-flex;
+      min-width: 0;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .stress-stage {
+      padding: clamp(14px, 2.4vw, 24px);
+    }
+
+    .stress-variant + .stress-variant {
+      margin-top: 22px;
+      padding-top: 21px;
+      border-top: 1px solid #4D5055;
+    }
+
+    .stress-variant h3 {
+      margin-bottom: 4px;
+      font-size: 16px;
+      font-weight: 570;
+    }
+
+    .stress-intro {
+      margin-bottom: 14px;
+      color: #D0D2D6;
+      font-size: 12px;
+    }
+
+    .stress-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stress-cell {
+      min-width: 0;
+      padding: 11px;
+      border: 1px solid #4B4E53;
+      border-radius: 11px;
+      background: var(--elevated);
+    }
+
+    .stress-cell .mini-label {
+      display: block;
+      margin-bottom: 8px;
+      color: #D0D2D6;
+      font-size: 8px;
+    }
+
+    .stress-cell .cta {
+      width: 100%;
+      min-height: 44px;
+    }
+
+    .stress-cell .cta--large {
+      min-height: 56px;
+    }
+
+    .stress-cell + .stress-cell {
+      margin-top: 0;
+    }
+
+    .audit-callout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 18px;
+      padding: 15px 17px;
+      border: 1px solid #66696F;
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .audit-callout p {
+      margin-bottom: 0;
+      color: #E1E3E6;
+      font-size: 12px;
+    }
+
+    .audit-callout strong {
+      color: var(--ink);
+    }
+
+    .audit-count {
+      color: var(--ink);
+      font: 11px var(--font-mono);
+      white-space: nowrap;
+    }
+
+    .table-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      border: 1px solid #55585E;
+      border-radius: 12px;
+      background: var(--surface);
+      scrollbar-color: #686B71 #171819;
+    }
+
+    .table-scroll:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    caption {
+      padding: 14px 15px 10px;
+      color: #E4E6E9;
+      font-size: 13px;
+      font-weight: 580;
+      text-align: left;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border-top: 1px solid #3A3D42;
+      vertical-align: top;
+    }
+
+    th {
+      color: #F1F2F4;
+      font-size: 11px;
+      font-weight: 620;
+    }
+
+    td {
+      color: #E0E2E5;
+      font-size: 11px;
+    }
+
+    td code {
+      white-space: nowrap;
+    }
+
+    .result-pass {
+      color: #F7F8F8;
+      font-weight: 650;
+    }
+
+    .table-note {
+      margin: 10px 2px 0;
+      color: #C9CBD0;
+      font-size: 11px;
+    }
+
+    .subsection-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px 20px;
+      margin: 27px 0 12px;
+    }
+
+    .subsection-heading h3 {
+      margin-bottom: 0;
+      font-size: 17px;
+      font-weight: 570;
+    }
+
+    .subsection-heading p {
+      max-width: 630px;
+      margin-bottom: 0;
+      color: #C9CBD0;
+      font-size: 11px;
+    }
+
+    .audit-details {
+      margin-top: 18px;
+      border: 1px solid #55585E;
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .audit-details summary {
+      padding: 13px 15px;
+      color: #F1F2F4;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .audit-details summary:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 3px;
+      border-radius: 10px;
+    }
+
+    .audit-details .table-scroll {
+      border: 0;
+      border-top: 1px solid #55585E;
+      border-radius: 0 0 12px 12px;
+    }
+
+    .method-box {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border: 1px solid #55585E;
+      border-radius: 12px;
+      background: var(--elevated);
+      color: #D8DADD;
+      font-size: 12px;
+    }
+
+    .method-box h3 {
+      margin-bottom: 8px;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .method-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .method-box code {
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
+    .governance-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .governance-card {
+      min-width: 0;
+      padding: 16px;
+      border: 1px solid #55585E;
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .governance-card h3 {
+      margin-bottom: 7px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .governance-card p {
+      margin-bottom: 0;
+      color: #D1D3D7;
+      font-size: 12px;
+    }
+
+    .governance-card--proposal {
+      background: var(--elevated);
+    }
+
+    .decision-table td:first-child {
+      width: 82px;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    .governance-status {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 3px 8px;
+      border: 1px solid #777B81;
+      border-radius: 999px;
+      color: #F1F2F4;
+      font-size: 8px;
+      white-space: nowrap;
+    }
+
+    .boundary-note {
+      margin-top: 16px;
+      padding: 15px 17px;
+      border-left: 3px solid #A4A7AD;
+      background: var(--elevated);
+      color: #E0E2E5;
+      font-size: 12px;
+    }
+
+    .boundary-note strong {
+      color: var(--ink);
+    }
+
+    .footer {
+      padding-block: 22px 36px;
+      border-top: 1px solid #383A3F;
+      color: #C8CACE;
+      font-size: 11px;
+    }
+
+    .footer p {
+      margin-bottom: 7px;
+    }
+
+    .footer p:last-child {
+      margin-bottom: 0;
+    }
+
+    .text-link {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr) minmax(220px, 0.7fr);
+      }
+
+      .surface-grid,
+      .value-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .workflow-grid,
+      .governance-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .state-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .stress-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .masthead {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px 16px;
+        padding-block: 14px;
+      }
+
+      .masthead-note {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: start;
+        text-align: left;
+      }
+
+      .section-nav {
+        gap: 9px 13px;
+        font-size: 11px;
+      }
+
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+        padding-top: 46px;
+      }
+
+      .hero-aside {
+        max-width: 580px;
+      }
+
+      .section-heading {
+        align-items: start;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .section-heading p {
+        text-align: left;
+      }
+
+      .feature-stage {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .role-strip,
+      .audit-callout {
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+      }
+
+      .accent-reference {
+        white-space: normal;
+      }
+
+      .audit-count {
+        white-space: normal;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .shell {
+        padding-inline: 16px;
+      }
+
+      .section-nav {
+        max-width: 190px;
+      }
+
+      .surface-grid,
+      .value-grid,
+      .workflow-grid,
+      .governance-grid,
+      .state-grid,
+      .stress-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .surface-swatch {
+        min-height: 112px;
+      }
+
+      .feature-actions {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .state-card {
+        padding: 12px;
+      }
+
+      .state-help {
+        min-height: 0;
+      }
+
+      .variant-heading {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .variant-heading .tag {
+        white-space: normal;
+      }
+
+      .stress-grid {
+        gap: 8px;
+      }
+
+      .table-scroll table {
+        min-width: 720px;
+      }
+
+      .audit-details .table-scroll table {
+        min-width: 820px;
+      }
+
+      .decision-table {
+        min-width: 780px;
+      }
+
+      h1 {
+        font-size: clamp(36px, 13vw, 58px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .cta--primary:hover:not(:disabled),
+      .cta--primary.state-hover:not(:disabled),
+      .cta--primary:active:not(:disabled),
+      .cta--primary.state-active:not(:disabled),
+      .cta--secondary:hover:not(:disabled),
+      .cta--secondary.state-hover:not(:disabled),
+      .cta--secondary:active:not(:disabled),
+      .cta--secondary.state-active:not(:disabled),
+      .cta--tertiary:hover:not(:disabled),
+      .cta--tertiary.state-hover:not(:disabled),
+      .cta--tertiary:active:not(:disabled),
+      .cta--tertiary.state-active:not(:disabled) {
+        transform: none;
+      }
+
+      .cta .spinner {
+        animation: none !important;
+      }
+    }
+
+    @media print {
+      :root {
+        color-scheme: light;
+      }
+
+      body,
+      .surface-swatch,
+      .hero-aside,
+      .state-stage,
+      .stress-stage,
+      .feature-stage,
+      .workflow-card,
+      .governance-card,
+      .method-box,
+      .table-scroll {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to study</a>
+  <div class="shell">
+    <header class="masthead" id="top">
+      <a class="wordmark" href="#top" aria-label="ICT Atlas design exploration home">ICT <span>Atlas</span></a>
+      <div class="masthead-note">Phase 02 · Independent visual exploration · Review only</div>
+      <nav class="section-nav" aria-label="Study sections">
+        <a href="#surfaces">Surfaces</a>
+        <a href="#states">States</a>
+        <a href="#contrast">Contrast</a>
+        <a href="#governance">Governance</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Dark primary action · New exploration · Not a production component</p>
+          <h1 id="page-title">Smoked Obsidian <span>· Monochrome</span></h1>
+          <p class="hero-copy">
+            A <strong>new, independent visual exploration</strong> for ICT Atlas Phase 02: deep black,
+            smoked monochrome glass, restrained depth, and a quiet edge. It is separate from the
+            existing Premium Button Study V3; this page does not claim that the direction already
+            exists in V3, rename V3, or revise it.
+          </p>
+          <div class="hero-chips" role="group" aria-label="Governance status">
+            <span class="tag">Exploration only</span>
+            <span class="tag tag--quiet">DEC-P02-01 · OPEN</span>
+            <span class="tag tag--quiet">DEC-P02-02 · OPEN / BLOCKED</span>
+            <span class="tag tag--quiet">E1–E7 · OPEN</span>
+          </div>
+        </div>
+        <div class="hero-aside">
+          <span class="meta-label">Scope guardrail</span>
+          <p><strong>One dark action candidate.</strong> This specimen is not a product-wide dark-only decision.</p>
+          <p>The product's system-preference-only theme policy is unchanged. No theme switch, stored theme state, production token, or application component is introduced here.</p>
+        </div>
+      </section>
+
+      <section class="section" id="surfaces" aria-labelledby="surfaces-title">
+        <div class="section-heading">
+          <div>
+            <span class="section-index">01 · Canvas and roles</span>
+            <h2 id="surfaces-title">A black canvas with measured depth.</h2>
+          </div>
+          <p>Every specimen sits on a named, opaque stage. Values below are exploratory literals, not adopted product tokens.</p>
+        </div>
+
+        <div class="surface-grid">
+          <div class="surface-swatch" style="--swatch-color: #08090A;">
+            <span class="surface-role">Canvas</span>
+            <div><strong>Near-black</strong><code>#08090A</code></div>
+          </div>
+          <div class="surface-swatch" style="--swatch-color: #0F1011;">
+            <span class="surface-role">Surface</span>
+            <div><strong>Smoked panel</strong><code>#0F1011</code></div>
+          </div>
+          <div class="surface-swatch" style="--swatch-color: #191A1B;">
+            <span class="surface-role">Elevated · CTA stage</span>
+            <div><strong>Control surround</strong><code>#191A1B</code></div>
+          </div>
+          <div class="surface-swatch" style="--swatch-color: #28282C;">
+            <span class="surface-role">Hover surface tier</span>
+            <div><strong>Raised surface</strong><code>#28282C</code></div>
+          </div>
+        </div>
+
+        <div class="role-strip">
+          <div>
+            <h3>Violet / indigo is a separate accent role.</h3>
+            <p>The primary, secondary, and tertiary button fills remain achromatic. This standalone accent reference is outside the buttons; it is not a primary fill, rim, or required glow.</p>
+          </div>
+          <a class="accent-reference" href="#contrast" aria-label="Violet indigo accent role, hex 7170FF, contrast checked separately">
+            <span class="accent-chip" aria-hidden="true"></span>
+            Accent only · #7170FF
+          </a>
+          <p class="accent-metric">Accent text sample on Elevated <code>#191A1B</code>: <code>#7170FF</code> · <strong id="accent-contrast-ratio">calculated on page load</strong>. Underlined and separate from all CTA fills; review this narrow margin independently.</p>
+        </div>
+
+        <dl class="value-grid">
+          <div class="value-card">
+            <dt>Primary glass fill</dt>
+            <dd>Opaque linear gradient: <code>#303236 → #242629 → #191B1E</code>. No translucent fill.</dd>
+          </div>
+          <div class="value-card">
+            <dt>Primary edge</dt>
+            <dd>1 px solid <code>#9A9DA3</code> at rest; state-specific opaque edges are listed in the audit.</dd>
+          </div>
+          <div class="value-card">
+            <dt>Inset highlight</dt>
+            <dd><code>rgba(247, 248, 248, 0.18)</code>, confined to the top 1 px inset rim.</dd>
+          </div>
+          <div class="value-card">
+            <dt>Inset contour</dt>
+            <dd><code>rgba(247, 248, 248, 0.035)</code>, a 1 px inner edge; not drawn over the label.</dd>
+          </div>
+          <div class="value-card">
+            <dt>Neutral glow</dt>
+            <dd><code>0 0 18px rgba(247, 248, 248, 0.045)</code>; decorative only, never a recognition cue.</dd>
+          </div>
+          <div class="value-card">
+            <dt>Depth shadow</dt>
+            <dd><code>0 12px 28px rgba(0, 0, 0, 0.38)</code>; outside the opaque button face.</dd>
+          </div>
+          <div class="value-card">
+            <dt>Text / success / loading</dt>
+            <dd>Resting label <code>#F7F8F8</code>; disabled label <code>#B9BDC3</code>; icons inherit the measured label color.</dd>
+          </div>
+          <div class="value-card">
+            <dt>Focus ring proposal</dt>
+            <dd><code>#D8DADE</code>, 2 px outline, 3 px offset; monochrome and independently measured below.</dd>
+          </div>
+        </dl>
+
+        <details class="audit-details">
+          <summary>Complete overlay and shadow literal ledger by state</summary>
+          <section class="table-scroll" aria-labelledby="overlay-ledger-caption" tabindex="0">
+            <table>
+              <caption id="overlay-ledger-caption">Inset overlays, exterior depth, and state-specific treatment</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Variant / state</th>
+                  <th scope="col">Inset rim / contour</th>
+                  <th scope="col">Exterior depth / glow</th>
+                  <th scope="col">Compositing boundary</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Primary · Default / Focus / Loading / Success</td><td><code>inset 0 1px 0 rgba(247,248,248,0.18)</code>; <code>inset 0 0 0 1px rgba(247,248,248,0.035)</code></td><td><code>0 12px 28px rgba(0,0,0,0.38)</code>; <code>0 0 18px rgba(247,248,248,0.045)</code></td><td>Inset layers touch the 1 px rim only; outer shadow/glow do not carry recognition.</td></tr>
+                <tr><td>Primary · Hover</td><td><code>inset 0 1px 0 rgba(247,248,248,0.22)</code>; <code>inset 0 0 0 1px rgba(247,248,248,0.045)</code></td><td><code>0 16px 32px rgba(0,0,0,0.42)</code>; <code>0 0 22px rgba(247,248,248,0.06)</code></td><td>Opaque sRGB stops + 1 px inset layers; label area is not overlaid.</td></tr>
+                <tr><td>Primary · Active</td><td><code>inset 0 1px 0 rgba(247,248,248,0.08)</code></td><td><code>0 1px 2px rgba(0,0,0,0.24)</code></td><td>Only a 1 px top inset; depressed translation and opaque pressed fill distinguish state.</td></tr>
+                <tr><td>Primary · Disabled</td><td><code>inset 0 1px 0 rgba(247,248,248,0.1)</code></td><td>None</td><td>Explicit muted foreground/fill; 1 px dashed border; no opacity filter.</td></tr>
+                <tr><td>Secondary · Default / Focus / Loading / Success</td><td><code>inset 0 1px 0 rgba(247,248,248,0.12)</code></td><td><code>0 5px 14px rgba(0,0,0,0.28)</code></td><td>One 1 px inset rim; exterior shadow is decorative.</td></tr>
+                <tr><td>Secondary · Hover</td><td><code>inset 0 1px 0 rgba(247,248,248,0.17)</code></td><td><code>0 11px 22px rgba(0,0,0,0.34)</code></td><td>One 1 px inset rim; opaque sRGB stops; label area is not overlaid.</td></tr>
+                <tr><td>Secondary · Active</td><td><code>inset 0 1px 0 rgba(247,248,248,0.08)</code></td><td><code>0 1px 2px rgba(0,0,0,0.24)</code></td><td>Only a 1 px top inset; pressed translation and opaque fill distinguish state.</td></tr>
+                <tr><td>Secondary · Disabled</td><td><code>inset 0 1px 0 rgba(247,248,248,0.08)</code></td><td>None</td><td>Explicit muted foreground/fill; 1 px dashed border; no opacity filter.</td></tr>
+                <tr><td>Tertiary · Default / Focus / Loading / Success</td><td>None</td><td>None</td><td>Opaque Elevated stage <code>#191A1B</code>; persistent underline is the affordance.</td></tr>
+                <tr><td>Tertiary · Hover</td><td>None</td><td>None</td><td>Opaque hover plate <code>#27292C</code>, thicker underline, and lift.</td></tr>
+                <tr><td>Tertiary · Active</td><td>None</td><td>None</td><td>Opaque pressed plate <code>#111315</code>, thicker underline, and depressed position; no overlay under label.</td></tr>
+                <tr><td>Tertiary · Disabled</td><td>None</td><td>None</td><td>Native disabled semantics + dashed underline.</td></tr>
+                <tr><td>All enabled · Focus-visible ring</td><td><code>2px solid #D8DADE</code></td><td><code>outline-offset: 3px</code></td><td>Separate from the face by the named surrounding surface; ring ratios are tabulated in the contrast section.</td></tr>
+              </tbody>
+            </table>
+          </section>
+        </details>
+      </section>
+
+      <section class="section" id="primary" aria-labelledby="primary-title">
+        <div class="section-heading">
+          <div>
+            <span class="section-index">02 · Primary glass action</span>
+            <h2 id="primary-title">A quiet face. A clear edge.</h2>
+          </div>
+          <p>Opaque gradient stops make the label surface deterministic. The inset sheen and soft neutral halo are isolated from the text area.</p>
+        </div>
+
+        <div class="feature-stage">
+          <div>
+            <div class="stage-label"><span>Elevated control stage</span><span>Opaque background · #191A1B</span></div>
+            <div class="feature-actions" role="group" aria-label="Large primary bilingual action samples">
+              <button class="cta cta--primary cta--large" type="button" data-audit-variant="Primary" data-audit-state="Default" data-label-profile="English short">
+                <span class="label">Start practice</span>
+              </button>
+              <button class="cta cta--primary cta--large" type="button" data-audit-variant="Primary" data-audit-state="Default" data-label-profile="Bangla short">
+                <span class="label" lang="bn">অনুশীলন শুরু করুন</span>
+              </button>
+            </div>
+            <p class="note" id="inert-note"><strong>Static study:</strong> specimen buttons are focusable examples only; they do not submit, save, navigate, or change application data.</p>
+          </div>
+          <ul class="feature-notes" aria-label="Primary button construction">
+            <li><strong>Surface</strong><span>Three exact, opaque sRGB gradient stops; no backdrop-dependent alpha fill.</span></li>
+            <li><strong>Boundary</strong><span>Solid 1 px edge carries identification; glow is not needed to find the control.</span></li>
+            <li><strong>Depth</strong><span>One restrained top rim, an inset contour, and a neutral shadow stack.</span></li>
+            <li><strong>Accent</strong><span>No violet / indigo in the button fill, edge, text, or focus ring.</span></li>
+          </ul>
+        </div>
+
+        <div class="workflow-grid">
+          <article class="workflow-card">
+            <span class="workflow-kicker">Student · study</span>
+            <h3>Chapter practice</h3>
+            <p>Begin a topic-focused question set; an English and Bangla label share the same neutral CTA surface.</p>
+            <button class="cta cta--primary" type="button" data-audit-variant="Primary" data-audit-state="Default" data-label-profile="English short"><span class="label">Start chapter practice</span></button>
+          </article>
+          <article class="workflow-card">
+            <span class="workflow-kicker">Exam · response</span>
+            <h3>Answer submission</h3>
+            <p>Show a submission action with a separate visible loading message and a distinct success confirmation.</p>
+            <button class="cta cta--primary" type="button" data-audit-variant="Primary" data-audit-state="Default" data-label-profile="English short"><span class="label">Submit answer</span></button>
+          </article>
+          <article class="workflow-card">
+            <span class="workflow-kicker">Staff · authoring</span>
+            <h3>Question-set publishing</h3>
+            <p>Pair a draft/save secondary action with a separate primary publication action.</p>
+            <button class="cta cta--primary" type="button" data-audit-variant="Primary" data-audit-state="Default" data-label-profile="English short"><span class="label">Publish question set</span></button>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="states" aria-labelledby="states-title">
+        <div class="section-heading">
+          <div>
+            <span class="section-index">03 · Variant and state matrix</span>
+            <h2 id="states-title">Three roles. Seven visible states.</h2>
+          </div>
+          <p>Hover, pressed, focus, disabled, loading, and success have visible cues beyond hue. State chips name the forced sample; real hover and keyboard focus are also styled.</p>
+        </div>
+
+        <article class="variant-block" aria-labelledby="primary-states-title">
+          <div class="variant-heading">
+            <div>
+              <h3 id="primary-states-title">Primary · smoked glass</h3>
+              <p>High-priority actions: begin practice, submit an answer, publish a reviewed set.</p>
+            </div>
+            <span class="tag">Standard · 44 px minimum</span>
+          </div>
+          <div class="state-stage">
+            <div class="state-grid">
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Default</span><span class="state-index">01</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--primary" type="button" data-audit-variant="Primary" data-audit-state="Default" data-label-profile="English short"><span class="label">Start practice</span></button>
+                  <button class="cta cta--primary" type="button" data-audit-variant="Primary" data-audit-state="Default" data-label-profile="Bangla short"><span class="label" lang="bn">অনুশীলন শুরু করুন</span></button>
+                </div>
+                <small class="state-help">Solid edge + opaque, layered face.</small>
+              </div>
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Hover</span><span class="state-index">02</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--primary state-hover" type="button" data-audit-variant="Primary" data-audit-state="Hover" data-label-profile="English short"><span class="label">Start practice</span></button>
+                  <button class="cta cta--primary state-hover" type="button" data-audit-variant="Primary" data-audit-state="Hover" data-label-profile="Bangla short"><span class="label" lang="bn">অনুশীলন শুরু করুন</span></button>
+                </div>
+                <small class="state-help">Lift + brighter rim; hue is not the cue.</small>
+              </div>
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Active / pressed</span><span class="state-index">03</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--primary state-active" type="button" data-audit-variant="Primary" data-audit-state="Active" data-label-profile="English short"><span class="label">Submit answer</span></button>
+                  <button class="cta cta--primary state-active" type="button" data-audit-variant="Primary" data-audit-state="Active" data-label-profile="Bangla short"><span class="label" lang="bn">উত্তর জমা দিন</span></button>
+                </div>
+                <small class="state-help">Depressed face + inset shadow.</small>
+              </div>
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Focus-visible</span><span class="state-index">04</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--primary state-focus" type="button" data-audit-variant="Primary" data-audit-state="Focus-visible" data-label-profile="English short"><span class="label">Start chapter review</span></button>
+                  <button class="cta cta--primary state-focus" type="button" data-audit-variant="Primary" data-audit-state="Focus-visible" data-label-profile="Bangla short"><span class="label" lang="bn">অধ্যায় পুনরালোচনা শুরু করুন</span></button>
+                </div>
+                <small class="state-help">2 px neutral ring · 3 px offset. Tab to test live focus.</small>
+              </div>
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Disabled</span><span class="state-index">05</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--primary state-disabled" type="button" disabled data-audit-variant="Primary" data-audit-state="Disabled" data-label-profile="English short"><span class="label">Start practice</span></button>
+                  <button class="cta cta--primary state-disabled" type="button" disabled data-audit-variant="Primary" data-audit-state="Disabled" data-label-profile="Bangla short"><span class="label" lang="bn">অনুশীলন শুরু করুন</span></button>
+                </div>
+                <small class="state-help">Native disabled state + dashed edge; no opacity blend.</small>
+              </div>
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Loading</span><span class="state-index">06</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--primary state-loading" type="button" aria-busy="true" data-audit-variant="Primary" data-audit-state="Loading" data-label-profile="English short"><span class="spinner" aria-hidden="true"></span><span class="label">Submitting answer…</span></button>
+                  <button class="cta cta--primary state-loading" type="button" aria-busy="true" data-audit-variant="Primary" data-audit-state="Loading" data-label-profile="Bangla short"><span class="spinner" aria-hidden="true"></span><span class="label" lang="bn">উত্তর জমা হচ্ছে…</span></button>
+                </div>
+                <small class="state-help">Spinner is decorative; the status text remains visible.</small>
+              </div>
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Success</span><span class="state-index">07</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--primary state-success" type="button" data-audit-variant="Primary" data-audit-state="Success" data-label-profile="English short"><span class="state-mark" aria-hidden="true">✓</span><span class="label">Answer submitted</span></button>
+                  <button class="cta cta--primary state-success" type="button" data-audit-variant="Primary" data-audit-state="Success" data-label-profile="Bangla short"><span class="state-mark" aria-hidden="true">✓</span><span class="label" lang="bn">উত্তর জমা হয়েছে</span></button>
+                </div>
+                <small class="state-help">Check mark + explicit outcome; no color-only signal.</small>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="variant-block" aria-labelledby="secondary-states-title">
+          <div class="variant-heading">
+            <div>
+              <h3 id="secondary-states-title">Secondary · smoked outline</h3>
+              <p>Supporting actions: save a draft, resume later, or review settings.</p>
+            </div>
+            <span class="tag">Quieter fill · defined edge</span>
+          </div>
+          <div class="state-stage">
+            <div class="state-grid">
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Default</span><span class="state-index">01</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--secondary" type="button" data-audit-variant="Secondary" data-audit-state="Default" data-label-profile="English short"><span class="label">Save draft</span></button>
+                  <button class="cta cta--secondary" type="button" data-audit-variant="Secondary" data-audit-state="Default" data-label-profile="Bangla short"><span class="label" lang="bn">খসড়া সংরক্ষণ করুন</span></button>
+                </div>
+                <small class="state-help">A lower, quieter face than the primary CTA.</small>
+              </div>
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Hover</span><span class="state-index">02</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--secondary state-hover" type="button" data-audit-variant="Secondary" data-audit-state="Hover" data-label-profile="English short"><span class="label">Save draft</span></button>
+                  <button class="cta cta--secondary state-hover" type="button" data-audit-variant="Secondary" data-audit-state="Hover" data-label-profile="Bangla short"><span class="label" lang="bn">খসড়া সংরক্ষণ করুন</span></button>
+                </div>
+                <small class="state-help">Lift + clearer edge, independent of accent hue.</small>
+              </div>
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Active / pressed</span><span class="state-index">03</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--secondary state-active" type="button" data-audit-variant="Secondary" data-audit-state="Active" data-label-profile="English short"><span class="label">Save draft</span></button>
+                  <button class="cta cta--secondary state-active" type="button" data-audit-variant="Secondary" data-audit-state="Active" data-label-profile="Bangla short"><span class="label" lang="bn">খসড়া সংরক্ষণ করুন</span></button>
+                </div>
+                <small class="state-help">Pressed surface + inset shadow.</small>
+              </div>
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Focus-visible</span><span class="state-index">04</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--secondary state-focus" type="button" data-audit-variant="Secondary" data-audit-state="Focus-visible" data-label-profile="English short"><span class="label">Save draft</span></button>
+                  <button class="cta cta--secondary state-focus" type="button" data-audit-variant="Secondary" data-audit-state="Focus-visible" data-label-profile="Bangla short"><span class="label" lang="bn">খসড়া সংরক্ষণ করুন</span></button>
+                </div>
+                <small class="state-help">Neutral focus ring; keyboard focus is live on every enabled button.</small>
+              </div>
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Disabled</span><span class="state-index">05</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--secondary state-disabled" type="button" disabled data-audit-variant="Secondary" data-audit-state="Disabled" data-label-profile="English short"><span class="label">Save draft</span></button>
+                  <button class="cta cta--secondary state-disabled" type="button" disabled data-audit-variant="Secondary" data-audit-state="Disabled" data-label-profile="Bangla short"><span class="label" lang="bn">খসড়া সংরক্ষণ করুন</span></button>
+                </div>
+                <small class="state-help">Native disabled state + dashed edge; foreground stays explicit.</small>
+              </div>
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Loading</span><span class="state-index">06</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--secondary state-loading" type="button" aria-busy="true" data-audit-variant="Secondary" data-audit-state="Loading" data-label-profile="English short"><span class="spinner" aria-hidden="true"></span><span class="label">Saving draft…</span></button>
+                  <button class="cta cta--secondary state-loading" type="button" aria-busy="true" data-audit-variant="Secondary" data-audit-state="Loading" data-label-profile="Bangla short"><span class="spinner" aria-hidden="true"></span><span class="label" lang="bn">খসড়া সংরক্ষণ হচ্ছে…</span></button>
+                </div>
+                <small class="state-help">Visible action text remains when motion is reduced.</small>
+              </div>
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Success</span><span class="state-index">07</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--secondary state-success" type="button" data-audit-variant="Secondary" data-audit-state="Success" data-label-profile="English short"><span class="state-mark" aria-hidden="true">✓</span><span class="label">Draft saved</span></button>
+                  <button class="cta cta--secondary state-success" type="button" data-audit-variant="Secondary" data-audit-state="Success" data-label-profile="Bangla short"><span class="state-mark" aria-hidden="true">✓</span><span class="label" lang="bn">খসড়া সংরক্ষিত হয়েছে</span></button>
+                </div>
+                <small class="state-help">Check mark + confirmation label.</small>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="variant-block" aria-labelledby="tertiary-states-title">
+          <div class="variant-heading">
+            <div>
+              <h3 id="tertiary-states-title">Tertiary · text action</h3>
+              <p>Low-emphasis navigation and review actions: open a report or inspect a question.</p>
+            </div>
+            <span class="tag">Underline + label · no filled border</span>
+          </div>
+          <div class="state-stage">
+            <div class="state-grid">
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Default</span><span class="state-index">01</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--tertiary" type="button" data-audit-variant="Tertiary" data-audit-state="Default" data-label-profile="English short"><span class="label">View report</span></button>
+                  <button class="cta cta--tertiary" type="button" data-audit-variant="Tertiary" data-audit-state="Default" data-label-profile="Bangla short"><span class="label" lang="bn">প্রতিবেদন দেখুন</span></button>
+                </div>
+                <small class="state-help">Persistent underline identifies the text action.</small>
+              </div>
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Hover</span><span class="state-index">02</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--tertiary state-hover" type="button" data-audit-variant="Tertiary" data-audit-state="Hover" data-label-profile="English short"><span class="label">View report</span></button>
+                  <button class="cta cta--tertiary state-hover" type="button" data-audit-variant="Tertiary" data-audit-state="Hover" data-label-profile="Bangla short"><span class="label" lang="bn">প্রতিবেদন দেখুন</span></button>
+                </div>
+                <small class="state-help">Opaque hover plate + thicker underline + lift.</small>
+              </div>
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Active / pressed</span><span class="state-index">03</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--tertiary state-active" type="button" data-audit-variant="Tertiary" data-audit-state="Active" data-label-profile="English short"><span class="label">View report</span></button>
+                  <button class="cta cta--tertiary state-active" type="button" data-audit-variant="Tertiary" data-audit-state="Active" data-label-profile="Bangla short"><span class="label" lang="bn">প্রতিবেদন দেখুন</span></button>
+                </div>
+                <small class="state-help">Pressed plate + inset shadow.</small>
+              </div>
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Focus-visible</span><span class="state-index">04</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--tertiary state-focus" type="button" data-audit-variant="Tertiary" data-audit-state="Focus-visible" data-label-profile="English short"><span class="label">View report</span></button>
+                  <button class="cta cta--tertiary state-focus" type="button" data-audit-variant="Tertiary" data-audit-state="Focus-visible" data-label-profile="Bangla short"><span class="label" lang="bn">প্রতিবেদন দেখুন</span></button>
+                </div>
+                <small class="state-help">2 px neutral ring + 3 px offset, not a hue cue.</small>
+              </div>
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Disabled</span><span class="state-index">05</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--tertiary state-disabled" type="button" disabled data-audit-variant="Tertiary" data-audit-state="Disabled" data-label-profile="English short"><span class="label">View report</span></button>
+                  <button class="cta cta--tertiary state-disabled" type="button" disabled data-audit-variant="Tertiary" data-audit-state="Disabled" data-label-profile="Bangla short"><span class="label" lang="bn">প্রতিবেদন দেখুন</span></button>
+                </div>
+                <small class="state-help">Native disabled state + dashed underline.</small>
+              </div>
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Loading</span><span class="state-index">06</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--tertiary state-loading" type="button" aria-busy="true" data-audit-variant="Tertiary" data-audit-state="Loading" data-label-profile="English short"><span class="spinner" aria-hidden="true"></span><span class="label">Opening report…</span></button>
+                  <button class="cta cta--tertiary state-loading" type="button" aria-busy="true" data-audit-variant="Tertiary" data-audit-state="Loading" data-label-profile="Bangla short"><span class="spinner" aria-hidden="true"></span><span class="label" lang="bn">প্রতিবেদন খোলা হচ্ছে…</span></button>
+                </div>
+                <small class="state-help">Spinner + visible status wording; reduced-motion keeps the wording.</small>
+              </div>
+              <div class="state-card">
+                <div class="state-card-top"><span class="state-name">Success</span><span class="state-index">07</span></div>
+                <div class="state-buttons">
+                  <button class="cta cta--tertiary state-success" type="button" data-audit-variant="Tertiary" data-audit-state="Success" data-label-profile="English short"><span class="state-mark" aria-hidden="true">✓</span><span class="label">Report ready</span></button>
+                  <button class="cta cta--tertiary state-success" type="button" data-audit-variant="Tertiary" data-audit-state="Success" data-label-profile="Bangla short"><span class="state-mark" aria-hidden="true">✓</span><span class="label" lang="bn">প্রতিবেদন প্রস্তুত</span></button>
+                </div>
+                <small class="state-help">Check mark + explicit result.</small>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <p class="note"><strong>Keyboard check:</strong> use Tab from the skip link. Enabled samples receive a real <code>:focus-visible</code> ring; disabled samples are natively skipped. The forced focus card is an illustration, not a replacement for the live keyboard treatment.</p>
+      </section>
+
+      <section class="section" id="labels" aria-labelledby="labels-title">
+        <div class="section-heading">
+          <div>
+            <span class="section-index">04 · Language and wrapping</span>
+            <h2 id="labels-title">Short labels in both scripts. Long CTAs under stress.</h2>
+          </div>
+          <p>Long English and Bangla labels are shown at standard and large action heights for all three variants. Text wraps; it is not clipped or forced into one line.</p>
+        </div>
+
+        <div class="stress-stage">
+          <article class="stress-variant" aria-labelledby="stress-primary-title">
+            <h3 id="stress-primary-title">Primary · practice session</h3>
+            <p class="stress-intro">A student-facing study workflow; the 56 px option is a larger CTA, not a claim that its 16 px label qualifies as large text.</p>
+            <div class="stress-grid">
+              <div class="stress-cell"><span class="mini-label">English · standard · 44 px min</span><button class="cta cta--primary" type="button" data-audit-variant="Primary" data-audit-state="Default" data-label-profile="English long"><span class="label">Start a focused practice session for all questions in Chapter 07: Database Management and Information Systems</span></button></div>
+              <div class="stress-cell"><span class="mini-label">English · large · 56 px min</span><button class="cta cta--primary cta--large" type="button" data-audit-variant="Primary" data-audit-state="Default" data-label-profile="English long"><span class="label">Start a focused practice session for all questions in Chapter 07: Database Management and Information Systems</span></button></div>
+              <div class="stress-cell"><span class="mini-label">বাংলা · standard · 44 px min</span><button class="cta cta--primary" type="button" lang="bn" data-audit-variant="Primary" data-audit-state="Default" data-label-profile="Bangla long"><span class="label">অধ্যায় ০৭: ডেটাবেজ ব্যবস্থাপনা ও তথ্যব্যবস্থার সব প্রশ্ন নিয়ে মনোযোগী অনুশীলন শুরু করুন</span></button></div>
+              <div class="stress-cell"><span class="mini-label">বাংলা · large · 56 px min</span><button class="cta cta--primary cta--large" type="button" lang="bn" data-audit-variant="Primary" data-audit-state="Default" data-label-profile="Bangla long"><span class="label">অধ্যায় ০৭: ডেটাবেজ ব্যবস্থাপনা ও তথ্যব্যবস্থার সব প্রশ্ন নিয়ে মনোযোগী অনুশীলন শুরু করুন</span></button></div>
+            </div>
+          </article>
+
+          <article class="stress-variant" aria-labelledby="stress-secondary-title">
+            <h3 id="stress-secondary-title">Secondary · save and resume</h3>
+            <p class="stress-intro">A staff authoring workflow; the quieter surface and outlined edge remain stable as copy wraps.</p>
+            <div class="stress-grid">
+              <div class="stress-cell"><span class="mini-label">English · standard · 44 px min</span><button class="cta cta--secondary" type="button" data-audit-variant="Secondary" data-audit-state="Default" data-label-profile="English long"><span class="label">Save this reviewed question set as a draft and return to it later</span></button></div>
+              <div class="stress-cell"><span class="mini-label">English · large · 56 px min</span><button class="cta cta--secondary cta--large" type="button" data-audit-variant="Secondary" data-audit-state="Default" data-label-profile="English long"><span class="label">Save this reviewed question set as a draft and return to it later</span></button></div>
+              <div class="stress-cell"><span class="mini-label">বাংলা · standard · 44 px min</span><button class="cta cta--secondary" type="button" lang="bn" data-audit-variant="Secondary" data-audit-state="Default" data-label-profile="Bangla long"><span class="label">পর্যালোচিত প্রশ্নসেটটি খসড়া হিসেবে সংরক্ষণ করে পরে আবার খুলুন</span></button></div>
+              <div class="stress-cell"><span class="mini-label">বাংলা · large · 56 px min</span><button class="cta cta--secondary cta--large" type="button" lang="bn" data-audit-variant="Secondary" data-audit-state="Default" data-label-profile="Bangla long"><span class="label">পর্যালোচিত প্রশ্নসেটটি খসড়া হিসেবে সংরক্ষণ করে পরে আবার খুলুন</span></button></div>
+            </div>
+          </article>
+
+          <article class="stress-variant" aria-labelledby="stress-tertiary-title">
+            <h3 id="stress-tertiary-title">Tertiary · performance report</h3>
+            <p class="stress-intro">A reporting workflow; the underline keeps the text action recognizable without a colored fill.</p>
+            <div class="stress-grid">
+              <div class="stress-cell"><span class="mini-label">English · standard · 44 px min</span><button class="cta cta--tertiary" type="button" data-audit-variant="Tertiary" data-audit-state="Default" data-label-profile="English long"><span class="label">Open the detailed performance report for the current HSC learner group</span></button></div>
+              <div class="stress-cell"><span class="mini-label">English · large · 56 px min</span><button class="cta cta--tertiary cta--large" type="button" data-audit-variant="Tertiary" data-audit-state="Default" data-label-profile="English long"><span class="label">Open the detailed performance report for the current HSC learner group</span></button></div>
+              <div class="stress-cell"><span class="mini-label">বাংলা · standard · 44 px min</span><button class="cta cta--tertiary" type="button" lang="bn" data-audit-variant="Tertiary" data-audit-state="Default" data-label-profile="Bangla long"><span class="label">বর্তমান HSC শিক্ষার্থী দলের বিস্তারিত অগ্রগতি প্রতিবেদন খুলুন</span></button></div>
+              <div class="stress-cell"><span class="mini-label">বাংলা · large · 56 px min</span><button class="cta cta--tertiary cta--large" type="button" lang="bn" data-audit-variant="Tertiary" data-audit-state="Default" data-label-profile="Bangla long"><span class="label">বর্তমান HSC শিক্ষার্থী দলের বিস্তারিত অগ্রগতি প্রতিবেদন খুলুন</span></button></div>
+            </div>
+          </article>
+        </div>
+        <p class="note">The large CTA changes hit-area height and type size only; 14 px and 16 px labels are evaluated as normal text using the 4.5:1 reference threshold. Bengali webfont licensing, shaping, and cross-browser typography remain outside this visual study.</p>
+      </section>
+
+      <section class="section" id="contrast" aria-labelledby="contrast-title">
+        <div class="section-heading">
+          <div>
+            <span class="section-index">05 · Contrast and boundary evidence</span>
+            <h2 id="contrast-title">Exact colors, known surfaces, reproducible pairs.</h2>
+          </div>
+          <p>Computed from the CSS custom properties of the rendered specimens. Opaque gradient stops are treated individually; translucent rim, inset, shadow, and glow do not pass over the label area.</p>
+        </div>
+
+        <div class="audit-callout">
+          <p id="contrast-sweep-summary" aria-live="polite"><strong>Contrast sweep:</strong> embedded calculation runs on page load across all variants, states, label profiles, and CTA sizes.</p>
+          <span class="audit-count" id="contrast-sweep-count">Awaiting calculation</span>
+        </div>
+
+        <section class="table-scroll" aria-labelledby="text-contrast-caption" tabindex="0">
+          <table>
+            <caption id="text-contrast-caption">Text contrast · all opaque surface stops and worst case per variant/state</caption>
+            <thead>
+              <tr>
+                <th scope="col">Variant / state</th>
+                <th scope="col">Foreground</th>
+                <th scope="col">All opaque stops · worst stop</th>
+                <th scope="col">Minimum pair ratio</th>
+                <th scope="col">Calculation scope</th>
+              </tr>
+            </thead>
+            <tbody id="text-contrast-rows">
+              <tr><td colspan="5">The embedded contrast audit populates this table from the computed CSS values.</td></tr>
+            </tbody>
+          </table>
+        </section>
+        <p class="table-note">Gradient labels are checked against every listed opaque stop; because each channel moves monotonically between those stops, the brightest listed stop is the worst case for these light foregrounds. No blanket opacity is used for disabled text or fill.</p>
+
+        <div class="subsection-heading">
+          <h3>Button edge against each named surrounding surface</h3>
+          <p>Solid border colors are evaluated separately against Canvas, Surface, Elevated, and Hover-tier swatches. Tertiary is text-only and uses a persistent underline instead of claiming a border boundary.</p>
+        </div>
+        <section class="table-scroll" aria-labelledby="edge-contrast-caption" tabindex="0">
+          <table>
+            <caption id="edge-contrast-caption">Candidate 1 px button edge · contrast against each opaque tier</caption>
+            <thead>
+              <tr>
+                <th scope="col">Variant / state</th>
+                <th scope="col">Edge</th>
+                <th scope="col">Canvas<br><code>#08090A</code></th>
+                <th scope="col">Surface<br><code>#0F1011</code></th>
+                <th scope="col">Elevated<br><code>#191A1B</code></th>
+                <th scope="col">Hover tier<br><code>#28282C</code></th>
+                <th scope="col">Lowest</th>
+              </tr>
+            </thead>
+            <tbody id="edge-contrast-rows">
+              <tr><td colspan="7">The embedded contrast audit populates this table from the computed CSS values.</td></tr>
+            </tbody>
+          </table>
+        </section>
+        <p class="table-note">These are candidate color-pair calculations for the border stroke, not rendered-component conformance results. The tertiary text action has no enclosing edge; its underline and text remain achromatic.</p>
+
+        <div class="subsection-heading">
+          <h3>Focus ring against the adjacent surface tiers</h3>
+          <p>The proposed 2 px ring is offset by 3 px. Each value below uses the named surface directly outside the ring.</p>
+        </div>
+        <section class="table-scroll" aria-labelledby="focus-contrast-caption" tabindex="0">
+          <table>
+            <caption id="focus-contrast-caption">Focus indicator · monochrome ring <code>#D8DADE</code></caption>
+            <thead>
+              <tr><th scope="col">Adjacent surface</th><th scope="col">Exact color</th><th scope="col">Ring color</th><th scope="col">Ratio</th></tr>
+            </thead>
+            <tbody id="focus-contrast-rows">
+              <tr><td colspan="4">The embedded contrast audit populates this table using the exact ring and surface literals.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <details class="audit-details">
+          <summary id="expanded-audit-summary">Expanded exact-label × state × size calculation (generated on page load)</summary>
+          <section class="table-scroll" aria-labelledby="expanded-audit-caption" tabindex="0">
+            <table>
+              <caption id="expanded-audit-caption">Full label, state, size, foreground, and worst-stop sweep</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Variant</th>
+                  <th scope="col">State</th>
+                  <th scope="col">Label profile</th>
+                  <th scope="col">CTA size</th>
+                  <th scope="col">Foreground / worst surface</th>
+                  <th scope="col">Ratio</th>
+                  <th scope="col">Numeric check</th>
+                </tr>
+              </thead>
+              <tbody id="expanded-audit-rows">
+                <tr><td colspan="7">Open this section after the embedded calculation has run.</td></tr>
+              </tbody>
+            </table>
+          </section>
+        </details>
+
+        <div class="method-box">
+          <h3>Calculation method and boundary of evidence</h3>
+          <p>Each HTML specimen exposes its foreground, opaque surface stops, and edge through CSS custom properties. The inline script reads those computed properties and applies the WCAG relative-luminance formula in sRGB: channel linearization uses the <code>0.04045</code> threshold; <code>L = 0.2126R + 0.7152G + 0.0722B</code>; contrast is <code>(Llighter + 0.05) / (Ldarker + 0.05)</code>. Ratios are calculated before rounding; tables display two decimals.</p>
+          <p>The audit reads exact text from the specimens, groups it by variant and state, adds each variant's long English and Bangla stress labels to every state, and checks each label at both standard and large CTA sizes. Text and size do not alter a CSS foreground/surface pair, but the full exact-label × state × size matrix is still generated and shown below. This is a reproducible calculation on proposed CSS colors, <strong>not a WCAG conformance certification</strong>.</p>
+          <p>The opaque gradients explicitly use sRGB interpolation; each literal stop is evaluated separately, and the channels move monotonically between stops. Edge-only alpha layers are confined to the 1 px rim / inset contour, not the label area; outer shadows and glow are decorative. Where a translucent face would depend on an unspecified backdrop, this study uses the opaque fallback candidate instead.</p>
+          <p><strong>Browser smoke checks:</strong> headless Chromium 158.0.0 at 320, 390, 768, 1024, and 1440 px found no document/button horizontal overflow or off-canvas button; 59 buttons were present. Keyboard Tab produced a live 2 px solid <code>#D8DADE</code> focus outline with 3 px offset at 320 px and 1440 px. Under reduced motion, hover/pressed translation and spinner rotation were removed while loading text stayed visible. These are one-engine study checks, not cross-browser/device, zoom, or screen-reader tests.</p>
+          <p><strong>Automated accessibility snapshot:</strong> axe-core 4.11.0 in headless Chromium reported 0 violations and 49 passes; its color-contrast rule left 43 nodes incomplete: 37 because gradient backgrounds could not be resolved automatically, and 6 because the elements contained only non-text icon marks. <strong>Incomplete nodes are not passes.</strong> The manual literal-color sweep is shown above; it does not close the automation gap or establish full accessibility conformance.</p>
+        </div>
+      </section>
+
+      <section class="section" id="governance" aria-labelledby="governance-title">
+        <div class="section-heading">
+          <div>
+            <span class="section-index">06 · Evidence and decision governance</span>
+            <h2 id="governance-title">Proposal, measured facts, and open decisions stay separate.</h2>
+          </div>
+          <p>A visual candidate is evidence for discussion, not approval. No decision or evidence item is closed by this study.</p>
+        </div>
+
+        <div class="governance-grid">
+          <article class="governance-card">
+            <h3>Measured facts</h3>
+            <p>The text/edge/ring ratios are calculated from the exact proposed literals in this page. This file is a new, separate exploration. The existing Premium Button Study V3 is not renamed or modified here.</p>
+          </article>
+          <article class="governance-card governance-card--proposal">
+            <h3>Design proposals</h3>
+            <p>Surface hierarchy, opaque gradients, borders, rim/contour overlays, shadows, focus geometry, state cues, sizes, and labels are review candidates only. None are production tokens or approved component specifications.</p>
+          </article>
+          <article class="governance-card">
+            <h3>Unresolved</h3>
+            <p>Owner selection, full rendered-boundary verification, grayscale/device review, theme counterpart, font/shaping checks, and broader accessibility evaluation remain outstanding. DEC-P02-01 and DEC-P02-02 stay open.</p>
+          </article>
+        </div>
+
+        <section class="table-scroll" aria-labelledby="evidence-ledger-caption" tabindex="0">
+          <table class="decision-table">
+            <caption id="evidence-ledger-caption">Evidence ledger · E1–E7 remain open / incomplete</caption>
+            <thead>
+              <tr><th scope="col">Item</th><th scope="col">What this study contributes</th><th scope="col">Still unresolved</th><th scope="col">Status</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>E1</td>
+                <td>A separately named new exploration requested for this review; the V3 artifact remains distinct and unchanged.</td>
+                <td>Owner confirmation that this new study resolves the named-specimen question for DEC-P02-02.</td>
+                <td><span class="governance-status">Open</span></td>
+              </tr>
+              <tr>
+                <td>E2</td>
+                <td>Exact candidate surface, border, overlay, text, and ring literals are documented in this HTML.</td>
+                <td>Owner-approved, complete layer specification for every real screen and surface tier.</td>
+                <td><span class="governance-status">Open</span></td>
+              </tr>
+              <tr>
+                <td>E3</td>
+                <td>Reproducible CSS-pair calculations include exact English/Bangla state labels, long-label stress copy, and both CTA sizes.</td>
+                <td>Independent rendered-state review and owner acceptance; axe leaves 43 nodes incomplete (37 gradient-background nodes, 6 non-text-only icon marks), and arithmetic alone is not a conformance result.</td>
+                <td><span class="governance-status">Open</span></td>
+              </tr>
+              <tr>
+                <td>E4</td>
+                <td>Candidate border ratios are calculated against four explicitly named opaque surface tiers; tertiary uses an underline.</td>
+                <td>Rendered control-boundary evidence in actual layouts and all contexts, including the effect of adjacent content.</td>
+                <td><span class="governance-status">Open</span></td>
+              </tr>
+              <tr>
+                <td>E5</td>
+                <td>Button surfaces are achromatic; hover, pressed, focus, disabled, loading, and success have shape, text, or icon cues.</td>
+                <td>Owner-reviewed grayscale rendering and confirmation that state/action hierarchy holds in the product context.</td>
+                <td><span class="governance-status">Open</span></td>
+              </tr>
+              <tr>
+                <td>E6</td>
+                <td>Primary, secondary, and tertiary buttons contain no violet/indigo fill; #7170FF appears only in a separate accent reference.</td>
+                <td>Independent review that primary recognition and adjacent accent use remain distinct in real screens.</td>
+                <td><span class="governance-status">Open</span></td>
+              </tr>
+              <tr>
+                <td>E7</td>
+                <td>A visible neutral 2 px focus ring with 3 px offset is shown and computed against each named surface tier.</td>
+                <td>Owner resolution of focus geometry, real-layout non-obscuration, keyboard/assistive-tech checks, and contrast review.</td>
+                <td><span class="governance-status">Open</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <div class="boundary-note">
+          <strong>Decision status is unchanged:</strong> DEC-P02-01 remains <strong>OPEN</strong>; DEC-P02-02 remains <strong>OPEN / BLOCKED</strong>. E1–E7 are not closed by the presence of this candidate. No production UI, styles, tokens, Figma library, API, database, CI, deployment, or hosting configuration is changed. Light mode, print policy, and the product's system-preference-only theme behavior are not re-decided here.
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>ICT Atlas · Phase 02 · Smoked Obsidian · Monochrome</p>
+      <p>Standalone static visual exploration · all values are proposals · not production approval.</p>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const surfaceTiers = [
+        { name: "Canvas", color: "#08090A" },
+        { name: "Surface", color: "#0F1011" },
+        { name: "Elevated", color: "#191A1B" },
+        { name: "Hover tier", color: "#28282C" },
+      ];
+      const sizes = ["Standard · 44 px min", "Large CTA · 56 px min"];
+      const ringColor = "#D8DADE";
+      const accentColor = "#7170FF";
+      const accentStage = "#191A1B";
+
+      const hexChannels = (hex) => {
+        const value = hex.trim().replace(/^#/, "");
+        if (!/^[0-9a-f]{6}$/i.test(value)) {
+          throw new Error(`Expected an opaque six-digit sRGB color; received ${hex}`);
+        }
+        return [0, 2, 4].map((offset) => parseInt(value.slice(offset, offset + 2), 16) / 255);
+      };
+
+      const linearize = (channel) => (
+        channel <= 0.04045
+          ? channel / 12.92
+          : ((channel + 0.055) / 1.055) ** 2.4
+      );
+
+      const luminance = (hex) => {
+        const [red, green, blue] = hexChannels(hex).map(linearize);
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+      };
+
+      const contrast = (first, second) => {
+        const firstLuminance = luminance(first);
+        const secondLuminance = luminance(second);
+        const lighter = Math.max(firstLuminance, secondLuminance);
+        const darker = Math.min(firstLuminance, secondLuminance);
+        return (lighter + 0.05) / (darker + 0.05);
+      };
+
+      const readColor = (style, property) => {
+        const value = style.getPropertyValue(property).trim();
+        if (!value || value === "none") return null;
+        return value;
+      };
+
+      const stateSamples = new Map();
+      const labelCasesByState = new Map();
+      document.querySelectorAll("[data-audit-variant][data-audit-state]").forEach((button) => {
+        const style = getComputedStyle(button);
+        const variant = button.dataset.auditVariant;
+        const state = button.dataset.auditState;
+        const key = `${variant}|${state}`;
+
+        if (!stateSamples.has(key)) {
+          const surfaces = [
+            readColor(style, "--contrast-bg-1"),
+            readColor(style, "--contrast-bg-2"),
+            readColor(style, "--contrast-bg-3"),
+          ].filter(Boolean);
+          stateSamples.set(key, {
+            variant,
+            state,
+            foreground: readColor(style, "--contrast-fg"),
+            edge: readColor(style, "--contrast-edge"),
+            surfaces,
+          });
+        }
+
+        const labelElement = button.querySelector(".label");
+        const label = (labelElement?.textContent ?? button.textContent).trim().replace(/\s+/g, " ");
+        const profile = {
+          name: button.dataset.labelProfile ?? "Unclassified sample",
+          label,
+          lang: labelElement?.lang || button.lang || "en",
+        };
+        const cases = labelCasesByState.get(key) ?? [];
+        const signature = `${profile.name}|${profile.label}`;
+        if (!cases.some((candidate) => `${candidate.name}|${candidate.label}` === signature)) {
+          cases.push(profile);
+          labelCasesByState.set(key, cases);
+        }
+      });
+
+      const stressLabelsByVariant = new Map();
+      document
+        .querySelectorAll(".stress-variant .stress-grid button[data-audit-variant]")
+        .forEach((button) => {
+          if (button.classList.contains("cta--large")) return;
+          const profileName = button.dataset.labelProfile ?? "";
+          if (!profileName.endsWith("long")) return;
+          const labelElement = button.querySelector(".label");
+          const profile = {
+            name: profileName,
+            label: (labelElement?.textContent ?? button.textContent).trim().replace(/\s+/g, " "),
+            lang: labelElement?.lang || button.lang || "en",
+          };
+          const profiles = stressLabelsByVariant.get(button.dataset.auditVariant) ?? [];
+          const signature = `${profile.name}|${profile.label}`;
+          if (!profiles.some((candidate) => `${candidate.name}|${candidate.label}` === signature)) {
+            profiles.push(profile);
+            stressLabelsByVariant.set(button.dataset.auditVariant, profiles);
+          }
+        });
+
+      const states = Array.from(stateSamples.values());
+      const labelProfilesByState = new Map();
+      const auditResults = [];
+      states.forEach((specimen) => {
+        const checks = specimen.surfaces.map((surface) => ({
+          surface,
+          ratio: contrast(specimen.foreground, surface),
+        }));
+        const worst = checks.reduce((lowest, current) => (
+          current.ratio < lowest.ratio ? current : lowest
+        ));
+        const key = `${specimen.variant}|${specimen.state}`;
+        const profiles = [
+          ...(labelCasesByState.get(key) ?? []),
+          ...(stressLabelsByVariant.get(specimen.variant) ?? []),
+        ].filter((profile, index, all) => (
+          all.findIndex((candidate) => candidate.name === profile.name && candidate.label === profile.label) === index
+        ));
+        labelProfilesByState.set(key, profiles);
+
+        profiles.forEach((profile) => {
+          sizes.forEach((size) => {
+            auditResults.push({
+              ...specimen,
+              labelProfile: profile.name,
+              label: profile.label,
+              lang: profile.lang,
+              size,
+              worstSurface: worst.surface,
+              ratio: worst.ratio,
+              passesNumericReference: worst.ratio >= 4.5,
+            });
+          });
+        });
+      });
+
+      const appendCell = (row, value, className = "") => {
+        const cell = document.createElement("td");
+        if (className) cell.className = className;
+        cell.textContent = value;
+        row.append(cell);
+        return cell;
+      };
+
+      const textRows = document.getElementById("text-contrast-rows");
+      textRows.replaceChildren();
+      states.forEach((specimen) => {
+        const worst = specimen.surfaces
+          .map((surface) => ({ surface, ratio: contrast(specimen.foreground, surface) }))
+          .reduce((lowest, current) => (current.ratio < lowest.ratio ? current : lowest));
+        const row = document.createElement("tr");
+        appendCell(row, `${specimen.variant} · ${specimen.state}`);
+        appendCell(row, specimen.foreground);
+        const allStops = [...new Set(specimen.surfaces)].join(" → ");
+        appendCell(row, `${allStops} · worst ${worst.surface}`);
+        appendCell(row, `${worst.ratio.toFixed(2)}:1`, worst.ratio >= 4.5 ? "result-pass" : "");
+        const labelCount = labelProfilesByState.get(`${specimen.variant}|${specimen.state}`)?.length ?? 0;
+        appendCell(row, `${labelCount} exact labels × ${sizes.length} sizes`);
+        textRows.append(row);
+      });
+
+      const edgeRows = document.getElementById("edge-contrast-rows");
+      edgeRows.replaceChildren();
+      states.forEach((specimen) => {
+        const row = document.createElement("tr");
+        appendCell(row, `${specimen.variant} · ${specimen.state}`);
+        if (!specimen.edge) {
+          appendCell(row, "No border · text-only action");
+          appendCell(row, "Not applicable");
+          appendCell(row, "Not applicable");
+          appendCell(row, "Not applicable");
+          appendCell(row, "Not applicable");
+          appendCell(row, "Underline cue");
+        } else {
+          const ratios = surfaceTiers.map(({ color }) => contrast(specimen.edge, color));
+          appendCell(row, specimen.edge);
+          ratios.forEach((ratio) => appendCell(row, `${ratio.toFixed(2)}:1`));
+          const lowest = Math.min(...ratios);
+          appendCell(row, `${lowest.toFixed(2)}:1`, lowest >= 3 ? "result-pass" : "");
+        }
+        edgeRows.append(row);
+      });
+
+      const focusRows = document.getElementById("focus-contrast-rows");
+      focusRows.replaceChildren();
+      surfaceTiers.forEach(({ name, color }) => {
+        const row = document.createElement("tr");
+        appendCell(row, name);
+        appendCell(row, color);
+        appendCell(row, ringColor);
+        const ratio = contrast(ringColor, color);
+        appendCell(row, `${ratio.toFixed(2)}:1`, ratio >= 3 ? "result-pass" : "");
+        focusRows.append(row);
+      });
+
+      const expandedRows = document.getElementById("expanded-audit-rows");
+      expandedRows.replaceChildren();
+      auditResults.forEach((result) => {
+        const row = document.createElement("tr");
+        appendCell(row, result.variant);
+        appendCell(row, result.state);
+        const labelCell = appendCell(row, `${result.labelProfile}: ${result.label}`);
+        labelCell.lang = result.labelProfile.startsWith("Bangla") ? "bn" : "en";
+        appendCell(row, result.size);
+        appendCell(row, `${result.foreground} on ${result.worstSurface}`);
+        appendCell(row, `${result.ratio.toFixed(2)}:1`, result.passesNumericReference ? "result-pass" : "");
+        appendCell(row, result.passesNumericReference ? "≥ 4.5:1 numeric reference" : "Below 4.5:1 numeric reference");
+        expandedRows.append(row);
+      });
+
+      const uniqueVariantCount = new Set(states.map(({ variant }) => variant)).size;
+      const uniqueStateCount = new Set(states.map(({ state }) => state)).size;
+      const expectedStateCount = 3 * 7;
+      const expectedCount = states.reduce((total, specimen) => (
+        total + (labelProfilesByState.get(`${specimen.variant}|${specimen.state}`)?.length ?? 0) * sizes.length
+      ), 0);
+      const everyStateHasLabels = states.every((specimen) => (
+        (labelProfilesByState.get(`${specimen.variant}|${specimen.state}`)?.length ?? 0) > 0
+      ));
+      const allNumericChecksPass = auditResults.every(({ passesNumericReference }) => passesNumericReference);
+      const minimumTextRatio = Math.min(...auditResults.map(({ ratio }) => ratio));
+      const sweepIsComplete = states.length === expectedStateCount && everyStateHasLabels && auditResults.length === expectedCount;
+      const countText = `${auditResults.length} / ${expectedCount} checks`;
+      document.getElementById("contrast-sweep-count").textContent = countText;
+      document.getElementById("contrast-sweep-summary").textContent =
+        `Contrast sweep: ${auditResults.length} generated CSS-pair calculations across ${uniqueVariantCount} variants, ${uniqueStateCount} states, exact specimen labels plus long-label stress copy, and ${sizes.length} CTA sizes. ` +
+        (sweepIsComplete && allNumericChecksPass
+          ? `Every enumerated text pair is at least 4.5:1 against its worst opaque stop; lowest is ${minimumTextRatio.toFixed(2)}:1. This is a numeric proposal check, not a conformance claim.`
+          : "The audit found a missing combination or a pair below the 4.5:1 numeric reference; review the expanded table.");
+      document.getElementById("expanded-audit-summary").textContent =
+        `Expanded exact-label × state × size calculation (${auditResults.length} generated combinations)`;
+      document.getElementById("accent-contrast-ratio").textContent =
+        `${contrast(accentColor, accentStage).toFixed(2)}:1`;
+    })();
+  </script>
+</body>
+</html>
