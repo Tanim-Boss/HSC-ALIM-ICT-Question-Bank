@@ -366,7 +366,7 @@ The checked boxes record owner-approved direction/evidence-gate choices **for `D
 - **No specimen created, recreated, renamed, restyled or edited by this change.** The D1-b-selected Smoked Obsidian artifact remains an exploration; the merged V3 artifact is a distinct, unchanged file (blob `a5fd7fe0455dfa7048f608b4f6729b0ed5232bf9`).
 - **No claim that either study has passed complete contrast verification** (§4.4 and §8.2).
 - D1–D5 owner choices are recorded; no evidence item is closed. `DEC-P02-01` and `DEC-P02-02` governance statuses remain unchanged. The `BLOCKED (do not ship)` markers remain verbatim.
-- One branch, one PR; not merged, not approved.
+- One branch, one PR for the decision-recording change: documentation merged into `main` via PR #47 (merge commit `8a5b10fa73b5535fccd50db2e24d73a4e700ee92`, merged 2026-12-02). This is a documentation merge only: D1–D5 remain owner-approved direction/evidence-gate choices, E1–E7 remain open/incomplete, and no production approval or implementation authorization is granted.
 
 **Non-goals / explicitly out of scope:** implementing or prototyping any treatment; inventing hover/pressed/loading colour values; re-opening `DEC-P02-09`; changing `DEC-P02-10`'s authorized direction; any `OD-*` decision; Phase 02 Figma deliverables; any font or asset; any change to the V3 artifact.
 
