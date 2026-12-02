@@ -436,6 +436,8 @@ Criteria: normal text ≥ 4.5:1; large text + required boundaries/focus ≥ 3.0:
 
 ### 6.1 `DEC-P02-02` — Dark Primary Button Contrast — REMAINS `OPEN`/`BLOCKED` (no selection made)
 
+> **⚠️ 2026-12-02 pointer — the flat candidates below are superseded as primary-button fill candidates.** The owner's revised direction (Smoked Obsidian · Monochrome; violet/indigo retained as an accent role, **not** the primary button fill) supersedes the previous R-B primary-fill selection and excludes `R-A` (`#5E6AD2`), `R-B` (`#7170FF`) and `R-C` (`#828FFF`) as primary-button fills. The specimen name "Smoked Obsidian · Monochrome" was **not** found in the merged V3 artifact, so no specimen is adopted under it and none is invented or recreated. R-B is retained as an **accent-role reference only** — §4.8's accent rules are unchanged. The selection form in this section is retained verbatim, with every box blank, as historical record and must not be used to record an approval. `DEC-P02-02` remains `OPEN`/`BLOCKED`; **`DEC-P02-01` remains `OPEN` and this pointer changes no status.** Live decision brief: [DEC-P02-02 — Smoked Obsidian · Monochrome](phase-02-dec-p02-02-smoked-obsidian-monochrome-decision-brief.md).
+
 **Question:** which compliant token mapping replaces `#F2F4F5` on `#55B8A5` (2.17:1 ❌)? The former teal Options A/B/C are **superseded as candidates** (historical analysis retained in the DEC-P02-02 brief). The live choices are the reference-consistent options below. **No option is `OWNER-APPROVED`; the `BLOCKED` markers remain until the owner explicitly selects a pair and `DEC-P02-01` is re-signed.**
 
 | Option | Pair (dark) | Pair (light) | Normal-text ratio | Boundary (SC 1.4.11) | Character |
