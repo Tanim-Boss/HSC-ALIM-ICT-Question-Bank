@@ -20,7 +20,9 @@ The strongest surface facts are:
 4. No implemented component under `app/` or `components/` consumes `bg-action-primary` or `text-action-primary-foreground`. Existing buttons use neutral Surface/border, selected-state, or transparent treatments. Therefore this inventory does **not** supply a real Dark primary-button/CTA context ([neutral action](../../components/staff-questions/question-pagination.tsx#L27-L28), [selected tab](../../components/staff-questions/question-detail-screen.tsx#L276-L299), [status action](../../components/staff-questions/status-panels.tsx#L36-L37)).
 5. No dialog, drawer, modal, popover, menu, toast, or tooltip component was found. `shadow-popover` is used by the staff skip link; `shadow-dialog` and `shadow-drag` are defined but have no component consumer ([staff skip link](../../app/%28admin%29/staff/layout.tsx#L26-L31), [shadow tokens](../../app/globals.css#L79-L82)).
 
-**Readiness verdict:** **READY FOR ST-3 MAPPING REVIEW — CURRENT SOURCE-VERIFIED CONTEXTS ONLY.** This is not measurement readiness and does not establish that an E2-Dark primary-button mapping can be completed. The primary-action absence and runtime evidence gaps must remain visible in the next review (§12).
+**Readiness verdict:** **READY FOR ST-3 MAPPING REVIEW**
+
+**Verdict scope:** current source-verified contexts only. This is not measurement readiness and does not establish that an E2-Dark primary-button mapping can be completed. The primary-action absence and runtime evidence gaps must remain visible in the next review (§12).
 
 ### 1.1 Evidence-status vocabulary
 
@@ -260,7 +262,7 @@ All paths below were checked against the verified base. Line anchors refer to th
 
 ### Verdict
 
-**READY FOR ST-3 MAPPING REVIEW — CURRENT SOURCE-VERIFIED CONTEXTS ONLY.**
+**READY FOR ST-3 MAPPING REVIEW**
 
 The route tree is exhaustively enumerated, all 21 main-register records trace to current source, and shared/nested/conditional host relationships are separated from interaction states. That is enough to begin a mapping **review** without inventing screens or treating hover as a tier.
 
