@@ -302,7 +302,7 @@ Applied cross-reference locations:
 | `E2-D-07` | Governed specification authority and artifact contents | `F-2.7`, `O-8`, `M-13` | **OPEN** |
 | `E2-SCOPE-01` | Aggregate `E2` parent/child split (`E2-Dark` / `E2-Light`) | `F-2.5`, `M-12`, `E14`, `D2-a` | **DECIDED — B-3** (owner-selected scope decision) |
 
-`E2-SCOPE-01` is a scope decision only. `E2-D-01` is a method decision only. Neither selects a design value nor completes an evidence item: `E2`, `E2-Dark`, and `E2-Light` remain **OPEN**; `E2-D-01` records owner-selected **ST-3 + HT-3**; and `E2-D-02`…`E2-D-07` remain **OPEN** with no option preselected. `E2-D-01`'s owner-selected **ST-3 + HT-3** method is recorded in C.1; no option is preselected for `E2-D-02`…`E2-D-07`. Existing evidence and governance constraints remain unchanged. An option is identified as invalid only where the current evidence makes it objectively impossible to satisfy `AC-2`; that is a constraint, not owner approval.
+`E2-SCOPE-01` is a scope decision only, and `E2-D-01` is a method decision only: neither approves a design value, token, CSS, component, implementation, or production change, nor completes an evidence item. `E2-D-01` records owner-selected **ST-3 + HT-3** in C.1; `E2-D-02`…`E2-D-07` remain **OPEN** with no option preselected; and `E2`, `E2-Dark`, and `E2-Light` remain **OPEN**. Existing evidence and governance constraints remain unchanged. An option is identified as invalid only where the current evidence makes it objectively impossible to satisfy `AC-2`; that is a constraint, not owner approval.
 
 ## C.1 `E2-D-01` — Surface tiers — **DECIDED: ST-3 + HT-3 (owner-selected method)**
 
