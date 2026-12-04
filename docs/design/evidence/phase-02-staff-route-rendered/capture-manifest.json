@@ -1,0 +1,885 @@
+{
+  "tool": "puppeteer-core + @sparticuz/chromium (HeadlessChrome)",
+  "browserVersion": "HeadlessChrome/158.0.8127.0",
+  "environmentNote": "System font environment: Noto Sans Bengali (variable TTF from google/fonts OFL directory, installed to ~/.local/share/fonts for this capture run) provides the Bengali fallback faces named by the app CSS font stack; Geist Sans/Mono are self-hosted by the app. No other system font provisioning was performed.",
+  "baseUrl": "http://localhost:3000",
+  "capturedAtUtc": "2026-12-04T10:33:24.726Z",
+  "capturedAtDhaka": "2026-12-04T16:33:24.726+06:00 (Asia/Dhaka)",
+  "captures": [
+    {
+      "evidenceId": "SRE-001",
+      "route": "/staff/questions",
+      "url": "http://localhost:3000/staff/questions",
+      "label": "desktop",
+      "gitCommitSha": "8be76d7c2d155cfd85efd843f9e5938acc3092ec",
+      "appCommitNote": "",
+      "captureStartedUtc": "2026-12-04T10:33:24.726Z",
+      "captureDateDhaka": "2026-12-04T16:33:24.726+06:00 (Asia/Dhaka)",
+      "viewport": "1440x900",
+      "deviceScaleFactor": 1,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+      "themePreferenceEmulated": "light",
+      "themePreferenceNote": "browser-emulated system preference: prefers-color-scheme: light",
+      "observedThemeResult": {
+        "prefersDarkMatches": false,
+        "prefersLightMatches": true,
+        "bodyBackgroundColor": "rgb(250, 250, 250)",
+        "rootColorScheme": "light",
+        "headerBackgroundColor": "rgba(255, 255, 255, 0.95)",
+        "headerPosition": "sticky"
+      },
+      "renderedStateObservations": {
+        "mediaEmulated": "screen (default)",
+        "skipLinkFocusObservation": null,
+        "panelTitles": [
+          "Question Bank প্রশ্ন ব্যাংক",
+          "Staff sign-in required"
+        ],
+        "filtersDisclosureAriaExpanded": null,
+        "scrollApplied": null,
+        "scrollHeight": 1034,
+        "horizontalOverflow": false,
+        "themeToggleControlHits": [],
+        "localStorageKeys": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ],
+        "pageErrorCount": 0,
+        "pageErrors": []
+      },
+      "screenshotPath": "docs/design/evidence/phase-02-staff-route-rendered/sre-001-staff-questions-light-1440x900.png",
+      "screenshotBytes": 84652,
+      "screenshotSha256": "918e7937ec6fde8a6ded7117bcc02ba4cfc47dc053faf5949e26dea76b9ca033"
+    },
+    {
+      "evidenceId": "SRE-002",
+      "route": "/staff/questions",
+      "url": "http://localhost:3000/staff/questions",
+      "label": "desktop",
+      "gitCommitSha": "8be76d7c2d155cfd85efd843f9e5938acc3092ec",
+      "appCommitNote": "",
+      "captureStartedUtc": "2026-12-04T10:33:27.181Z",
+      "captureDateDhaka": "2026-12-04T16:33:27.181+06:00 (Asia/Dhaka)",
+      "viewport": "1440x900",
+      "deviceScaleFactor": 1,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+      "themePreferenceEmulated": "dark",
+      "themePreferenceNote": "browser-emulated system preference: prefers-color-scheme: dark",
+      "observedThemeResult": {
+        "prefersDarkMatches": true,
+        "prefersLightMatches": false,
+        "bodyBackgroundColor": "rgb(9, 11, 13)",
+        "rootColorScheme": "dark",
+        "headerBackgroundColor": "rgba(17, 20, 22, 0.95)",
+        "headerPosition": "sticky"
+      },
+      "renderedStateObservations": {
+        "mediaEmulated": "screen (default)",
+        "skipLinkFocusObservation": null,
+        "panelTitles": [
+          "Question Bank প্রশ্ন ব্যাংক",
+          "Staff sign-in required"
+        ],
+        "filtersDisclosureAriaExpanded": null,
+        "scrollApplied": null,
+        "scrollHeight": 1034,
+        "horizontalOverflow": false,
+        "themeToggleControlHits": [],
+        "localStorageKeys": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ],
+        "pageErrorCount": 0,
+        "pageErrors": []
+      },
+      "screenshotPath": "docs/design/evidence/phase-02-staff-route-rendered/sre-002-staff-questions-dark-1440x900.png",
+      "screenshotBytes": 84081,
+      "screenshotSha256": "0b6e508a2e7c388f81955c2416c5b74f2aff6059476356681d8e9b9f383fa282"
+    },
+    {
+      "evidenceId": "SRE-003",
+      "route": "/staff/questions",
+      "url": "http://localhost:3000/staff/questions",
+      "label": "mobile",
+      "gitCommitSha": "8be76d7c2d155cfd85efd843f9e5938acc3092ec",
+      "appCommitNote": "",
+      "captureStartedUtc": "2026-12-04T10:33:29.579Z",
+      "captureDateDhaka": "2026-12-04T16:33:29.579+06:00 (Asia/Dhaka)",
+      "viewport": "390x844",
+      "deviceScaleFactor": 1,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+      "themePreferenceEmulated": "light",
+      "themePreferenceNote": "browser-emulated system preference: prefers-color-scheme: light",
+      "observedThemeResult": {
+        "prefersDarkMatches": false,
+        "prefersLightMatches": true,
+        "bodyBackgroundColor": "rgb(250, 250, 250)",
+        "rootColorScheme": "light",
+        "headerBackgroundColor": "rgba(255, 255, 255, 0.95)",
+        "headerPosition": "sticky"
+      },
+      "renderedStateObservations": {
+        "mediaEmulated": "screen (default)",
+        "skipLinkFocusObservation": null,
+        "panelTitles": [
+          "Question Bank প্রশ্ন ব্যাংক",
+          "Staff sign-in required"
+        ],
+        "filtersDisclosureAriaExpanded": null,
+        "scrollApplied": null,
+        "scrollHeight": 844,
+        "horizontalOverflow": false,
+        "themeToggleControlHits": [],
+        "localStorageKeys": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ],
+        "pageErrorCount": 0,
+        "pageErrors": []
+      },
+      "screenshotPath": "docs/design/evidence/phase-02-staff-route-rendered/sre-003-staff-questions-light-390x844.png",
+      "screenshotBytes": 56857,
+      "screenshotSha256": "cf1c7bde11e7f498cdb3799e19a13db046b263bb42113e5f8975424f6fd9eed7"
+    },
+    {
+      "evidenceId": "SRE-004",
+      "route": "/staff/questions",
+      "url": "http://localhost:3000/staff/questions",
+      "label": "mobile",
+      "gitCommitSha": "8be76d7c2d155cfd85efd843f9e5938acc3092ec",
+      "appCommitNote": "",
+      "captureStartedUtc": "2026-12-04T10:33:31.578Z",
+      "captureDateDhaka": "2026-12-04T16:33:31.578+06:00 (Asia/Dhaka)",
+      "viewport": "390x844",
+      "deviceScaleFactor": 1,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+      "themePreferenceEmulated": "dark",
+      "themePreferenceNote": "browser-emulated system preference: prefers-color-scheme: dark",
+      "observedThemeResult": {
+        "prefersDarkMatches": true,
+        "prefersLightMatches": false,
+        "bodyBackgroundColor": "rgb(9, 11, 13)",
+        "rootColorScheme": "dark",
+        "headerBackgroundColor": "rgba(17, 20, 22, 0.95)",
+        "headerPosition": "sticky"
+      },
+      "renderedStateObservations": {
+        "mediaEmulated": "screen (default)",
+        "skipLinkFocusObservation": null,
+        "panelTitles": [
+          "Question Bank প্রশ্ন ব্যাংক",
+          "Staff sign-in required"
+        ],
+        "filtersDisclosureAriaExpanded": null,
+        "scrollApplied": null,
+        "scrollHeight": 844,
+        "horizontalOverflow": false,
+        "themeToggleControlHits": [],
+        "localStorageKeys": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ],
+        "pageErrorCount": 0,
+        "pageErrors": []
+      },
+      "screenshotPath": "docs/design/evidence/phase-02-staff-route-rendered/sre-004-staff-questions-dark-390x844.png",
+      "screenshotBytes": 56892,
+      "screenshotSha256": "b742ae409e261b5ac17d717b28693cc3efeb9c58caa5e1d0e35aa819fcc387e8"
+    },
+    {
+      "evidenceId": "SRE-005",
+      "route": "/staff/questions",
+      "url": "http://localhost:3000/staff/questions",
+      "label": "narrow-reflow",
+      "gitCommitSha": "8be76d7c2d155cfd85efd843f9e5938acc3092ec",
+      "appCommitNote": "",
+      "captureStartedUtc": "2026-12-04T10:33:33.905Z",
+      "captureDateDhaka": "2026-12-04T16:33:33.905+06:00 (Asia/Dhaka)",
+      "viewport": "320x568",
+      "deviceScaleFactor": 1,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+      "themePreferenceEmulated": "light",
+      "themePreferenceNote": "browser-emulated system preference: prefers-color-scheme: light",
+      "observedThemeResult": {
+        "prefersDarkMatches": false,
+        "prefersLightMatches": true,
+        "bodyBackgroundColor": "rgb(250, 250, 250)",
+        "rootColorScheme": "light",
+        "headerBackgroundColor": "rgba(255, 255, 255, 0.95)",
+        "headerPosition": "sticky"
+      },
+      "renderedStateObservations": {
+        "mediaEmulated": "screen (default)",
+        "skipLinkFocusObservation": null,
+        "panelTitles": [
+          "Question Bank প্রশ্ন ব্যাংক",
+          "Staff sign-in required"
+        ],
+        "filtersDisclosureAriaExpanded": null,
+        "scrollApplied": null,
+        "scrollHeight": 926,
+        "horizontalOverflow": false,
+        "themeToggleControlHits": [],
+        "localStorageKeys": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ],
+        "pageErrorCount": 0,
+        "pageErrors": []
+      },
+      "screenshotPath": "docs/design/evidence/phase-02-staff-route-rendered/sre-005-staff-questions-light-320x568.png",
+      "screenshotBytes": 30318,
+      "screenshotSha256": "3466bc2b0033e65fb8f26034bab4163b0277db1b92a0baf3f87154f03676e6d4"
+    },
+    {
+      "evidenceId": "SRE-006",
+      "route": "/staff/questions",
+      "url": "http://localhost:3000/staff/questions",
+      "label": "narrow-reflow",
+      "gitCommitSha": "8be76d7c2d155cfd85efd843f9e5938acc3092ec",
+      "appCommitNote": "",
+      "captureStartedUtc": "2026-12-04T10:33:35.964Z",
+      "captureDateDhaka": "2026-12-04T16:33:35.964+06:00 (Asia/Dhaka)",
+      "viewport": "320x568",
+      "deviceScaleFactor": 1,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+      "themePreferenceEmulated": "dark",
+      "themePreferenceNote": "browser-emulated system preference: prefers-color-scheme: dark",
+      "observedThemeResult": {
+        "prefersDarkMatches": true,
+        "prefersLightMatches": false,
+        "bodyBackgroundColor": "rgb(9, 11, 13)",
+        "rootColorScheme": "dark",
+        "headerBackgroundColor": "rgba(17, 20, 22, 0.95)",
+        "headerPosition": "sticky"
+      },
+      "renderedStateObservations": {
+        "mediaEmulated": "screen (default)",
+        "skipLinkFocusObservation": null,
+        "panelTitles": [
+          "Question Bank প্রশ্ন ব্যাংক",
+          "Staff sign-in required"
+        ],
+        "filtersDisclosureAriaExpanded": null,
+        "scrollApplied": null,
+        "scrollHeight": 926,
+        "horizontalOverflow": false,
+        "themeToggleControlHits": [],
+        "localStorageKeys": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ],
+        "pageErrorCount": 0,
+        "pageErrors": []
+      },
+      "screenshotPath": "docs/design/evidence/phase-02-staff-route-rendered/sre-006-staff-questions-dark-320x568.png",
+      "screenshotBytes": 30307,
+      "screenshotSha256": "9978dd292f4da21bec40debf80a67c0e5461a5e84a559e565c83844f5864a041"
+    },
+    {
+      "evidenceId": "SRE-007",
+      "route": "/staff/questions",
+      "url": "http://localhost:3000/staff/questions",
+      "label": "mobile-filters-open",
+      "gitCommitSha": "8be76d7c2d155cfd85efd843f9e5938acc3092ec",
+      "appCommitNote": "",
+      "captureStartedUtc": "2026-12-04T10:33:38.274Z",
+      "captureDateDhaka": "2026-12-04T16:33:38.274+06:00 (Asia/Dhaka)",
+      "viewport": "390x844",
+      "deviceScaleFactor": 1,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+      "themePreferenceEmulated": "light",
+      "themePreferenceNote": "browser-emulated system preference: prefers-color-scheme: light",
+      "observedThemeResult": {
+        "prefersDarkMatches": false,
+        "prefersLightMatches": true,
+        "bodyBackgroundColor": "rgb(250, 250, 250)",
+        "rootColorScheme": "light",
+        "headerBackgroundColor": "rgba(255, 255, 255, 0.95)",
+        "headerPosition": "sticky"
+      },
+      "renderedStateObservations": {
+        "mediaEmulated": "screen (default)",
+        "skipLinkFocusObservation": null,
+        "panelTitles": [
+          "Question Bank প্রশ্ন ব্যাংক",
+          "Staff sign-in required"
+        ],
+        "filtersDisclosureAriaExpanded": "true",
+        "scrollApplied": null,
+        "scrollHeight": 1566,
+        "horizontalOverflow": false,
+        "themeToggleControlHits": [],
+        "localStorageKeys": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ],
+        "pageErrorCount": 0,
+        "pageErrors": []
+      },
+      "screenshotPath": "docs/design/evidence/phase-02-staff-route-rendered/sre-007-staff-questions-filters-open-light-390x844.png",
+      "screenshotBytes": 51859,
+      "screenshotSha256": "9c6bb4de5eb76b051f6949bf9e48e587b5bdd7c79f75100f51fa07d3f272b87c"
+    },
+    {
+      "evidenceId": "SRE-008",
+      "route": "/staff/questions",
+      "url": "http://localhost:3000/staff/questions",
+      "label": "mobile-filters-open",
+      "gitCommitSha": "8be76d7c2d155cfd85efd843f9e5938acc3092ec",
+      "appCommitNote": "",
+      "captureStartedUtc": "2026-12-04T10:33:41.294Z",
+      "captureDateDhaka": "2026-12-04T16:33:41.294+06:00 (Asia/Dhaka)",
+      "viewport": "390x844",
+      "deviceScaleFactor": 1,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+      "themePreferenceEmulated": "dark",
+      "themePreferenceNote": "browser-emulated system preference: prefers-color-scheme: dark",
+      "observedThemeResult": {
+        "prefersDarkMatches": true,
+        "prefersLightMatches": false,
+        "bodyBackgroundColor": "rgb(9, 11, 13)",
+        "rootColorScheme": "dark",
+        "headerBackgroundColor": "rgba(17, 20, 22, 0.95)",
+        "headerPosition": "sticky"
+      },
+      "renderedStateObservations": {
+        "mediaEmulated": "screen (default)",
+        "skipLinkFocusObservation": null,
+        "panelTitles": [
+          "Question Bank প্রশ্ন ব্যাংক",
+          "Staff sign-in required"
+        ],
+        "filtersDisclosureAriaExpanded": "true",
+        "scrollApplied": null,
+        "scrollHeight": 1566,
+        "horizontalOverflow": false,
+        "themeToggleControlHits": [],
+        "localStorageKeys": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ],
+        "pageErrorCount": 0,
+        "pageErrors": []
+      },
+      "screenshotPath": "docs/design/evidence/phase-02-staff-route-rendered/sre-008-staff-questions-filters-open-dark-390x844.png",
+      "screenshotBytes": 51869,
+      "screenshotSha256": "af5c3757b7423b279a88743e0f859bc5511ba309c9ed8916365ee523ad9a3e47"
+    },
+    {
+      "evidenceId": "SRE-009",
+      "route": "/staff/questions/00000000-0000-0000-0000-000000000000",
+      "url": "http://localhost:3000/staff/questions/00000000-0000-0000-0000-000000000000",
+      "label": "desktop",
+      "gitCommitSha": "8be76d7c2d155cfd85efd843f9e5938acc3092ec",
+      "appCommitNote": "",
+      "captureStartedUtc": "2026-12-04T10:33:44.272Z",
+      "captureDateDhaka": "2026-12-04T16:33:44.272+06:00 (Asia/Dhaka)",
+      "viewport": "1440x900",
+      "deviceScaleFactor": 1,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+      "themePreferenceEmulated": "light",
+      "themePreferenceNote": "browser-emulated system preference: prefers-color-scheme: light",
+      "observedThemeResult": {
+        "prefersDarkMatches": false,
+        "prefersLightMatches": true,
+        "bodyBackgroundColor": "rgb(250, 250, 250)",
+        "rootColorScheme": "light",
+        "headerBackgroundColor": "rgba(255, 255, 255, 0.95)",
+        "headerPosition": "sticky"
+      },
+      "renderedStateObservations": {
+        "mediaEmulated": "screen (default)",
+        "skipLinkFocusObservation": null,
+        "panelTitles": [
+          "Staff sign-in required"
+        ],
+        "filtersDisclosureAriaExpanded": null,
+        "scrollApplied": null,
+        "scrollHeight": 900,
+        "horizontalOverflow": false,
+        "themeToggleControlHits": [],
+        "localStorageKeys": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ],
+        "pageErrorCount": 0,
+        "pageErrors": []
+      },
+      "screenshotPath": "docs/design/evidence/phase-02-staff-route-rendered/sre-009-staff-question-detail-light-1440x900.png",
+      "screenshotBytes": 43300,
+      "screenshotSha256": "aa1aa95a67e33bdb191c7ba644865d61382cbd207ea245545bfd5b6ca73d1107"
+    },
+    {
+      "evidenceId": "SRE-010",
+      "route": "/staff/questions/00000000-0000-0000-0000-000000000000",
+      "url": "http://localhost:3000/staff/questions/00000000-0000-0000-0000-000000000000",
+      "label": "desktop",
+      "gitCommitSha": "8be76d7c2d155cfd85efd843f9e5938acc3092ec",
+      "appCommitNote": "",
+      "captureStartedUtc": "2026-12-04T10:33:46.669Z",
+      "captureDateDhaka": "2026-12-04T16:33:46.669+06:00 (Asia/Dhaka)",
+      "viewport": "1440x900",
+      "deviceScaleFactor": 1,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+      "themePreferenceEmulated": "dark",
+      "themePreferenceNote": "browser-emulated system preference: prefers-color-scheme: dark",
+      "observedThemeResult": {
+        "prefersDarkMatches": true,
+        "prefersLightMatches": false,
+        "bodyBackgroundColor": "rgb(9, 11, 13)",
+        "rootColorScheme": "dark",
+        "headerBackgroundColor": "rgba(17, 20, 22, 0.95)",
+        "headerPosition": "sticky"
+      },
+      "renderedStateObservations": {
+        "mediaEmulated": "screen (default)",
+        "skipLinkFocusObservation": null,
+        "panelTitles": [
+          "Staff sign-in required"
+        ],
+        "filtersDisclosureAriaExpanded": null,
+        "scrollApplied": null,
+        "scrollHeight": 900,
+        "horizontalOverflow": false,
+        "themeToggleControlHits": [],
+        "localStorageKeys": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ],
+        "pageErrorCount": 0,
+        "pageErrors": []
+      },
+      "screenshotPath": "docs/design/evidence/phase-02-staff-route-rendered/sre-010-staff-question-detail-dark-1440x900.png",
+      "screenshotBytes": 43868,
+      "screenshotSha256": "7b99cde64cff7762e81ca981ea1c5e4163c0cdcea92ea8fad070c3effbc31c1e"
+    },
+    {
+      "evidenceId": "SRE-011",
+      "route": "/staff/questions/00000000-0000-0000-0000-000000000000",
+      "url": "http://localhost:3000/staff/questions/00000000-0000-0000-0000-000000000000",
+      "label": "mobile",
+      "gitCommitSha": "8be76d7c2d155cfd85efd843f9e5938acc3092ec",
+      "appCommitNote": "",
+      "captureStartedUtc": "2026-12-04T10:33:49.058Z",
+      "captureDateDhaka": "2026-12-04T16:33:49.058+06:00 (Asia/Dhaka)",
+      "viewport": "390x844",
+      "deviceScaleFactor": 1,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+      "themePreferenceEmulated": "light",
+      "themePreferenceNote": "browser-emulated system preference: prefers-color-scheme: light",
+      "observedThemeResult": {
+        "prefersDarkMatches": false,
+        "prefersLightMatches": true,
+        "bodyBackgroundColor": "rgb(250, 250, 250)",
+        "rootColorScheme": "light",
+        "headerBackgroundColor": "rgba(255, 255, 255, 0.95)",
+        "headerPosition": "sticky"
+      },
+      "renderedStateObservations": {
+        "mediaEmulated": "screen (default)",
+        "skipLinkFocusObservation": null,
+        "panelTitles": [
+          "Staff sign-in required"
+        ],
+        "filtersDisclosureAriaExpanded": null,
+        "scrollApplied": null,
+        "scrollHeight": 844,
+        "horizontalOverflow": false,
+        "themeToggleControlHits": [],
+        "localStorageKeys": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ],
+        "pageErrorCount": 0,
+        "pageErrors": []
+      },
+      "screenshotPath": "docs/design/evidence/phase-02-staff-route-rendered/sre-011-staff-question-detail-light-390x844.png",
+      "screenshotBytes": 35093,
+      "screenshotSha256": "c5f5834f7a823ffa55b8eeb192bb7d20d3763e1b934f123b99e59682307e2ac5"
+    },
+    {
+      "evidenceId": "SRE-012",
+      "route": "/staff/questions/00000000-0000-0000-0000-000000000000",
+      "url": "http://localhost:3000/staff/questions/00000000-0000-0000-0000-000000000000",
+      "label": "mobile",
+      "gitCommitSha": "8be76d7c2d155cfd85efd843f9e5938acc3092ec",
+      "appCommitNote": "",
+      "captureStartedUtc": "2026-12-04T10:33:51.372Z",
+      "captureDateDhaka": "2026-12-04T16:33:51.372+06:00 (Asia/Dhaka)",
+      "viewport": "390x844",
+      "deviceScaleFactor": 1,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+      "themePreferenceEmulated": "dark",
+      "themePreferenceNote": "browser-emulated system preference: prefers-color-scheme: dark",
+      "observedThemeResult": {
+        "prefersDarkMatches": true,
+        "prefersLightMatches": false,
+        "bodyBackgroundColor": "rgb(9, 11, 13)",
+        "rootColorScheme": "dark",
+        "headerBackgroundColor": "rgba(17, 20, 22, 0.95)",
+        "headerPosition": "sticky"
+      },
+      "renderedStateObservations": {
+        "mediaEmulated": "screen (default)",
+        "skipLinkFocusObservation": null,
+        "panelTitles": [
+          "Staff sign-in required"
+        ],
+        "filtersDisclosureAriaExpanded": null,
+        "scrollApplied": null,
+        "scrollHeight": 844,
+        "horizontalOverflow": false,
+        "themeToggleControlHits": [],
+        "localStorageKeys": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ],
+        "pageErrorCount": 0,
+        "pageErrors": []
+      },
+      "screenshotPath": "docs/design/evidence/phase-02-staff-route-rendered/sre-012-staff-question-detail-dark-390x844.png",
+      "screenshotBytes": 35854,
+      "screenshotSha256": "4ce95b8e6b4bdc09a25b43c1a9aac44a29ec3a2591ee80d7152be5b3f4d94138"
+    },
+    {
+      "evidenceId": "SRE-013",
+      "route": "/staff/questions",
+      "url": "http://localhost:3000/staff/questions",
+      "label": "desktop-default-preference",
+      "gitCommitSha": "8be76d7c2d155cfd85efd843f9e5938acc3092ec",
+      "appCommitNote": "",
+      "captureStartedUtc": "2026-12-04T10:33:53.364Z",
+      "captureDateDhaka": "2026-12-04T16:33:53.364+06:00 (Asia/Dhaka)",
+      "viewport": "1440x900",
+      "deviceScaleFactor": 1,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+      "themePreferenceEmulated": "default",
+      "themePreferenceNote": "no emulation — headless browser baseline preference observed",
+      "observedThemeResult": {
+        "prefersDarkMatches": false,
+        "prefersLightMatches": true,
+        "bodyBackgroundColor": "rgb(250, 250, 250)",
+        "rootColorScheme": "light",
+        "headerBackgroundColor": "rgba(255, 255, 255, 0.95)",
+        "headerPosition": "sticky"
+      },
+      "renderedStateObservations": {
+        "mediaEmulated": "screen (default)",
+        "skipLinkFocusObservation": null,
+        "panelTitles": [
+          "Question Bank প্রশ্ন ব্যাংক",
+          "Staff sign-in required"
+        ],
+        "filtersDisclosureAriaExpanded": null,
+        "scrollApplied": null,
+        "scrollHeight": 1034,
+        "horizontalOverflow": false,
+        "themeToggleControlHits": [],
+        "localStorageKeys": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ],
+        "pageErrorCount": 0,
+        "pageErrors": []
+      },
+      "screenshotPath": "docs/design/evidence/phase-02-staff-route-rendered/sre-013-staff-questions-default-1440x900.png",
+      "screenshotBytes": 84639,
+      "screenshotSha256": "1db36976237e05ec98cfbeef90c46a075d2431db5f95a3786bdfde8e8eb7ab4e"
+    },
+    {
+      "evidenceId": "SRE-014",
+      "route": "/staff/questions/00000000-0000-0000-0000-000000000000",
+      "url": "http://localhost:3000/staff/questions/00000000-0000-0000-0000-000000000000",
+      "label": "tablet",
+      "gitCommitSha": "8be76d7c2d155cfd85efd843f9e5938acc3092ec",
+      "appCommitNote": "",
+      "captureStartedUtc": "2026-12-04T10:33:55.760Z",
+      "captureDateDhaka": "2026-12-04T16:33:55.760+06:00 (Asia/Dhaka)",
+      "viewport": "768x1024",
+      "deviceScaleFactor": 1,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+      "themePreferenceEmulated": "light",
+      "themePreferenceNote": "browser-emulated system preference: prefers-color-scheme: light",
+      "observedThemeResult": {
+        "prefersDarkMatches": false,
+        "prefersLightMatches": true,
+        "bodyBackgroundColor": "rgb(250, 250, 250)",
+        "rootColorScheme": "light",
+        "headerBackgroundColor": "rgba(255, 255, 255, 0.95)",
+        "headerPosition": "sticky"
+      },
+      "renderedStateObservations": {
+        "mediaEmulated": "screen (default)",
+        "skipLinkFocusObservation": null,
+        "panelTitles": [
+          "Staff sign-in required"
+        ],
+        "filtersDisclosureAriaExpanded": null,
+        "scrollApplied": null,
+        "scrollHeight": 1024,
+        "horizontalOverflow": false,
+        "themeToggleControlHits": [],
+        "localStorageKeys": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ],
+        "pageErrorCount": 0,
+        "pageErrors": []
+      },
+      "screenshotPath": "docs/design/evidence/phase-02-staff-route-rendered/sre-014-staff-question-detail-light-768x1024.png",
+      "screenshotBytes": 41177,
+      "screenshotSha256": "542a0b102f3e3eee70beaaf98cd6361194b8575ac00c603d267b4f4708b8c31f"
+    },
+    {
+      "evidenceId": "SRE-015",
+      "route": "/staff/questions",
+      "url": "http://localhost:3000/staff/questions",
+      "label": "narrow-reflow-scrolled",
+      "gitCommitSha": "8be76d7c2d155cfd85efd843f9e5938acc3092ec",
+      "appCommitNote": "",
+      "captureStartedUtc": "2026-12-04T10:33:58.100Z",
+      "captureDateDhaka": "2026-12-04T16:33:58.100+06:00 (Asia/Dhaka)",
+      "viewport": "320x568",
+      "deviceScaleFactor": 1,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+      "themePreferenceEmulated": "light",
+      "themePreferenceNote": "browser-emulated system preference: prefers-color-scheme: light",
+      "observedThemeResult": {
+        "prefersDarkMatches": false,
+        "prefersLightMatches": true,
+        "bodyBackgroundColor": "rgb(250, 250, 250)",
+        "rootColorScheme": "light",
+        "headerBackgroundColor": "rgba(255, 255, 255, 0.95)",
+        "headerPosition": "sticky"
+      },
+      "renderedStateObservations": {
+        "mediaEmulated": "screen (default)",
+        "skipLinkFocusObservation": null,
+        "panelTitles": [
+          "Question Bank প্রশ্ন ব্যাংক",
+          "Staff sign-in required"
+        ],
+        "filtersDisclosureAriaExpanded": null,
+        "scrollApplied": 240,
+        "scrollHeight": 926,
+        "horizontalOverflow": false,
+        "themeToggleControlHits": [],
+        "localStorageKeys": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ],
+        "pageErrorCount": 0,
+        "pageErrors": []
+      },
+      "screenshotPath": "docs/design/evidence/phase-02-staff-route-rendered/sre-015-staff-questions-scrolled-sticky-header-light-320x568.png",
+      "screenshotBytes": 32227,
+      "screenshotSha256": "08463ca89ea025ab68576f702b08967f9a6d4ef903f0728ca4a44e938d645c4c"
+    },
+    {
+      "evidenceId": "SRE-016",
+      "route": "/staff/questions/00000000-0000-0000-0000-000000000000",
+      "url": "http://localhost:3000/staff/questions/00000000-0000-0000-0000-000000000000",
+      "label": "mobile-scrolled",
+      "gitCommitSha": "8be76d7c2d155cfd85efd843f9e5938acc3092ec",
+      "appCommitNote": "",
+      "captureStartedUtc": "2026-12-04T10:34:01.292Z",
+      "captureDateDhaka": "2026-12-04T16:34:01.292+06:00 (Asia/Dhaka)",
+      "viewport": "390x844",
+      "deviceScaleFactor": 1,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+      "themePreferenceEmulated": "light",
+      "themePreferenceNote": "browser-emulated system preference: prefers-color-scheme: light",
+      "observedThemeResult": {
+        "prefersDarkMatches": false,
+        "prefersLightMatches": true,
+        "bodyBackgroundColor": "rgb(250, 250, 250)",
+        "rootColorScheme": "light",
+        "headerBackgroundColor": "rgba(255, 255, 255, 0.95)",
+        "headerPosition": "sticky"
+      },
+      "renderedStateObservations": {
+        "mediaEmulated": "screen (default)",
+        "skipLinkFocusObservation": null,
+        "panelTitles": [
+          "Staff sign-in required"
+        ],
+        "filtersDisclosureAriaExpanded": null,
+        "scrollApplied": "skipped: no scrollable overflow in this state",
+        "scrollHeight": 844,
+        "horizontalOverflow": false,
+        "themeToggleControlHits": [],
+        "localStorageKeys": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ],
+        "pageErrorCount": 0,
+        "pageErrors": []
+      },
+      "screenshotPath": "docs/design/evidence/phase-02-staff-route-rendered/sre-016-staff-question-detail-scrolled-sticky-header-light-390x844.png",
+      "screenshotBytes": 35533,
+      "screenshotSha256": "a1b06f6dccd1d749ada97455e6491234bc47d53eb00ff4e2d01186a3125b9171"
+    },
+    {
+      "evidenceId": "SRE-017",
+      "route": "/staff/questions",
+      "url": "http://localhost:3000/staff/questions",
+      "label": "print-media",
+      "gitCommitSha": "8be76d7c2d155cfd85efd843f9e5938acc3092ec",
+      "appCommitNote": "",
+      "captureStartedUtc": "2026-12-04T10:34:03.622Z",
+      "captureDateDhaka": "2026-12-04T16:34:03.622+06:00 (Asia/Dhaka)",
+      "viewport": "1440x900",
+      "deviceScaleFactor": 1,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+      "themePreferenceEmulated": "light",
+      "themePreferenceNote": "browser-emulated system preference: prefers-color-scheme: light",
+      "observedThemeResult": {
+        "prefersDarkMatches": false,
+        "prefersLightMatches": true,
+        "bodyBackgroundColor": "rgb(255, 255, 255)",
+        "rootColorScheme": "light",
+        "headerBackgroundColor": "rgba(255, 255, 255, 0.95)",
+        "headerPosition": "sticky"
+      },
+      "renderedStateObservations": {
+        "mediaEmulated": "print",
+        "skipLinkFocusObservation": null,
+        "panelTitles": [
+          "Question Bank প্রশ্ন ব্যাংক",
+          "Staff sign-in required"
+        ],
+        "filtersDisclosureAriaExpanded": null,
+        "scrollApplied": null,
+        "scrollHeight": 1034,
+        "horizontalOverflow": false,
+        "themeToggleControlHits": [],
+        "localStorageKeys": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ],
+        "pageErrorCount": 0,
+        "pageErrors": []
+      },
+      "screenshotPath": "docs/design/evidence/phase-02-staff-route-rendered/sre-017-staff-questions-print-media-light-1440x900.png",
+      "screenshotBytes": 84687,
+      "screenshotSha256": "81f880c6b02696a326c9880f77161bfaab96b9a0e760a5456022146b8ac0d408"
+    },
+    {
+      "evidenceId": "SRE-018",
+      "route": "/staff/questions",
+      "url": "http://localhost:3000/staff/questions",
+      "label": "print-media-under-dark-preference",
+      "gitCommitSha": "8be76d7c2d155cfd85efd843f9e5938acc3092ec",
+      "appCommitNote": "",
+      "captureStartedUtc": "2026-12-04T10:34:06.512Z",
+      "captureDateDhaka": "2026-12-04T16:34:06.512+06:00 (Asia/Dhaka)",
+      "viewport": "1440x900",
+      "deviceScaleFactor": 1,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+      "themePreferenceEmulated": "dark",
+      "themePreferenceNote": "browser-emulated system preference: prefers-color-scheme: dark",
+      "observedThemeResult": {
+        "prefersDarkMatches": true,
+        "prefersLightMatches": false,
+        "bodyBackgroundColor": "rgb(255, 255, 255)",
+        "rootColorScheme": "light",
+        "headerBackgroundColor": "rgba(255, 255, 255, 0.95)",
+        "headerPosition": "sticky"
+      },
+      "renderedStateObservations": {
+        "mediaEmulated": "print",
+        "skipLinkFocusObservation": null,
+        "panelTitles": [
+          "Question Bank প্রশ্ন ব্যাংক",
+          "Staff sign-in required"
+        ],
+        "filtersDisclosureAriaExpanded": null,
+        "scrollApplied": null,
+        "scrollHeight": 1034,
+        "horizontalOverflow": false,
+        "themeToggleControlHits": [],
+        "localStorageKeys": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ],
+        "pageErrorCount": 0,
+        "pageErrors": []
+      },
+      "screenshotPath": "docs/design/evidence/phase-02-staff-route-rendered/sre-018-staff-questions-print-media-under-dark-preference-dark-1440x900.png",
+      "screenshotBytes": 84375,
+      "screenshotSha256": "2a99cb190ec4c2defc6daaec9760a69bf5446d3562337fa71aa13b8763ab180b"
+    },
+    {
+      "evidenceId": "SRE-019",
+      "route": "/staff/questions",
+      "url": "http://localhost:3000/staff/questions",
+      "label": "skip-link-focused",
+      "gitCommitSha": "8be76d7c2d155cfd85efd843f9e5938acc3092ec",
+      "appCommitNote": "",
+      "captureStartedUtc": "2026-12-04T10:34:09.403Z",
+      "captureDateDhaka": "2026-12-04T16:34:09.403+06:00 (Asia/Dhaka)",
+      "viewport": "1440x900",
+      "deviceScaleFactor": 1,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+      "themePreferenceEmulated": "light",
+      "themePreferenceNote": "browser-emulated system preference: prefers-color-scheme: light",
+      "observedThemeResult": {
+        "prefersDarkMatches": false,
+        "prefersLightMatches": true,
+        "bodyBackgroundColor": "rgb(250, 250, 250)",
+        "rootColorScheme": "light",
+        "headerBackgroundColor": "rgba(255, 255, 255, 0.95)",
+        "headerPosition": "sticky"
+      },
+      "renderedStateObservations": {
+        "mediaEmulated": "screen (default)",
+        "skipLinkFocusObservation": {
+          "tag": "A",
+          "text": "Skip to content",
+          "position": "absolute",
+          "visibility": "visible",
+          "outlineWidth": "2px"
+        },
+        "panelTitles": [
+          "Question Bank প্রশ্ন ব্যাংক",
+          "Staff sign-in required"
+        ],
+        "filtersDisclosureAriaExpanded": null,
+        "scrollApplied": null,
+        "scrollHeight": 1034,
+        "horizontalOverflow": false,
+        "themeToggleControlHits": [],
+        "localStorageKeys": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ],
+        "pageErrorCount": 0,
+        "pageErrors": []
+      },
+      "screenshotPath": "docs/design/evidence/phase-02-staff-route-rendered/sre-019-staff-questions-skip-link-focus-light-1440x900.png",
+      "screenshotBytes": 86222,
+      "screenshotSha256": "74c19821665729d776a49b9f86521a39ae37880e0cc8e8b9110bd1bea243869d"
+    }
+  ],
+  "browserVersionReported": "HeadlessChrome/158.0.8127.0"
+}
